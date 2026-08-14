@@ -1,0 +1,28 @@
+{
+  "model": "CNN Tile Classifier",
+  "role": "CNN validation benchmark and live derived-tile classifier",
+  "dataset_total": 1023,
+  "train_samples": 695,
+  "validation_samples": 123,
+  "test_samples": 205,
+  "accuracy_pct": 82.4,
+  "precision_pct": 53.3,
+  "recall_pct": 42.1,
+  "f1_pct": 47.1,
+  "roc_auc": 0.781,
+  "confusion_matrix": [
+    [
+      153,
+      14
+    ],
+    [
+      22,
+      16
+    ]
+  ],
+  "input": "64x64 RGB derived false-colour tiles generated from spectral measurements",
+  "architecture": "Conv(3\u21928) + MaxPool + Conv(8\u219216) + MaxPool + Conv(16\u219232) + GlobalAvgPool + Dense",
+  "split": "80/20 stratified holdout; 15% of training partition used for validation",
+  "seed": 42,
+  "note": "Validation benchmark. The web API now performs location-specific CNN inference using a derived 64x64 tile generated from the same live GEE spectral measurements."
+}

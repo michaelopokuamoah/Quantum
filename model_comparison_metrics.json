@@ -1,0 +1,82 @@
+{
+  "methodology": {
+    "dataset": "cnn_tiles_dataset.csv",
+    "usable_samples": 920,
+    "mining_samples": 184,
+    "not_mining_samples": 736,
+    "features": [
+      "ndvi",
+      "bsi",
+      "mndwi",
+      "iron_oxide",
+      "deg_gap"
+    ],
+    "split": "80/20 stratified holdout",
+    "random_state": 42,
+    "important_note": "Metrics compare all trained models on the same holdout set. GEE baseline is a fixed spectral-index rule, not an ML classifier."
+  },
+  "models": {
+    "gee_baseline": {
+      "accuracy_pct": 63.6,
+      "precision_pct": 27.9,
+      "recall_pct": 51.4,
+      "f1_pct": 36.2,
+      "roc_auc": 0.55,
+      "threshold": 0.5,
+      "confusion_matrix": {
+        "tn": 98,
+        "fp": 49,
+        "fn": 18,
+        "tp": 19
+      }
+    },
+    "random_forest": {
+      "accuracy_pct": 97.8,
+      "precision_pct": 94.6,
+      "recall_pct": 94.6,
+      "f1_pct": 94.6,
+      "roc_auc": 0.99,
+      "threshold": 0.5,
+      "confusion_matrix": {
+        "tn": 145,
+        "fp": 2,
+        "fn": 2,
+        "tp": 35
+      }
+    },
+    "xgboost": {
+      "accuracy_pct": 97.3,
+      "precision_pct": 94.4,
+      "recall_pct": 91.9,
+      "f1_pct": 93.2,
+      "roc_auc": 0.976,
+      "threshold": 0.5,
+      "confusion_matrix": {
+        "tn": 145,
+        "fp": 2,
+        "fn": 3,
+        "tp": 34
+      }
+    },
+    "mlp": {
+      "accuracy_pct": 95.1,
+      "precision_pct": 83.3,
+      "recall_pct": 94.6,
+      "f1_pct": 88.6,
+      "roc_auc": 0.974,
+      "threshold": 0.5,
+      "confusion_matrix": {
+        "tn": 140,
+        "fp": 7,
+        "fn": 2,
+        "tp": 35
+      }
+    }
+  },
+  "ranking_by_f1": [
+    "random_forest",
+    "xgboost",
+    "mlp"
+  ],
+  "best_trained_model": "random_forest"
+}

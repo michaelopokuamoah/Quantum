@@ -1,0 +1,23 @@
+:root {
+  font-family: 'Aptos', 'Segoe UI', Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; width: 100%; }
+body {
+  margin: 0;
+  font-family: 'Aptos', 'Segoe UI', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background: #0B1220;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+input::placeholder, textarea::placeholder { color: #72839A; opacity: 1; }
+::selection { background: rgba(56,189,248,.28); }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #0B1220; }
+::-webkit-scrollbar-thumb { background: #31425D; border-radius: 999px; border: 2px solid #0B1220; }
+::-webkit-scrollbar-thumb:hover { background: #415574; }
+code { font-family: 'Cascadia Code', Consolas, monospace; }

@@ -1,0 +1,19 @@
+QGIF UI + CNN BENCHMARK FIX
+===========================
+
+Changes:
+1. Replaced terminal/monospace-heavy typography with Segoe UI Variable / Segoe UI system fonts.
+2. Live model cards are now stacked vertically for readability in the Intelligence Output sidebar.
+3. Live mining probability is clearly separated from validation Accuracy/F1/AUC.
+4. Added Experimental Image CNN benchmark to the live comparison summary and Model Results tab.
+5. Trained a real compact CNN on 1,023 stored satellite image tiles.
+   Accuracy: 82.4%
+   Precision: 53.3%
+   Recall: 42.1%
+   F1: 47.1%
+   ROC-AUC: 0.781
+6. The old 95.7% qgif_cnn_model.json is NOT presented as valid live CNN output because it is a dense-network export with incomplete BatchNormalization parameters.
+7. The supervisor live consensus remains GEE baseline + Random Forest + XGBoost + MLP.
+8. Frontend production build compiles successfully after the UI changes.
+
+The GEE service-account key remains included in the FULL package at the user's request. Do not publish that ZIP publicly.

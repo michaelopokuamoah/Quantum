@@ -1,0 +1,13 @@
+.App { min-height: 100vh; }
+.qgif-tooltip {
+  font-family: 'Aptos','Segoe UI',Arial,sans-serif !important;
+  border: 1px solid rgba(148,163,184,.18) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28) !important;
+}
+button { transition: transform .14s ease, border-color .14s ease, background .14s ease, opacity .14s ease; }
+button:hover { transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+input, select, textarea { transition: border-color .15s ease, box-shadow .15s ease; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(56,189,248,.11); }
+@keyframes qspin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }

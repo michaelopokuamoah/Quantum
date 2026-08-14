@@ -1,0 +1,22 @@
+{
+  "name": "qgif-(2)",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --max-old-space-size=400 server.js",
+    "test": "node --check server.js",
+    "train:comparison": "python train_model_comparison.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/earthengine": "^1.7.30",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mathjs": "^15.2.0",
+    "nodemailer": "^8.0.11"
+  }
+}
