@@ -1246,7 +1246,7 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
   const [regLoading,setRegLoading]=useState(false);
   const [testEmailStatus,setTestEmailStatus]=useState(null);
   const [testEmailLoading,setTestEmailLoading]=useState(false);
-  const API="https://qgif-backend.onrender.com";
+  const API="https://qgif-backen.onrender.com";
 
   const sendTestEmail=async()=>{
     if(!email){alert("Enter your email first");return;}
