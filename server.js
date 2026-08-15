@@ -7,7 +7,55 @@ const path = require('path');
 const autonomousEngine = require('./autonomousEngine');
 
 const app = express();
-app.use(cors());
+const allowedOrigins = [
+  "http://localhost:3000",
+  process.env.FRONTEND_ORIGIN
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // Allow server-to-server requests and tools without an Origin header
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      // Allow localhost and the production URL configured on Render
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      // Allow QGIF Vercel production/preview domains
+      const qgifVercelDomain =
+        /^https:\/\/quantum-[a-z0-9-]+\.vercel\.app$/i;
+
+      if (qgifVercelDomain.test(origin)) {
+        return callback(null, true);
+      }
+
+      console.log("CORS blocked:", origin);
+
+      return callback(
+        new Error(`Origin not allowed by CORS: ${origin}`)
+      );
+    },
+
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS"
+    ],
+
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Monitor-Secret"
+    ]
+  })
+);
 app.use(express.json({limit: '12mb'}));
 
 // ============================================================
