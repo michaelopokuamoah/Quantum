@@ -1083,7 +1083,7 @@ function CriminalTab({criminalData,criminalLoading,runCriminal}){
 
 // ── TIMELINE TAB ──
 function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
-  const API="https://qgif-backend.onrender.com";
+  const API="https://qgif-backen.onrender.com";
   const [selectedRegion,setSelectedRegion]=useState(activeRegion||"Western Region");
   const ss={fontFamily:FB};
   const sm={fontFamily:FB};
