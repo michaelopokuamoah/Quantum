@@ -1467,7 +1467,7 @@ function QuantumHubTab({
   criminalData,criminalLoading,runCriminal,
 }){
   const [simData,setSimData]=useState(null); const [simLoading,setSimLoading]=useState(false);
-  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";
+  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
   const runSimulation=async(reg)=>{setSimLoading(true);try{const r=await fetch(BACKEND+"/quantum/risk-scorer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({region:reg||activeRegion})});setSimData(await r.json());}catch(e){setSimData({_error:e.message});}finally{setSimLoading(false);}};
   const [activeSection,setActiveSection]=useState("simulation");
   const ss={fontFamily:FB};
@@ -1534,7 +1534,7 @@ function AnnotateTab(){
   // Use local backend when running on localhost, Render when deployed
   const API=typeof window!=="undefined"&&window.location.hostname==="localhost"
     ?"http://localhost:5000"
-    :"https://qgif-backend.onrender.com";
+    :"https://qgif-backen.onrender.com";
 
   const LABELS=[
     {key:"mining",label:"Mining",color:"#EF4444",desc:"Illegal mining pit, excavation, or tailings"},
@@ -2045,7 +2045,7 @@ function AnnotateTab(){
 function CNNTilesTab(){
   const ss={fontFamily:FB};
   const sm={fontFamily:FB};
-  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";
+  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
 
   const LABELS=[
     {key:"mining",label:"Mining",color:"#EF4444",desc:"Illegal mining pit or excavation"},
@@ -2337,7 +2337,7 @@ function ModelResultsTab({latestComparison}){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState(null);
   useEffect(()=>{
-    const backend=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";
+    const backend=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
     fetch(backend+"/model-comparison/metrics")
       .then(r=>r.json()).then(d=>{setMetrics(d);setLoading(false);})
       .catch(e=>{setError(e.message);setLoading(false);});
@@ -2472,7 +2472,7 @@ export default function App(){
   useEffect(()=>{const t=setInterval(()=>setTime(new Date().toLocaleTimeString("en-GB")+" GMT"),1000);return()=>clearInterval(t);},[]);
 
   const post=useCallback(async(url,body)=>{
-    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";
+    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
     const r=await fetch(BACKEND+url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     return r.json();
   },[]);
@@ -2494,9 +2494,9 @@ export default function App(){
   const runAir=useCallback(async(reg)=>{setAirLoading(true);setAirData(null);try{const d=await post("/air-quality",{region:reg});setAirData(d);}catch(e){setAirData({_error:e.message});}finally{setAirLoading(false);}},[post]);
   const runCriminal=useCallback(async(reg)=>{setCriminalLoading(true);setCriminalData(null);try{const d=await post("/criminal-network",{region:reg});setCriminalData(d);}catch(e){setCriminalData({_error:e.message});}finally{setCriminalLoading(false);}},[post]);
   const runSatelliteCheck=useCallback(async(reg)=>{setSatLoading(true);setSatData(null);try{const d=await post("/satellite-check",{region:reg});setSatData(d);}catch(e){setSatData({_error:e.message});}finally{setSatLoading(false);}},[post]);
-  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
-  const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
-  const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
+  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
+  const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
+  const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
 
   const handleRegionClick=useCallback((name)=>{
     setRegion(name);setActiveRegion(name);setClickedCoord(null);
@@ -2507,7 +2507,7 @@ export default function App(){
       const label=name;
       setClickedCoord(label);
       setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
-      const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";
+      const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
       fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat:rd.lat,lng:rd.lng,name:label,radius:5})})
         .then(r=>r.json())
         .then(d=>{
@@ -2531,7 +2531,7 @@ export default function App(){
     const label=name||`${lat.toFixed(4)}°N, ${Math.abs(lng).toFixed(4)}°W`;
     setClickedCoord(label);setActiveRegion(null);
     setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
-    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backend.onrender.com";
+    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
     try{
       const r=await fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name:label,radius:5})});
       const d=await r.json();
