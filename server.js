@@ -4,6 +4,7 @@ const math = require('mathjs');
 const ee = require('@google/earthengine');
 const fs = require('fs');
 const path = require('path');
+const autonomousEngine = require('./autonomousEngine');
 
 const app = express();
 app.use(cors());
@@ -1268,7 +1269,259 @@ All values are satellite-derived. Water contamination and health risk values are
     });
   }
 });
+// ============================================================
+// AUTONOMOUS QGIF ANALYSIS ENGINE
+// ============================================================
 
+app.post('/autonomous/analyze', async (req, res) => {
+  const {
+    question,
+    region,
+    lat,
+    lng,
+    radius = 5,
+    role = 'government'
+  } = req.body || {};
+
+  const userQuestion = String(question || '').trim();
+
+  if (!userQuestion) {
+    return res.status(400).json({
+      error: 'question is required'
+    });
+  }
+
+  if (!EE_READY) {
+    return res.status(503).json({
+      error: 'Google Earth Engine is not connected'
+    });
+  }
+
+  const target = autonomousEngine.resolveTarget({
+    question: userQuestion,
+    region,
+    lat,
+    lng,
+    regionData: REGION_DATA
+  });
+
+  const plan =
+    autonomousEngine.buildPlan(userQuestion);
+
+  const requested =
+    new Set(plan.map(step => step.key));
+
+  const execution = [];
+
+  try {
+    execution.push({
+      task: 'request_interpretation',
+      status: 'completed',
+      detail: `${plan.length} tasks planned`
+    });
+
+    // STEP 1 — Get live satellite information.
+    const raw = await getLiveDetection(
+      target.lat,
+      target.lng,
+      Number(radius) * 1000
+    );
+
+    // STEP 2 — Automatically run all existing analysis.
+    const live = interpretDetection(
+      raw,
+      Number(radius)
+    );
+
+    execution.push({
+      task: 'satellite_analysis',
+      status: 'completed',
+      detail:
+        'Sentinel-2 measurements extracted through Google Earth Engine'
+    });
+
+    execution.push({
+      task: 'model_comparison',
+      status: 'completed',
+      detail:
+        'GEE baseline, Random Forest, XGBoost, MLP and CNN evaluated'
+    });
+
+    // OBJECTIVE 3 HOOK
+    // Do NOT fabricate a collapse probability yet.
+    const pitCollapse = requested.has('pit')
+      ? {
+          status: 'MODEL_PENDING',
+          objective: 3,
+
+          message:
+            'Pit-collapse analysis was requested. ' +
+            'The autonomous engine has reserved this task, ' +
+            'but QGIF will not generate a collapse probability ' +
+            'until the dedicated terrain and hydrology model is trained.'
+        }
+      : null;
+
+    if (pitCollapse) {
+      execution.push({
+        task: 'pit_collapse',
+        status: 'waiting_for_validated_model'
+      });
+    }
+
+    // OBJECTIVE 4 CURRENT STAGE
+    // Satellite risk proxy only until laboratory-labelled
+    // mercury/arsenic training data are available.
+    const waterResult = requested.has('water')
+      ? {
+          status: 'SATELLITE_PROXY_AVAILABLE',
+          objective: 4,
+
+          ...live.water_contamination,
+
+          model_stage:
+            'Remote-sensing contamination susceptibility. ' +
+            'Laboratory-trained heavy-metal model pending.'
+        }
+      : null;
+
+    if (waterResult) {
+      execution.push({
+        task: 'water_contamination',
+        status: 'completed_with_satellite_proxy'
+      });
+    }
+
+    // Quantum simulation already produced during
+    // supervisor model comparison.
+    const quantumResult =
+      requested.has('quantum')
+        ? live.model_comparison
+            ?.quantum_simulation || null
+        : null;
+
+    if (requested.has('quantum')) {
+      execution.push({
+        task: 'quantum_fusion',
+        status: quantumResult
+          ? 'completed'
+          : 'not_available'
+      });
+    }
+
+    const findings =
+      autonomousEngine.buildFindings(live);
+
+    const analysis =
+      autonomousEngine.buildSummary({
+        question: userQuestion,
+        target,
+        plan,
+        live
+      });
+
+    const immediateActions =
+      autonomousEngine.buildActions(live);
+
+    if (requested.has('monitoring')) {
+      execution.push({
+        task: 'monitoring',
+        status: 'recommended',
+
+        detail:
+          'Location is suitable for continued satellite monitoring.'
+      });
+    }
+
+    if (requested.has('report')) {
+      execution.push({
+        task: 'assessment_report',
+        status: 'completed'
+      });
+    }
+
+    res.json({
+      autonomous: true,
+
+      request: userQuestion,
+
+      target,
+
+      task_plan: plan,
+
+      execution,
+
+      // These keys deliberately match your existing
+      // QGIF result panel.
+      analysis,
+
+      findings,
+
+      immediateActions,
+
+      roleSpecificInsight:
+        `For ${role}: QGIF automatically selected ` +
+        `and executed the analytical modules required ` +
+        `by the request.`,
+
+      live_satellite: {
+        satellite_indices:
+          live.satellite_indices,
+
+        mining_detection:
+          live.mining_detection,
+
+        water_contamination:
+          waterResult,
+
+        model_comparison:
+          live.model_comparison,
+
+        cnn_prediction:
+          live.cnn_prediction
+      },
+
+      pit_collapse:
+        pitCollapse,
+
+      quantum_simulation:
+        quantumResult,
+
+      safeguards: [
+        'No pit-collapse probability is fabricated before Objective 3 has a validated model.',
+
+        'Heavy-metal values remain satellite susceptibility proxies until trained against laboratory measurements.',
+
+        'Quantum results come from a simulated state-vector circuit, not physical quantum hardware.'
+      ],
+
+      timestamp:
+        new Date().toISOString()
+    });
+
+  } catch (error) {
+
+    console.error(
+      'Autonomous QGIF analysis failed:',
+      error
+    );
+
+    res.status(500).json({
+      error:
+        'Autonomous analysis failed',
+
+      message:
+        error.message,
+
+      target,
+
+      task_plan:
+        plan,
+
+      execution
+    });
+  }
+});
 // ============================================================
 // HISTORICAL TIMELINE — Year-by-year satellite comparison
 // Shows how degradation has changed from 2020 to present
