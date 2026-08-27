@@ -18,6 +18,20 @@ const {
   loadVQCModel
 } = require('./vqcEngine');
 
+const {
+  predictHQMLP,
+  loadHQMLPModel
+} = require('./hqMlpEngine');
+
+const {
+  predictHQCNN,
+  loadHQCNNModel
+} = require('./hqCnnEngine');
+
+const {
+  predictQuantumKernel,
+  loadQuantumKernelModel
+} = require('./quantumKernelEngine');
 const app = express();
 const allowedOrigins = [
   "http://localhost:3000",
@@ -523,6 +537,391 @@ function simulateQuantumDecision(inputs, labels=['Model consensus','GEE baseline
   };
 }
 
+
+// ============================================================
+// QGIF QUANTUM / HYBRID MODEL COMPARISON
+// ============================================================
+
+function qClamp01(value) {
+  const n = Number(value);
+
+  if (!Number.isFinite(n)) {
+    return 0;
+  }
+
+  return Math.max(0, Math.min(1, n));
+}
+
+
+// Convert the common QGIF five-feature spectral vector
+// into four normalized qubit inputs for the standalone VQC.
+//
+// xRaw:
+// 0 = NDVI
+// 1 = BSI
+// 2 = MNDWI
+// 3 = Iron Oxide Ratio
+// 4 = Degradation Gap
+
+function mapSpectralFeaturesToVQC(xRaw) {
+
+  const [
+    ndvi,
+    bsi,
+    mndwi,
+    ironOxide,
+    degradationGap
+  ] = xRaw.map(Number);
+
+  const ironNormalized =
+    qClamp01(
+      (ironOxide - 0.8) / 1.5
+    );
+
+  const degradationNormalized =
+    qClamp01(
+      degradationGap / 0.5
+    );
+
+  return [
+    qClamp01((ndvi + 1) / 2),
+
+    qClamp01(bsi + 0.5),
+
+    qClamp01((mndwi + 1) / 2),
+
+    qClamp01(
+      0.55 * ironNormalized +
+      0.45 * degradationNormalized
+    )
+  ];
+}
+
+
+function quantumComparisonResult({
+  modelKey,
+  modelName,
+  probabilityPct,
+  prediction,
+  architecture
+}) {
+
+  const p =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        Number(probabilityPct) || 0
+      )
+    );
+
+  return {
+
+    status:
+      'AVAILABLE',
+
+    model_key:
+      modelKey,
+
+    model:
+      modelName,
+
+    architecture:
+      architecture,
+
+    prediction:
+      prediction,
+
+    mining_probability_pct:
+      Math.round(p * 10) / 10,
+
+    not_mining_probability_pct:
+      Math.round((100 - p) * 10) / 10,
+
+    confidence_pct:
+      Math.round(
+        Math.max(p, 100 - p) * 10
+      ) / 10,
+
+    execution:
+      'SIMULATED_QUANTUM_OR_HYBRID',
+
+    physical_quantum_hardware:
+      false,
+
+    evaluation: {
+      status:
+        'FUNCTIONAL_TEST_MODEL',
+
+      reportable:
+        false,
+
+      note:
+        'Model pipeline is operational. Retrain and evaluate using the full labelled QGIF dataset and held-out test data before reporting research performance.'
+    }
+  };
+}
+
+
+function runQuantumModelComparison(xRaw) {
+
+  const models = {};
+
+
+  // ----------------------------------------------------------
+  // VQC
+  // ----------------------------------------------------------
+
+  try {
+
+    const model =
+      loadVQCModel(
+        './vqc_model.json'
+      );
+
+    const result =
+      predictVQC(
+        mapSpectralFeaturesToVQC(
+          xRaw
+        ),
+        model
+      );
+
+    models.vqc =
+      quantumComparisonResult({
+        modelKey:
+          'vqc',
+
+        modelName:
+          'Variational Quantum Classifier',
+
+        probabilityPct:
+          result.probability_pct,
+
+        prediction:
+          result.class_name,
+
+        architecture:
+          '4-Qubit Variational Quantum Circuit'
+      });
+
+  }
+  catch (error) {
+
+    models.vqc = {
+      status:
+        'NOT_AVAILABLE',
+
+      message:
+        error.message
+    };
+  }
+
+
+  // ----------------------------------------------------------
+  // HYBRID QUANTUM MLP
+  // ----------------------------------------------------------
+
+  try {
+
+    const model =
+      loadHQMLPModel(
+        './hq_mlp_model.json'
+      );
+
+    const result =
+      predictHQMLP(
+        xRaw,
+        model,
+        './qgif_comparison_mlp.json'
+      );
+
+    models.hybrid_quantum_mlp =
+      quantumComparisonResult({
+        modelKey:
+          'hybrid_quantum_mlp',
+
+        modelName:
+          'Hybrid Quantum MLP',
+
+        probabilityPct:
+          result.mining_probability_pct,
+
+        prediction:
+          result.prediction,
+
+        architecture:
+          'Classical MLP Feature Extractor + 4-Qubit Variational Quantum Head'
+      });
+
+  }
+  catch (error) {
+
+    models.hybrid_quantum_mlp = {
+      status:
+        'NOT_AVAILABLE',
+
+      message:
+        error.message
+    };
+  }
+
+
+  // ----------------------------------------------------------
+  // HYBRID QUANTUM CNN
+  // ----------------------------------------------------------
+
+  try {
+
+    const model =
+      loadHQCNNModel(
+        './hq_cnn_model.json'
+      );
+
+    const result =
+      predictHQCNN(
+        xRaw,
+        model,
+        './qgif_image_cnn.json'
+      );
+
+    models.hybrid_quantum_cnn =
+      quantumComparisonResult({
+        modelKey:
+          'hybrid_quantum_cnn',
+
+        modelName:
+          'Hybrid Quantum CNN',
+
+        probabilityPct:
+          result.mining_probability_pct,
+
+        prediction:
+          result.prediction,
+
+        architecture:
+          'CNN Feature Extractor + 4-Qubit Variational Quantum Head'
+      });
+
+  }
+  catch (error) {
+
+    models.hybrid_quantum_cnn = {
+      status:
+        'NOT_AVAILABLE',
+
+      message:
+        error.message
+    };
+  }
+
+
+  // ----------------------------------------------------------
+  // QUANTUM KERNEL CLASSIFIER
+  // ----------------------------------------------------------
+
+  try {
+
+    const model =
+      loadQuantumKernelModel(
+        './quantum_kernel_model.json'
+      );
+
+    const result =
+      predictQuantumKernel(
+        xRaw,
+        model
+      );
+
+    models.quantum_kernel =
+      quantumComparisonResult({
+        modelKey:
+          'quantum_kernel',
+
+        modelName:
+          'Quantum Kernel Classifier',
+
+        probabilityPct:
+          result.mining_probability_pct,
+
+        prediction:
+          result.prediction,
+
+        architecture:
+          '4-Qubit Quantum Feature Map + Fidelity Kernel'
+      });
+
+  }
+  catch (error) {
+
+    models.quantum_kernel = {
+      status:
+        'NOT_AVAILABLE',
+
+      message:
+        error.message
+    };
+  }
+
+
+  return models;
+}
+
+
+function getQuantumConsensus(models) {
+
+  const available =
+    Object.values(models)
+      .filter(
+        model =>
+          model &&
+          model.status ===
+            'AVAILABLE'
+      );
+
+  if (
+    available.length === 0
+  ) {
+
+    return {
+      mining_votes: 0,
+      total_models: 0,
+      classification:
+        'NOT_AVAILABLE'
+    };
+  }
+
+  const miningVotes =
+    available.filter(
+      model =>
+        model.prediction ===
+        'MINING'
+    ).length;
+
+  return {
+
+    mining_votes:
+      miningVotes,
+
+    total_models:
+      available.length,
+
+    classification:
+      miningVotes >=
+      Math.ceil(
+        available.length / 2
+      )
+        ? 'MINING'
+        : 'NOT_MINING',
+
+    research_metrics_reportable:
+      false,
+
+    note:
+      'Current quantum models are operational prototypes. Final research metrics require retraining and held-out evaluation on the verified QGIF dataset.'
+  };
+}
+
 function runSupervisorModelComparison(satelliteIndices) {
   const xRaw = comparisonFeatureVector(satelliteIndices);
   const geeP = predictGEEBaseline(xRaw);
@@ -530,6 +929,17 @@ function runSupervisorModelComparison(satelliteIndices) {
   const xgbP = predictComparisonXGB(xRaw);
   const mlpP = predictComparisonMLP(xRaw);
   const cnnLive = predictLiveImageCNN(satelliteIndices);
+
+  // Quantum / hybrid model branch
+  const quantumModels =
+    runQuantumModelComparison(
+      xRaw
+    );
+
+  const quantumConsensus =
+    getQuantumConsensus(
+      quantumModels
+    );
   const models = {
     gee_baseline: comparisonResult(geeP, 'gee_baseline', 'Google Earth Engine Spectral Baseline'),
     random_forest: rfP === null ? {status:'NOT_AVAILABLE'} : comparisonResult(rfP, 'random_forest', 'Random Forest'),
@@ -562,6 +972,12 @@ function runSupervisorModelComparison(satelliteIndices) {
     best_current_model: MODEL_COMPARISON_METRICS?.best_trained_model || null,
     cnn_benchmark: CNN_BENCHMARK_METRICS || null,
     quantum_simulation: quantumSimulation,
+
+    quantum_models:
+      quantumModels,
+
+    quantum_consensus:
+      quantumConsensus,
     note: 'GEE baseline is a fixed spectral-index rule. RF, XGBoost and MLP use the shared spectral vector; CNN uses a derived tile representation from the same live GEE measurements.',
   };
 }
@@ -3484,6 +3900,117 @@ app.use('/quantum/vqc', vqcRoutes);
 app.use('/quantum/hqmlp', hqMlpRoutes);
 app.use('/quantum/hqcnn', hqCnnRoutes);
 app.use('/quantum/kernel', quantumKernelRoutes);
+
+// ============================================================
+// ALL QUANTUM MODELS — DIRECT COMPARISON ENDPOINT
+// ============================================================
+
+app.post('/quantum/models/predict', (req, res) => {
+
+  try {
+
+    const {
+      features
+    } =
+      req.body || {};
+
+    if (
+      !Array.isArray(features) ||
+      features.length !== 5
+    ) {
+
+      return res.status(400).json({
+        ok: false,
+
+        error:
+          'Provide five features: NDVI, BSI, MNDWI, Iron Oxide Ratio and Degradation Gap.'
+      });
+    }
+
+
+    const xRaw =
+      features.map(Number);
+
+
+    if (
+      xRaw.some(
+        value =>
+          !Number.isFinite(value)
+      )
+    ) {
+
+      return res.status(400).json({
+        ok: false,
+        error:
+          'All features must be numeric.'
+      });
+    }
+
+
+    const models =
+      runQuantumModelComparison(
+        xRaw
+      );
+
+
+    const consensus =
+      getQuantumConsensus(
+        models
+      );
+
+
+    return res.json({
+
+      ok: true,
+
+      input_features: {
+        ndvi:
+          xRaw[0],
+
+        bsi:
+          xRaw[1],
+
+        mndwi:
+          xRaw[2],
+
+        iron_oxide:
+          xRaw[3],
+
+        degradation_gap:
+          xRaw[4]
+      },
+
+      quantum_models:
+        models,
+
+      consensus,
+
+      physical_quantum_hardware:
+        false,
+
+      execution:
+        'Classical simulation of quantum and hybrid quantum circuits',
+
+      research_status:
+        'FUNCTIONAL PROTOTYPE — final metrics require verified dataset retraining and held-out evaluation'
+    });
+
+  }
+  catch (error) {
+
+    console.error(
+      'Quantum model comparison error:',
+      error
+    );
+
+    return res.status(500).json({
+      ok: false,
+      error:
+        error.message
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log('');
   console.log('  QGIF Intelligence Server v6.1');
@@ -3503,4 +4030,5 @@ app.listen(PORT, () => {
   console.log('  Live satellite outputs are separated from reference/simulation data.');
   console.log('');
 });
+
 
