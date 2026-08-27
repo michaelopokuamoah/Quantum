@@ -8,6 +8,7 @@ const path = require('path');
 const autonomousEngine = require('./autonomousEngine');
 const { runVariationalCircuit } = require('./quantumEngine');
 const vqcRoutes = require('./vqcRoutes');
+const hqMlpRoutes = require('./hqMlpRoutes');
 const {
   trainVQC,
   predictVQC,
@@ -3478,6 +3479,7 @@ app.post('/quantum/simulator-v2', (req, res) => {
   }
 });
 app.use('/quantum/vqc', vqcRoutes);
+app.use('/quantum/hqmlp', hqMlpRoutes);
 app.listen(PORT, () => {
   console.log('');
   console.log('  QGIF Intelligence Server v6.1');

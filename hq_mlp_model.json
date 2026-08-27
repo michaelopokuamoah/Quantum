@@ -1,0 +1,66 @@
+{
+  "model_name": "QGIF Hybrid Quantum MLP",
+  "model_type": "HQ_MLP",
+  "architecture": "Frozen Classical MLP + Trainable Variational Quantum Head",
+  "classical_backbone": "qgif_comparison_mlp.json",
+  "classical_model": "QGIF MLP Neural Network",
+  "quantum_head_type": "Variational Quantum Classifier",
+  "qubits": 4,
+  "execution": "Hybrid classical/quantum simulation",
+  "physical_quantum_hardware": false,
+  "input_features": [
+    "NDVI",
+    "BSI",
+    "MNDWI",
+    "Iron Oxide Ratio",
+    "Degradation Gap"
+  ],
+  "latent_scaler": {
+    "mean": [
+      4.794451935089433,
+      4.862701216919558,
+      2.409893412225439,
+      2.5192931671002987
+    ],
+    "std": [
+      1.0250365333963005,
+      1.0915045591993753,
+      0.5507596298717358,
+      0.5828495154275558
+    ]
+  },
+  "quantum_head": {
+    "model_name": "QGIF Variational Quantum Classifier",
+    "model_type": "VQC",
+    "quantum_model": true,
+    "hybrid_model": false,
+    "simulator": "QGIF 4-Qubit State-Vector Simulator",
+    "hardware_execution": false,
+    "qubits": 4,
+    "depth": 2,
+    "angles": [
+      0.169058,
+      -0.000993,
+      0.255355,
+      0.172245,
+      0.142673,
+      -0.105898,
+      0.157248,
+      -0.076949
+    ],
+    "threshold": 0.5,
+    "feature_count": 4,
+    "feature_encoding": "RY angle encoding",
+    "entanglement": "CNOT ring",
+    "optimizer": "Parameter-shift gradient descent",
+    "learning_rate": 0.08,
+    "epochs": 20,
+    "training_samples": 8,
+    "seed": 42,
+    "trained": true,
+    "created_at": "2026-08-27T10:54:34.373Z"
+  },
+  "training_samples": 8,
+  "trained": true,
+  "created_at": "2026-08-27T10:54:34.374Z"
+}
