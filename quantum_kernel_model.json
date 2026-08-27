@@ -1,0 +1,96 @@
+{
+  "model_name": "QGIF Quantum Kernel Classifier",
+  "model_type": "QUANTUM_KERNEL",
+  "architecture": "4-Qubit Quantum Feature Map + Fidelity Kernel Similarity Classifier",
+  "kernel": "State fidelity squared",
+  "feature_map": "RY angle encoding + CNOT ring + data re-uploading",
+  "qubits": 4,
+  "threshold": 0.5,
+  "training_samples": [
+    {
+      "features": [
+        0.74,
+        -0.18,
+        0.12,
+        1.05,
+        0.05
+      ],
+      "label": 0
+    },
+    {
+      "features": [
+        0.68,
+        -0.13,
+        0.08,
+        1.1,
+        0.07
+      ],
+      "label": 0
+    },
+    {
+      "features": [
+        0.61,
+        -0.09,
+        0.05,
+        1.16,
+        0.09
+      ],
+      "label": 0
+    },
+    {
+      "features": [
+        0.57,
+        -0.05,
+        0.02,
+        1.2,
+        0.11
+      ],
+      "label": 0
+    },
+    {
+      "features": [
+        0.31,
+        0.2,
+        -0.15,
+        1.65,
+        0.28
+      ],
+      "label": 1
+    },
+    {
+      "features": [
+        0.24,
+        0.27,
+        -0.21,
+        1.82,
+        0.35
+      ],
+      "label": 1
+    },
+    {
+      "features": [
+        0.19,
+        0.33,
+        -0.27,
+        1.95,
+        0.41
+      ],
+      "label": 1
+    },
+    {
+      "features": [
+        0.28,
+        0.24,
+        -0.19,
+        1.76,
+        0.32
+      ],
+      "label": 1
+    }
+  ],
+  "training_sample_count": 8,
+  "trained": true,
+  "execution": "Classical state-vector simulation of quantum kernel",
+  "physical_quantum_hardware": false,
+  "created_at": "2026-08-27T11:46:05.284Z"
+}

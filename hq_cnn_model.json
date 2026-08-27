@@ -1,0 +1,66 @@
+{
+  "model_name": "QGIF Hybrid Quantum CNN",
+  "model_type": "HQ_CNN",
+  "architecture": "Frozen CNN Feature Extractor + Trainable 4-Qubit Variational Quantum Classifier",
+  "classical_backbone": "qgif_image_cnn.json",
+  "cnn_latent_features": 32,
+  "quantum_features": 4,
+  "qubits": 4,
+  "input_features": [
+    "NDVI",
+    "BSI",
+    "MNDWI",
+    "Iron Oxide Ratio",
+    "Degradation Gap"
+  ],
+  "latent_scaler": {
+    "mean": [
+      0.019867229584509927,
+      0.18784656569644298,
+      0.078408758528834,
+      0.0408887826934361
+    ],
+    "std": [
+      0.013632092892238995,
+      0.13879286075900496,
+      0.04409025194735952,
+      0.029690788527555603
+    ]
+  },
+  "quantum_head": {
+    "model_name": "QGIF Variational Quantum Classifier",
+    "model_type": "VQC",
+    "quantum_model": true,
+    "hybrid_model": false,
+    "simulator": "QGIF 4-Qubit State-Vector Simulator",
+    "hardware_execution": false,
+    "qubits": 4,
+    "depth": 2,
+    "angles": [
+      -0.091953,
+      -0.159819,
+      0.008141,
+      -0.115577,
+      -0.003132,
+      -0.176163,
+      0.006666,
+      -0.133836
+    ],
+    "threshold": 0.5,
+    "feature_count": 4,
+    "feature_encoding": "RY angle encoding",
+    "entanglement": "CNOT ring",
+    "optimizer": "Parameter-shift gradient descent",
+    "learning_rate": 0.08,
+    "epochs": 20,
+    "training_samples": 8,
+    "seed": 42,
+    "trained": true,
+    "created_at": "2026-08-27T11:46:05.265Z"
+  },
+  "training_samples": 8,
+  "trained": true,
+  "execution": "Hybrid classical CNN with state-vector quantum simulation",
+  "physical_quantum_hardware": false,
+  "created_at": "2026-08-27T11:46:05.267Z"
+}
