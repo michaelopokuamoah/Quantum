@@ -4,7 +4,16 @@ const math = require('mathjs');
 const ee = require('@google/earthengine');
 const fs = require('fs');
 const path = require('path');
+
 const autonomousEngine = require('./autonomousEngine');
+const { runVariationalCircuit } = require('./quantumEngine');
+const vqcRoutes = require('./vqcRoutes');
+const {
+  trainVQC,
+  predictVQC,
+  saveVQCModel,
+  loadVQCModel
+} = require('./vqcEngine');
 
 const app = express();
 const allowedOrigins = [
@@ -3426,6 +3435,49 @@ app.post('/raw-bands', async (req, res) => {
 });
 
 const PORT = Number(process.env.PORT || 5000);
+// ============================================================
+// QGIF QUANTUM SIMULATOR V2
+// ============================================================
+
+app.post('/quantum/simulator-v2', (req, res) => {
+  try {
+    const {
+      features,
+      angles = [],
+      depth = 2
+    } = req.body || {};
+
+    if (!Array.isArray(features) || features.length !== 4) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Provide exactly four normalized features between 0 and 1.'
+      });
+    }
+
+
+    const simulation = runVariationalCircuit({
+      features,
+      angles,
+      depth
+    });
+
+    return res.json({
+      ok: true,
+      simulation,
+      stage: 'Quantum simulation foundation ready',
+      next_stage: 'VQC, Hybrid Quantum MLP and Hybrid Quantum CNN'
+    });
+
+  } catch (error) {
+    console.error('Quantum simulator error:', error);
+
+    return res.status(500).json({
+      ok: false,
+      error: error.message
+    });
+  }
+});
+app.use('/quantum/vqc', vqcRoutes);
 app.listen(PORT, () => {
   console.log('');
   console.log('  QGIF Intelligence Server v6.1');

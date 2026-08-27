@@ -1,0 +1,31 @@
+{
+  "model_name": "QGIF Variational Quantum Classifier",
+  "model_type": "VQC",
+  "quantum_model": true,
+  "hybrid_model": false,
+  "simulator": "QGIF 4-Qubit State-Vector Simulator",
+  "hardware_execution": false,
+  "qubits": 4,
+  "depth": 2,
+  "angles": [
+    -0.177365,
+    -0.228351,
+    -0.030687,
+    -0.20351,
+    -0.13197,
+    -0.194646,
+    -0.091097,
+    -0.188224
+  ],
+  "threshold": 0.5,
+  "feature_count": 4,
+  "feature_encoding": "RY angle encoding",
+  "entanglement": "CNOT ring",
+  "optimizer": "Parameter-shift gradient descent",
+  "learning_rate": 0.08,
+  "epochs": 15,
+  "training_samples": 8,
+  "seed": 42,
+  "trained": true,
+  "created_at": "2026-08-27T10:17:54.378Z"
+}
