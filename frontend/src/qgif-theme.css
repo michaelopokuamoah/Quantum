@@ -1,0 +1,649 @@
+/* =========================================================
+   QGIF PROFESSIONAL RESEARCH UI
+   Global Theme + Responsive Layout
+   ========================================================= */
+
+:root {
+  --qgif-navy: #0f172a;
+  --qgif-navy-light: #1e3a5f;
+  --qgif-green: #10b981;
+  --qgif-green-dark: #047857;
+  --qgif-orange: #f59e0b;
+
+  --qgif-bg: #f8fafc;
+  --qgif-surface: #ffffff;
+
+  --qgif-text: #0f172a;
+  --qgif-text-secondary: #475569;
+  --qgif-muted: #64748b;
+
+  --qgif-border: #e2e8f0;
+
+  --qgif-success: #16a34a;
+  --qgif-warning: #d97706;
+  --qgif-danger: #dc2626;
+  --qgif-info: #2563eb;
+
+  --qgif-radius-sm: 6px;
+  --qgif-radius-md: 10px;
+  --qgif-radius-lg: 12px;
+
+  --qgif-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 2px 5px rgba(15, 23, 42, 0.03);
+
+  --qgif-container: 1440px;
+}
+
+/* RESET */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--qgif-bg);
+  color: var(--qgif-text);
+
+  font-family:
+    Inter,
+    "Source Sans 3",
+    "IBM Plex Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* APP */
+
+.qgif-app {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--qgif-bg);
+}
+
+.qgif-container {
+  width: min(100% - 32px, var(--qgif-container));
+  margin-inline: auto;
+}
+
+.qgif-page {
+  width: 100%;
+  padding: 28px 0 40px;
+}
+
+/* TYPOGRAPHY */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--qgif-text);
+  margin-top: 0;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+p {
+  color: var(--qgif-text-secondary);
+}
+
+.qgif-muted {
+  color: var(--qgif-muted);
+}
+
+/* HEADER */
+
+.qgif-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.98);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.qgif-header-inner {
+  width: min(100% - 32px, var(--qgif-container));
+  min-height: 68px;
+  margin-inline: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.qgif-brand {
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 750;
+  text-decoration: none;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qgif-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qgif-nav a,
+.qgif-nav button {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 9px 12px;
+  border-radius: var(--qgif-radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.qgif-nav a:hover,
+.qgif-nav button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.qgif-nav .active {
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+}
+
+/* HERO */
+
+.qgif-hero {
+  padding: 30px;
+  border-radius: var(--qgif-radius-lg);
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--qgif-navy) 0%,
+      var(--qgif-navy-light) 55%,
+      var(--qgif-green-dark) 100%
+    );
+
+  color: #ffffff;
+  margin-bottom: 24px;
+}
+
+.qgif-hero h1,
+.qgif-hero h2,
+.qgif-hero h3 {
+  color: #ffffff;
+}
+
+.qgif-hero p {
+  color: #dbeafe;
+}
+
+/* GRID */
+
+.qgif-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.qgif-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.qgif-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.qgif-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* CARDS */
+
+.qgif-card {
+  min-width: 0;
+  background: var(--qgif-surface);
+  border: 1px solid var(--qgif-border);
+  border-radius: var(--qgif-radius-md);
+  padding: 20px;
+  box-shadow: var(--qgif-shadow);
+}
+
+.qgif-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.qgif-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.qgif-card-subtitle {
+  margin: 4px 0 0;
+  color: var(--qgif-muted);
+  font-size: 0.87rem;
+}
+
+/* BUTTONS */
+
+.qgif-btn {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: 1px solid transparent;
+  border-radius: var(--qgif-radius-sm);
+
+  padding: 9px 16px;
+  font-weight: 650;
+  font-size: 0.9rem;
+
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.qgif-btn-primary {
+  background: var(--qgif-green);
+  color: #ffffff;
+}
+
+.qgif-btn-primary:hover {
+  background: var(--qgif-green-dark);
+}
+
+.qgif-btn-secondary {
+  background: var(--qgif-navy);
+  color: #ffffff;
+}
+
+.qgif-btn-warning {
+  background: var(--qgif-orange);
+  color: #111827;
+}
+
+.qgif-btn-danger {
+  background: var(--qgif-danger);
+  color: #ffffff;
+}
+
+/* FORMS */
+
+.qgif-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.qgif-form-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.qgif-form-group label {
+  color: var(--qgif-text);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.qgif-input,
+.qgif-select,
+.qgif-textarea {
+  width: 100%;
+  min-height: 44px;
+
+  border: 1px solid var(--qgif-border);
+  border-radius: var(--qgif-radius-sm);
+
+  background: #ffffff;
+  color: var(--qgif-text);
+
+  padding: 10px 12px;
+  outline: none;
+}
+
+.qgif-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.qgif-input:focus,
+.qgif-select:focus,
+.qgif-textarea:focus {
+  border-color: var(--qgif-green);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+/* TABLES */
+
+.qgif-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+
+  border: 1px solid var(--qgif-border);
+  border-radius: var(--qgif-radius-md);
+  background: #ffffff;
+}
+
+.qgif-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.qgif-table th {
+  background: #f1f5f9;
+  color: var(--qgif-text);
+  text-align: left;
+  white-space: nowrap;
+  padding: 12px 14px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--qgif-border);
+}
+
+.qgif-table td {
+  color: var(--qgif-text-secondary);
+  padding: 12px 14px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+/* STATUS */
+
+.qgif-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.qgif-status-success,
+.qgif-status-low {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.qgif-status-warning,
+.qgif-status-medium {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.qgif-status-danger,
+.qgif-status-high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.qgif-status-info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* MAPS */
+
+.qgif-map-container {
+  width: 100%;
+  height: clamp(360px, 55vh, 650px);
+  overflow: hidden;
+
+  border-radius: var(--qgif-radius-md);
+  border: 1px solid var(--qgif-border);
+
+  background: #e2e8f0;
+}
+
+/* CHARTS */
+
+.qgif-chart-container {
+  width: 100%;
+  min-width: 0;
+  height: 340px;
+  overflow: hidden;
+}
+
+.qgif-chart-container canvas,
+.qgif-chart-container svg {
+  max-width: 100% !important;
+}
+
+/* MOBILE MENU BUTTON */
+
+.qgif-menu-toggle {
+  display: none;
+
+  width: 44px;
+  height: 44px;
+
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--qgif-radius-sm);
+
+  background: transparent;
+  color: #ffffff;
+
+  cursor: pointer;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+  .qgif-grid-4,
+  .qgif-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qgif-container {
+    width: min(100% - 28px, var(--qgif-container));
+  }
+
+  .qgif-hero {
+    padding: 24px;
+  }
+
+  .qgif-chart-container {
+    height: 310px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  body {
+    font-size: 14px;
+  }
+
+  .qgif-container {
+    width: min(100% - 22px, var(--qgif-container));
+  }
+
+  .qgif-page {
+    padding-top: 18px;
+  }
+
+  .qgif-header-inner {
+    width: calc(100% - 22px);
+    min-height: 60px;
+  }
+
+  .qgif-menu-toggle {
+    display: inline-flex;
+  }
+
+  .qgif-nav {
+    position: absolute;
+    top: 60px;
+    left: 11px;
+    right: 11px;
+
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 4px;
+    padding: 10px;
+
+    background: var(--qgif-navy);
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--qgif-radius-md);
+  }
+
+  .qgif-nav.open {
+    display: flex;
+  }
+
+  .qgif-nav a,
+  .qgif-nav button {
+    width: 100%;
+    text-align: left;
+  }
+
+  .qgif-grid-2,
+  .qgif-grid-3,
+  .qgif-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .qgif-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .qgif-hero {
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .qgif-card {
+    padding: 16px;
+  }
+
+  .qgif-map-container {
+    height: 400px;
+  }
+
+  .qgif-chart-container {
+    height: 280px;
+  }
+
+  .qgif-btn {
+    min-height: 44px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 480px) {
+  .qgif-container {
+    width: calc(100% - 18px);
+  }
+
+  .qgif-header-inner {
+    width: calc(100% - 18px);
+  }
+
+  .qgif-hero {
+    padding: 17px;
+    border-radius: 9px;
+  }
+
+  .qgif-card {
+    padding: 14px;
+  }
+
+  .qgif-map-container {
+    height: 360px;
+  }
+
+  .qgif-chart-container {
+    height: 250px;
+  }
+
+  .qgif-btn {
+    width: 100%;
+  }
+
+  .qgif-card-header {
+    flex-direction: column;
+  }
+}
+
+/* VERY SMALL DEVICES */
+
+@media (max-width: 360px) {
+  .qgif-container {
+    width: calc(100% - 14px);
+  }
+
+  .qgif-card {
+    padding: 12px;
+  }
+
+  .qgif-map-container {
+    height: 330px;
+  }
+}

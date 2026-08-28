@@ -3,12 +3,13 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Tooltip, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { saveCNNTile, getCNNTiles, getTileStats } from "./firebase";
+import "./qgif-theme.css";
 
 // â”€â”€ DESIGN TOKENS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const BG="#0B1220",PANEL="#111B2E",P2="#17233A";
-const CYAN="#38BDF8",GREEN="#34D399",AMBER="#FBBF24",RED="#FB7185",PURPLE="#A78BFA";
-const TEXT="#F8FAFC",TEXT2="#DCE5F0",MUTED="#93A4B8";
-const BORDER="#26364F",BORDER2="#18253A";
+const BG="#F8FAFC",PANEL="#FFFFFF",P2="#F1F5F9";
+const CYAN="#2563EB",GREEN="#10B981",AMBER="#F59E0B",RED="#DC2626",PURPLE="#7C3AED";
+const TEXT="#0F172A",TEXT2="#334155",MUTED="#64748B";
+const BORDER="#E2E8F0",BORDER2="#CBD5E1";
 
 // â”€â”€ TYPOGRAPHY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const FH="'IBM Plex Sans','Segoe UI',Arial,sans-serif";
@@ -4165,6 +4166,7 @@ export default function App(){
     </div>
   );
 }
+
 
 
 
