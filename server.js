@@ -3078,6 +3078,528 @@ app.post('/model-comparison/predict', (req, res) => {
   res.json(runSupervisorModelComparison(body));
 });
 
+
+// QGIF RESEARCH SPECTRAL SAMPLE ENDPOINT v1
+// ------------------------------------------------------------
+// Research-only Sentinel-2 extractor.
+// Allows explicit temporal windows so repeated observations from
+// the same location can represent genuinely different dates.
+// It does NOT assign mining/not-mining labels.
+// Labels/provenance are supplied by the verified-site collector.
+// ------------------------------------------------------------
+
+app.post('/research/spectral-sample', async (req, res) => {
+  try {
+
+    const body = req.body || {};
+
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+    const radiusKm = Number(body.radius || 1);
+
+    const dateStart = body.date_start;
+    const dateEnd = body.date_end;
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'lat and lng are required'
+      });
+    }
+
+    if (!dateStart || !dateEnd) {
+      return res.status(400).json({
+        ok: false,
+        error: 'date_start and date_end are required'
+      });
+    }
+
+    if (!EE_READY) {
+      return res.status(503).json({
+        ok: false,
+        error: 'Earth Engine is not initialized'
+      });
+    }
+
+    const result = await new Promise((resolve, reject) => {
+
+      const point = ee.Geometry.Point([lng, lat]);
+      const area = point.buffer(radiusKm * 1000);
+
+      const collection =
+        ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+          .filterBounds(area)
+          .filterDate(dateStart, dateEnd)
+          .filter(
+            ee.Filter.lt(
+              'CLOUDY_PIXEL_PERCENTAGE',
+              20
+            )
+          );
+
+      collection.size().evaluate((count, countError) => {
+
+        if (countError) {
+          return reject(countError);
+        }
+
+        if (!count || count < 1) {
+          return reject(
+            new Error(
+              'No cloud-filtered Sentinel-2 observation found for this location/date window'
+            )
+          );
+        }
+
+        // Prefer the least-cloudy image inside the requested period.
+        const image =
+          collection
+            .sort('CLOUDY_PIXEL_PERCENTAGE')
+            .first();
+
+        const reflectance =
+          image
+            .select([
+              'B2',
+              'B3',
+              'B4',
+              'B8',
+              'B11',
+              'B12'
+            ])
+            .divide(10000);
+
+        const ndvi =
+          image
+            .normalizedDifference(['B8','B4'])
+            .rename('ndvi');
+
+        const bsi =
+          image.expression(
+            '((RED + SWIR1) - (NIR + BLUE)) / ((RED + SWIR1) + (NIR + BLUE))',
+            {
+              RED: image.select('B4'),
+              SWIR1: image.select('B11'),
+              NIR: image.select('B8'),
+              BLUE: image.select('B2')
+            }
+          ).rename('bsi');
+
+        const mndwi =
+          image
+            .normalizedDifference(['B3','B11'])
+            .rename('mndwi');
+
+        const iron =
+          image
+            .select('B4')
+            .divide(
+              image.select('B2')
+            )
+            .rename('iron_oxide');
+
+        const opts = {
+          geometry: area,
+          scale: 30,
+          maxPixels: 1e9
+        };
+
+        const bandMean =
+          reflectance.reduceRegion({
+            reducer: ee.Reducer.mean(),
+            ...opts
+          });
+
+        const ndviMean =
+          ndvi.reduceRegion({
+            reducer: ee.Reducer.mean(),
+            ...opts
+          });
+
+        const ndviP10Dict =
+          ndvi.reduceRegion({
+            reducer: ee.Reducer.percentile([10]),
+            ...opts
+          });
+
+        // Do not depend on Earth Engine's generated percentile key name.
+        // This is a one-band dictionary, so safely read its first value.
+        // If no percentile value is returned, fall back to NDVI mean.
+        const ndviP10Values = ndviP10Dict.values();
+
+        const ndviP10 = ee.Number(
+          ee.Algorithms.If(
+            ndviP10Values.size().gt(0),
+            ndviP10Values.get(0),
+            ndviMean.get('ndvi')
+          )
+        );
+
+        const bsiMean =
+          bsi.reduceRegion({
+            reducer: ee.Reducer.mean(),
+            ...opts
+          });
+
+        const mndwiMean =
+          mndwi.reduceRegion({
+            reducer: ee.Reducer.mean(),
+            ...opts
+          });
+
+        const ironMean =
+          iron.reduceRegion({
+            reducer: ee.Reducer.mean(),
+            ...opts
+          });
+
+        const output = ee.Dictionary({
+
+          B2_blue: bandMean.get('B2'),
+          B3_green: bandMean.get('B3'),
+          B4_red: bandMean.get('B4'),
+          B8_nir: bandMean.get('B8'),
+          B11_swir1: bandMean.get('B11'),
+          B12_swir2: bandMean.get('B12'),
+
+          ndvi: ndviMean.get('ndvi'),
+          ndvi_p10: ndviP10,
+
+          bsi: bsiMean.get('bsi'),
+          mndwi: mndwiMean.get('mndwi'),
+          iron_oxide: ironMean.get('iron_oxide'),
+
+          deg_gap:
+            ee.Number(
+              ndviMean.get('ndvi')
+            ).subtract(
+              ee.Number(
+                ndviP10
+              )
+            ),
+
+          satellite_date:
+            ee.Date(
+              image.get('system:time_start')
+            ).format('YYYY-MM-dd'),
+
+          sentinel_image_id:
+            image.get('system:index'),
+
+          cloud_percentage:
+            image.get(
+              'CLOUDY_PIXEL_PERCENTAGE'
+            )
+        });
+
+        output.evaluate((values, error) => {
+
+          if (error) {
+            return reject(error);
+          }
+
+          resolve({
+            ok: true,
+
+            location:
+              body.name || 'Research sample',
+
+            lat,
+            lng,
+
+            radius_km:
+              radiusKm,
+
+            requested_window: {
+              start: dateStart,
+              end: dateEnd
+            },
+
+            data_source:
+              'COPERNICUS/S2_SR_HARMONIZED via Google Earth Engine',
+
+            ...values
+          });
+
+        });
+
+      });
+
+    });
+
+    res.json(result);
+
+  }
+  catch (error) {
+
+    console.error('Research spectral sample error:', error);
+
+    res.status(500).json({
+      ok: false,
+      error: error && error.message ? error.message : String(error),
+      error_type: error && error.constructor ? error.constructor.name : typeof error,
+      details: error
+    });
+  }
+});
+
+
+
+// QGIF STAGE-B REAL SENTINEL IMAGE CHIP ENDPOINT
+// Generates a real 64x64 Sentinel-2 false-colour chip.
+// Channels: SWIR1 / NIR / Red = B11 / B8 / B4.
+// The requested image is selected from the supplied temporal window.
+
+app.post('/research/image-chip', async (req, res) => {
+  try {
+
+    const body = req.body || {};
+
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+
+    const radiusKm =
+      Number(body.radius || 1);
+
+    const dateStart =
+      body.date_start;
+
+    const dateEnd =
+      body.date_end;
+
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng)
+    ) {
+      return res.status(400).json({
+        ok: false,
+        error: 'lat and lng are required'
+      });
+    }
+
+    if (!dateStart || !dateEnd) {
+      return res.status(400).json({
+        ok: false,
+        error: 'date_start and date_end are required'
+      });
+    }
+
+    if (!EE_READY) {
+      return res.status(503).json({
+        ok: false,
+        error: 'Earth Engine is not initialized'
+      });
+    }
+
+    const point =
+      ee.Geometry.Point([lng, lat]);
+
+    const area =
+      point.buffer(radiusKm * 1000);
+
+    const collection =
+      ee.ImageCollection(
+        'COPERNICUS/S2_SR_HARMONIZED'
+      )
+      .filterBounds(area)
+      .filterDate(
+        dateStart,
+        dateEnd
+      )
+      .filter(
+        ee.Filter.lt(
+          'CLOUDY_PIXEL_PERCENTAGE',
+          20
+        )
+      );
+
+    const count =
+      await new Promise(
+        (resolve, reject) => {
+
+          collection
+            .size()
+            .evaluate(
+              (value, error) => {
+
+                if (error) {
+                  reject(error);
+                }
+                else {
+                  resolve(value);
+                }
+
+              }
+            );
+        }
+      );
+
+    if (!count) {
+      return res.status(404).json({
+        ok: false,
+        error:
+          'No cloud-filtered Sentinel-2 observation found'
+      });
+    }
+
+    // Match spectral collector:
+    // choose least-cloudy image in window.
+    const image =
+      collection
+        .sort(
+          'CLOUDY_PIXEL_PERCENTAGE'
+        )
+        .first();
+
+    const imageDate =
+      ee.Date(
+        image.get(
+          'system:time_start'
+        )
+      ).format('YYYY-MM-dd');
+
+    const imageId =
+      image.get('system:index');
+
+    const cloud =
+      image.get(
+        'CLOUDY_PIXEL_PERCENTAGE'
+      );
+
+    // Actual satellite image.
+    // False-colour channels help expose disturbed soil:
+    // SWIR1, NIR, RED.
+    const visual =
+      image.visualize({
+        bands: [
+          'B11',
+          'B8',
+          'B4'
+        ],
+        min: 0,
+        max: 4000,
+        gamma: 1.1
+      });
+
+    const region =
+      area.bounds();
+
+    visual.getThumbURL(
+      {
+        region:
+          region,
+
+        dimensions:
+          '64x64',
+
+        format:
+          'png'
+      },
+
+      (url, error) => {
+
+        if (error) {
+          return res.status(500).json({
+            ok: false,
+            error:
+              error.message ||
+              String(error)
+          });
+        }
+
+        ee.Dictionary({
+          satellite_date:
+            imageDate,
+
+          sentinel_image_id:
+            imageId,
+
+          cloud_percentage:
+            cloud
+        }).evaluate(
+          (metadata, metaError) => {
+
+            if (metaError) {
+              return res.status(500).json({
+                ok: false,
+                error:
+                  metaError.message ||
+                  String(metaError)
+              });
+            }
+
+            res.json({
+              ok: true,
+
+              location:
+                body.name ||
+                'Research image chip',
+
+              lat,
+              lng,
+
+              radius_km:
+                radiusKm,
+
+              requested_window: {
+                start:
+                  dateStart,
+
+                end:
+                  dateEnd
+              },
+
+              data_source:
+                'COPERNICUS/S2_SR_HARMONIZED via Google Earth Engine',
+
+              image_type:
+                '64x64 false-colour Sentinel-2 image chip',
+
+              image_channels:
+                [
+                  'B11_SWIR1',
+                  'B8_NIR',
+                  'B4_RED'
+                ],
+
+              satellite_date:
+                metadata.satellite_date,
+
+              sentinel_image_id:
+                metadata.sentinel_image_id,
+
+              cloud_percentage:
+                metadata.cloud_percentage,
+
+              thumbnail_url:
+                url
+            });
+
+          }
+        );
+      }
+    );
+
+  }
+  catch (error) {
+
+    console.error(
+      'Research image-chip error:',
+      error
+    );
+
+    res.status(500).json({
+      ok: false,
+      error:
+        error &&
+        error.message
+          ? error.message
+          : String(error)
+    });
+  }
+});
+
+
 app.get('/', (req, res) => {
   res.json({
     status: 'QGIF Analysis Server v6.2',
@@ -4030,5 +4552,9 @@ app.listen(PORT, () => {
   console.log('  Live satellite outputs are separated from reference/simulation data.');
   console.log('');
 });
+
+
+
+
 
 

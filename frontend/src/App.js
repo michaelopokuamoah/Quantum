@@ -1,20 +1,172 @@
-/* eslint-disable */
+﻿/* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Tooltip, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { saveCNNTile, getCNNTiles, getTileStats } from "./firebase";
 
-// ── DESIGN TOKENS ──────────────────────────────────────────
+// â”€â”€ DESIGN TOKENS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const BG="#0B1220",PANEL="#111B2E",P2="#17233A";
 const CYAN="#38BDF8",GREEN="#34D399",AMBER="#FBBF24",RED="#FB7185",PURPLE="#A78BFA";
 const TEXT="#F8FAFC",TEXT2="#DCE5F0",MUTED="#93A4B8";
 const BORDER="#26364F",BORDER2="#18253A";
 
-// ── TYPOGRAPHY ─────────────────────────────────────────────
-const FH="'Aptos Display','Segoe UI',Arial,sans-serif";
-const FB="'Aptos','Segoe UI',Arial,sans-serif";
-const FM="'Aptos','Segoe UI',Arial,sans-serif";
+// â”€â”€ TYPOGRAPHY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const FH="'IBM Plex Sans','Segoe UI',Arial,sans-serif";
+const FB="'IBM Plex Sans','Segoe UI',Arial,sans-serif";
+const FM="'IBM Plex Mono','Cascadia Mono','Consolas',monospace";
 
+
+const STAGE_B_RESULTS=[
+  {
+    key:"vqc",
+    name:"Variational Quantum Classifier",
+    short:"VQC",
+    family:"Quantum",
+    accuracy:83.78,
+    precision:78.95,
+    recall:88.24,
+    specificity:80.00,
+    f1:83.33,
+    auc:91.76,
+    tn:16,fp:4,fn:2,tp:15,
+    color:PURPLE
+  },
+  {
+    key:"xgboost",
+    name:"XGBoost",
+    short:"XGBoost",
+    family:"Classical ML",
+    accuracy:83.78,
+    precision:86.67,
+    recall:76.47,
+    specificity:90.00,
+    f1:81.25,
+    auc:88.24,
+    tn:18,fp:2,fn:4,tp:13,
+    color:AMBER
+  },
+  {
+    key:"random_forest",
+    name:"Random Forest",
+    short:"Random Forest",
+    family:"Classical ML",
+    accuracy:75.68,
+    precision:75.00,
+    recall:70.59,
+    specificity:80.00,
+    f1:72.73,
+    auc:87.06,
+    tn:16,fp:4,fn:5,tp:12,
+    color:GREEN
+  },
+  {
+    key:"quantum_kernel_svm",
+    name:"Quantum Kernel SVM",
+    short:"Q-Kernel SVM",
+    family:"Quantum",
+    accuracy:70.27,
+    precision:66.67,
+    recall:70.59,
+    specificity:70.00,
+    f1:68.57,
+    auc:80.59,
+    tn:14,fp:6,fn:5,tp:12,
+    color:"#7898D4"
+  },
+  {
+    key:"cnn",
+    name:"Convolutional Neural Network",
+    short:"CNN",
+    family:"Deep Learning",
+    accuracy:70.27,
+    precision:66.67,
+    recall:70.59,
+    specificity:70.00,
+    f1:68.57,
+    auc:74.71,
+    tn:14,fp:6,fn:5,tp:12,
+    color:"#58B6A8"
+  },
+  {
+    key:"hybrid_quantum_mlp",
+    name:"Hybrid Quantum MLP",
+    short:"HQ-MLP",
+    family:"Hybrid Quantum",
+    accuracy:64.86,
+    precision:61.11,
+    recall:64.71,
+    specificity:65.00,
+    f1:62.86,
+    auc:72.65,
+    tn:13,fp:7,fn:6,tp:11,
+    color:"#9B82D6"
+  },
+  {
+    key:"hybrid_quantum_cnn",
+    name:"Hybrid Quantum CNN",
+    short:"HQ-CNN",
+    family:"Hybrid Quantum",
+    accuracy:56.76,
+    precision:52.38,
+    recall:64.71,
+    specificity:50.00,
+    f1:57.89,
+    auc:65.29,
+    tn:10,fp:10,fn:6,tp:11,
+    color:"#8A72BC"
+  },
+  {
+    key:"mlp",
+    name:"MLP Neural Network",
+    short:"MLP",
+    family:"Classical Neural Network",
+    accuracy:54.05,
+    precision:50.00,
+    recall:35.29,
+    specificity:70.00,
+    f1:41.38,
+    auc:58.82,
+    tn:14,fp:6,fn:11,tp:6,
+    color:"#6E91B8"
+  },
+  {
+    key:"gee_baseline",
+    name:"GEE Spectral Baseline",
+    short:"GEE Baseline",
+    family:"Rule Baseline",
+    accuracy:37.84,
+    precision:35.00,
+    recall:41.18,
+    specificity:35.00,
+    f1:37.84,
+    auc:37.06,
+    tn:7,fp:13,fn:10,tp:7,
+    color:MUTED
+  }
+];
+
+const STAGE_B_SUMMARY={
+  observations:37,
+  mining:17,
+  notMining:20,
+  spatialSites:9,
+  miningSites:4,
+  controlSites:5,
+  sentinelChips:37,
+  uniqueImageHashes:37,
+  evaluation:"4-fold site-disjoint evaluation",
+  leakage:"PASSED",
+  quantumExecution:"4-qubit classical state-vector simulation",
+  physicalQuantumHardware:false
+};
+
+const STAGE_B_LIVE_METRICS={
+  gee_baseline:{accuracy_pct:37.84,f1_pct:37.84,roc_auc:"37.06%"},
+  random_forest:{accuracy_pct:75.68,f1_pct:72.73,roc_auc:"87.06%"},
+  xgboost:{accuracy_pct:83.78,f1_pct:81.25,roc_auc:"88.24%"},
+  mlp:{accuracy_pct:54.05,f1_pct:41.38,roc_auc:"58.82%"},
+  cnn:{accuracy_pct:70.27,f1_pct:68.57,roc_auc:"74.71%"}
+};
 const SEV_C={CRITICAL:RED,HIGH:"#F97316",MEDIUM:AMBER,LOW:GREEN};
 const SEV_BG={CRITICAL:"rgba(239,68,68,.1)",HIGH:"rgba(249,115,22,.1)",MEDIUM:"rgba(245,158,11,.08)",LOW:"rgba(34,197,94,.08)"};
 const IMP_C={TRANSFORMATIONAL:CYAN,CRITICAL:RED,"MAJOR IMPROVEMENT":GREEN,POSITIVE:PURPLE,HIGH:AMBER,MEDIUM:"#F59E0B"};
@@ -93,8 +245,8 @@ function ModelComparisonPanel({comparison}){
     ["gee_baseline","GEE Spectral Baseline",CYAN,"Rule-based spectral baseline"],
     ["random_forest","Random Forest",GREEN,"400-tree ensemble"],
     ["xgboost","XGBoost",AMBER,"Gradient-boosted trees"],
-    ["mlp","MLP Neural Network",PURPLE,"64 → 32 → 16 neurons"],
-    ["cnn","CNN Tile Classifier","#14B8A6","Convolutional classifier on derived 64×64 tiles"],
+    ["mlp","MLP Neural Network",PURPLE,"64 â†’ 32 â†’ 16 neurons"],
+    ["cnn","CNN Tile Classifier","#14B8A6","Convolutional classifier on derived 64Ã—64 tiles"],
   ];
   const models=comparison.models;
     return(
@@ -111,7 +263,7 @@ function ModelComparisonPanel({comparison}){
           const m=models[key];
           if(!m||m.status==="NOT_AVAILABLE") return null;
           const mining=m.prediction==="MINING";
-          const ev=m.evaluation||{};
+          const ev=STAGE_B_LIVE_METRICS[key]||m.evaluation||{};
           return(
             <div key={key} style={{background:"rgba(255,255,255,.025)",borderRadius:10,padding:"11px 12px",border:`1px solid ${m.is_best_current_model?color:BORDER}`,position:"relative"}}>
               <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"flex-start"}}>
@@ -133,9 +285,9 @@ function ModelComparisonPanel({comparison}){
                 <div style={{background:P2,borderRadius:8,padding:"8px 9px"}}>
                   <div style={{fontFamily:FB,fontSize:9,color:MUTED,marginBottom:5}}>Validation performance</div>
                   <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:5}}>
-                    <div><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>Accuracy</div><div style={{fontFamily:FH,fontSize:11,fontWeight:700,color:TEXT2}}>{ev.accuracy_pct!==undefined?`${ev.accuracy_pct}%`:"—"}</div></div>
-                    <div><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>F1</div><div style={{fontFamily:FH,fontSize:11,fontWeight:700,color:TEXT2}}>{ev.f1_pct!==undefined?`${ev.f1_pct}%`:"—"}</div></div>
-                    <div><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>AUC</div><div style={{fontFamily:FH,fontSize:11,fontWeight:700,color:TEXT2}}>{ev.roc_auc!==undefined?ev.roc_auc:"—"}</div></div>
+                    <div><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>Accuracy</div><div style={{fontFamily:FH,fontSize:11,fontWeight:700,color:TEXT2}}>{ev.accuracy_pct!==undefined?`${ev.accuracy_pct}%`:"â€”"}</div></div>
+                    <div><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>F1</div><div style={{fontFamily:FH,fontSize:11,fontWeight:700,color:TEXT2}}>{ev.f1_pct!==undefined?`${ev.f1_pct}%`:"â€”"}</div></div>
+                    <div><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>AUC</div><div style={{fontFamily:FH,fontSize:11,fontWeight:700,color:TEXT2}}>{ev.roc_auc!==undefined?ev.roc_auc:"â€”"}</div></div>
                   </div>
                 </div>
               </div>
@@ -147,7 +299,7 @@ function ModelComparisonPanel({comparison}){
         })}
       </div>
       <div style={{marginTop:9,padding:"8px 10px",background:`${CYAN}08`,border:`1px solid ${CYAN}22`,borderRadius:8,fontFamily:FB,fontSize:10,color:MUTED,lineHeight:1.55}}>
-        The large percentage is the <b style={{color:TEXT2}}>location-specific mining probability</b>. Accuracy, F1 and AUC are <b style={{color:TEXT2}}>validation metrics</b>. The CNN uses a derived false-colour tile generated from the same live GEE spectral measurements; the other trained models use the shared spectral feature vector.
+        The large percentage is the <b style={{color:TEXT2}}>location-specific inference</b>. Accuracy, F1 and AUC shown here are the frozen <b style={{color:TEXT2}}>Stage-B site-disjoint validation metrics</b>. Live inference and experimental validation are reported separately.
       </div>
     </div>
   );
@@ -161,7 +313,7 @@ function InfoBox({label,value,color=CYAN}){
     </div>
   );
 }
-function BulletList({items,color=CYAN,icon="•"}){
+function BulletList({items,color=CYAN,icon="â€¢"}){
   return(
     <div>
       {(items||[]).map((item,i)=>(
@@ -174,7 +326,7 @@ function BulletList({items,color=CYAN,icon="•"}){
   );
 }
 
-// ── Global constants for Leaflet map ──
+// â”€â”€ Global constants for Leaflet map â”€â”€
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -182,9 +334,9 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
-// ═══════════════════════════════════════════════
-// PROFESSIONAL MAP SYSTEM — Full Ghana Coverage
-// ═══════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// PROFESSIONAL MAP SYSTEM â€” Full Ghana Coverage
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 // Fix Leaflet default icon
 delete L.Icon.Default.prototype._getIconUrl;
@@ -312,7 +464,7 @@ function FlyToHandler({center}){
   const map=useMapEvents({});
   useEffect(()=>{
     if(center&&center.length>=2){
-      // Only pan to location, don't zoom in — prevents unwanted zoom behaviour
+      // Only pan to location, don't zoom in â€” prevents unwanted zoom behaviour
       map.panTo([center[0],center[1]],{animate:true,duration:0.5});
     }
   },[center,map]);
@@ -342,7 +494,7 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
   const SS={CRITICAL:"rgba(232,58,58,0.5)",HIGH:"rgba(240,112,32,0.4)",MEDIUM:"rgba(245,200,66,0.3)",LOW:"rgba(0,232,122,0.25)"};
 
   // On mobile use SVG map, on desktop use Leaflet
-  // Desktop — full Leaflet satellite map
+  // Desktop â€” full Leaflet satellite map
   const mapRef=useRef(null);
   return(
     <div style={{position:"relative",width:"100%",height:"100%",background:BG}}>
@@ -375,7 +527,7 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
           {satLoading&&<div style={{fontFamily:FM,fontSize:9,color:AMBER,display:"flex",alignItems:"center",gap:6}}><span style={{width:6,height:6,borderRadius:"50%",background:AMBER,display:"inline-block",animation:"blink 1s infinite"}}/>Querying Earth Engine...</div>}
           {!satLoading&&satData&&satData.earth_engine_status?.includes("CONNECTED")&&(
             <div>
-              <div style={{fontFamily:FM,fontSize:9,color:GREEN,marginBottom:5,display:"flex",alignItems:"center",gap:5}}><span style={{width:5,height:5,borderRadius:"50%",background:GREEN,display:"inline-block"}}/>LIVE SENTINEL-2 · {satData.satellite_date}</div>
+              <div style={{fontFamily:FM,fontSize:9,color:GREEN,marginBottom:5,display:"flex",alignItems:"center",gap:5}}><span style={{width:5,height:5,borderRadius:"50%",background:GREEN,display:"inline-block"}}/>LIVE SENTINEL-2 Â· {satData.satellite_date}</div>
               <div style={{display:"flex",gap:10}}>
                 <div><div style={{fontFamily:FM,fontSize:8,color:MUTED}}>NDVI</div><div style={{fontFamily:"-apple-system,sans-serif",fontSize:12,fontWeight:700,color:satData.ndvi_mean>0.5?GREEN:AMBER}}>{satData.ndvi_mean}</div></div>
                 <div><div style={{fontFamily:FM,fontSize:8,color:MUTED}}>DEGRADATION</div><div style={{fontFamily:"-apple-system,sans-serif",fontSize:12,fontWeight:700,color:satData.degradation_gap>0.25?RED:GREEN}}>{satData.degradation_gap}</div></div>
@@ -390,13 +542,13 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
       {/* MAP */}
       <div style={{position:"absolute",top:42,left:0,right:0,bottom:36}}>
         <MapContainer center={[7.9465,-1.0232]} zoom={7} minZoom={6} maxZoom={19} style={{width:"100%",height:"100%"}} zoomControl={true} ref={mapRef}>
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="© Esri, Maxar" maxZoom={19}/>
+          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Â© Esri, Maxar" maxZoom={19}/>
           <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" attribution="" maxZoom={19} opacity={0.8}/>
           <ClickHandler onMapClick={(lat,lng)=>onCoordClick(lat,lng,null)}/>
           <FlyToHandler center={mapCenter}/>
           {Object.entries(REGION_COORDS).map(([name,data])=>(
             <Marker key={name} position={[data.lat,data.lng]} icon={makeRegionIcon(data.risk,data.sites,activeRegion===name)} eventHandlers={{click:()=>onRegionClick(name)}}>
-              <Tooltip direction="top" className="qgif-tooltip"><b style={{color:getRiskColor(data.risk)}}>{name}</b><br/>Risk: <b>{data.risk}</b> · Sites: <b>{data.sites}</b><br/>Mercury: <b>{data.mercury} mg/L</b><br/><span style={{color:CYAN,fontSize:10}}>Click for full analysis</span></Tooltip>
+              <Tooltip direction="top" className="qgif-tooltip"><b style={{color:getRiskColor(data.risk)}}>{name}</b><br/>Risk: <b>{data.risk}</b> Â· Sites: <b>{data.sites}</b><br/>Mercury: <b>{data.mercury} mg/L</b><br/><span style={{color:CYAN,fontSize:10}}>Click for full analysis</span></Tooltip>
             </Marker>
           ))}
           {showTowns&&GHANA_TOWNS.map(t=>(<Marker key={t.name} position={[t.lat,t.lng]} icon={makeTownIcon(t.type,t.name)} eventHandlers={{click:()=>onCoordClick(t.lat,t.lng,t.name)}}><Tooltip direction="top" className="qgif-tooltip"><b>{t.name}</b><br/>Pop: {t.pop.toLocaleString()}<br/>{t.region}</Tooltip></Marker>))}
@@ -485,7 +637,7 @@ function QuantumTab({activeRegion,setActiveRegion,qData,qLoading,qType,setQType,
                       <span style={{fontFamily:FB,fontSize:13,color:TEXT}}>{stop.siteName}</span>
                       <Tag label={stop.action} color={stop.action==="ARREST & SEIZE"?RED:AMBER}/>
                     </div>
-                    <div style={{fontFamily:FM,fontSize:10,color:MUTED}}>{stop.coordinates} · Severity {stop.severity}/10</div>
+                    <div style={{fontFamily:FM,fontSize:10,color:MUTED}}>{stop.coordinates} Â· Severity {stop.severity}/10</div>
                   </div>
                 </div>
               ))}
@@ -510,7 +662,7 @@ function ScenarioTab({scRegion,setScRegion,scScenario,setScScenario,scIntensity,
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:16}}>
           {SCENARIOS.map(s=>(<button key={s.key} onClick={()=>setScScenario(s.key)} style={{padding:"12px 14px",borderRadius:8,border:`1px solid ${scScenario===s.key?CYAN:BORDER}`,background:scScenario===s.key?`${CYAN}10`:P2,cursor:"pointer",textAlign:"left"}}><div style={{fontSize:20,marginBottom:6}}>{s.icon}</div><div style={{fontFamily:FB,fontSize:13,fontWeight:600,color:TEXT,marginBottom:3}}>{s.label}</div><div style={{fontFamily:FB,fontSize:11,color:MUTED,lineHeight:1.5}}>{s.desc}</div></button>))}
         </div>
-        <Label text={`INTENSITY — ${scIntensity}%`}/>
+        <Label text={`INTENSITY â€” ${scIntensity}%`}/>
         <input type="range" min={10} max={100} value={scIntensity} onChange={e=>setScIntensity(Number(e.target.value))} style={{width:"100%",marginBottom:16,accentColor:CYAN}}/>
         <button onClick={runScenario} disabled={scLoading} style={{width:"100%",padding:"12px",borderRadius:8,border:"none",background:`linear-gradient(135deg,${CYAN},#0099BB)`,color:BG,fontSize:14,fontFamily:FB,fontWeight:600,cursor:"pointer",opacity:scLoading?.7:1}}>{scLoading?"Simulating...":"Run Scenario Simulation"}</button>
       </Card>
@@ -538,7 +690,7 @@ function ScenarioTab({scRegion,setScRegion,scScenario,setScScenario,scIntensity,
                   <div><div style={{fontFamily:FB,fontSize:14,fontWeight:600,color:TEXT}}>{o.dimension}</div>
                     <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginTop:4}}>
                       <span style={{fontFamily:FM,fontSize:10,color:MUTED}}>{o.current}</span>
-                      <span style={{fontFamily:FM,fontSize:10,color:MUTED}}>→</span>
+                      <span style={{fontFamily:FM,fontSize:10,color:MUTED}}>â†’</span>
                       <span style={{fontFamily:FM,fontSize:10,color:ic,fontWeight:600}}>{o.projected}</span>
                     </div>
                   </div>
@@ -572,7 +724,7 @@ function RiskTab({activeRegion,setActiveRegion,riskData,riskLoading,runRisk}){
           <Card color={(SEV_C[riskData.riskLevel]||BORDER)+"44"}>
             <div style={{display:"flex",justifyContent:"space-between"}}>
               <div>
-                <Label text={`QUANTUM RISK — ${(riskData.region||"").toUpperCase()}`}/>
+                <Label text={`QUANTUM RISK â€” ${(riskData.region||"").toUpperCase()}`}/>
                 <div style={{fontFamily:FH,fontSize:52,color:SEV_C[riskData.riskLevel]||AMBER,lineHeight:1,fontWeight:"normal"}}>{riskData.overallScore}</div>
                 <div style={{fontFamily:FB,fontSize:12,color:MUTED,marginTop:4}}>{riskData.quantumCorrection}</div>
               </div>
@@ -580,7 +732,7 @@ function RiskTab({activeRegion,setActiveRegion,riskData,riskLoading,runRisk}){
             </div>
           </Card>
           <Card>
-            <Label text="RISK INDICATORS — CALCULATED FROM REAL MODELS"/>
+            <Label text="RISK INDICATORS â€” CALCULATED FROM REAL MODELS"/>
             {riskData.indicators?.map((ind,i)=>{
               const bc=ind.score>75?RED:ind.score>50?AMBER:ind.score>25?"#F5C842":GREEN;
               return(
@@ -621,7 +773,7 @@ function DiseaseTab({activeRegion,setActiveRegion,diseaseData,diseaseLoading,run
           <Card color={(SEV_C[diseaseData.threat_level]||BORDER)+"44"}>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}>
               <div>
-                <Label text={`OVERALL THREAT — ${(diseaseData.region||"").toUpperCase()}`}/>
+                <Label text={`OVERALL THREAT â€” ${(diseaseData.region||"").toUpperCase()}`}/>
                 <div style={{fontFamily:FH,fontSize:52,color:SEV_C[diseaseData.threat_level]||AMBER,lineHeight:1,fontWeight:"normal"}}>{diseaseData.overall_threat_score}</div>
               </div>
               <Tag label={diseaseData.threat_level} color={SEV_C[diseaseData.threat_level]} bg={SEV_BG[diseaseData.threat_level]}/>
@@ -677,7 +829,7 @@ function LawyerTab({lawyerData,lawyerLoading,runLawyer}){
   const update=(k,v)=>setForm(f=>({...f,[k]:v}));
   return(
     <div style={{width:"100%",height:"100%",overflowY:"scroll",padding:20,background:BG}}>
-      <div style={{fontFamily:FH,fontSize:20,marginBottom:6,color:TEXT,fontWeight:"normal"}}>Digital Lawyer — Community Evidence Generator</div>
+      <div style={{fontFamily:FH,fontSize:20,marginBottom:6,color:TEXT,fontWeight:"normal"}}>Digital Lawyer â€” Community Evidence Generator</div>
       <p style={{fontFamily:FB,fontSize:13,color:MUTED,lineHeight:1.7,marginBottom:16}}>Affected communities get automatic court-ready evidence packages from satellite data. Free. Instant. No lawyer needed.</p>
       <Card>
         <Label text="COMMUNITY REPORT"/>
@@ -743,7 +895,7 @@ function LawyerTab({lawyerData,lawyerLoading,runLawyer}){
           </Card>
           <Card color={PURPLE+"33"}>
             <Label text="UN HUMAN RIGHTS VIOLATIONS" color={PURPLE}/>
-            <BulletList items={lawyerData.un_human_rights_violations} color={RED} icon="⚖"/>
+            <BulletList items={lawyerData.un_human_rights_violations} color={RED} icon="âš–"/>
           </Card>
           <Card>
             <Label text="SATELLITE EVIDENCE TIMELINE"/>
@@ -752,7 +904,7 @@ function LawyerTab({lawyerData,lawyerLoading,runLawyer}){
                 <div style={{fontFamily:FM,fontSize:9,color:CYAN,flexShrink:0,marginTop:2}}>{e.date}</div>
                 <div style={{flex:1}}>
                   <div style={{fontFamily:FB,fontSize:12,color:TEXT,marginBottom:2}}>{e.event}</div>
-                  <div style={{fontFamily:FM,fontSize:9,color:MUTED}}>{e.source} · {e.confidence}</div>
+                  <div style={{fontFamily:FM,fontSize:9,color:MUTED}}>{e.source} Â· {e.confidence}</div>
                 </div>
               </div>
             ))}
@@ -769,7 +921,7 @@ function LawyerTab({lawyerData,lawyerLoading,runLawyer}){
           </Card>
           <Card color={GREEN+"33"}>
             <Label text="LEGAL REMEDIES REQUESTED" color={GREEN}/>
-            <BulletList items={lawyerData.legal_remedies_requested} color={GREEN} icon="✓"/>
+            <BulletList items={lawyerData.legal_remedies_requested} color={GREEN} icon="âœ“"/>
           </Card>
         </div>
       )}
@@ -796,7 +948,7 @@ function DamTab({damData,damLoading,runDam}){
           <input value={form.damName} onChange={e=>update("damName",e.target.value)} placeholder="e.g. Bogoso Tailings Dam" style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,outline:"none",fontFamily:FB}}/>
         </div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
-          {[["Dam Age (years)","damAge"],["Height (metres)","heightMeters"],["Tailings Volume (Mm³)","tailingsVolumeMCubic"],["Inspection Gap (days)","lastInspectionDays"],["Rainfall (mm/30d)","rainfallLast30Days"]].map(([label,key])=>(
+          {[["Dam Age (years)","damAge"],["Height (metres)","heightMeters"],["Tailings Volume (MmÂ³)","tailingsVolumeMCubic"],["Inspection Gap (days)","lastInspectionDays"],["Rainfall (mm/30d)","rainfallLast30Days"]].map(([label,key])=>(
             <div key={key}>
               <Label text={label.toUpperCase()}/>
               <input type="number" value={form[key]} onChange={e=>update(key,Number(e.target.value))} style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,outline:"none",fontFamily:FB}}/>
@@ -813,7 +965,7 @@ function DamTab({damData,damLoading,runDam}){
           <Card color={(SEV_C[damData.risk_level]||BORDER)+"44"}>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}>
               <div>
-                <Label text={`FAILURE RISK — ${(damData.dam_name||"").toUpperCase()}`}/>
+                <Label text={`FAILURE RISK â€” ${(damData.dam_name||"").toUpperCase()}`}/>
                 <div style={{fontFamily:FH,fontSize:52,color:SEV_C[damData.risk_level]||AMBER,lineHeight:1,fontWeight:"normal"}}>{damData.failure_probability_pct}%</div>
               </div>
               <div style={{textAlign:"right"}}>
@@ -865,7 +1017,7 @@ function DamTab({damData,damLoading,runDam}){
           </Card>
           <Card color={damData.risk_level==="CRITICAL"?RED+"33":GREEN+"22"}>
             <Label text="IMMEDIATE ACTIONS" color={damData.risk_level==="CRITICAL"?RED:GREEN}/>
-            <BulletList items={damData.immediate_actions} color={damData.risk_level==="CRITICAL"?RED:GREEN} icon={damData.risk_level==="CRITICAL"?"!":"✓"}/>
+            <BulletList items={damData.immediate_actions} color={damData.risk_level==="CRITICAL"?RED:GREEN} icon={damData.risk_level==="CRITICAL"?"!":"âœ“"}/>
           </Card>
         </div>
       )}
@@ -907,7 +1059,7 @@ function InsuranceTab({insuranceData,insuranceLoading,runInsurance}){
       {!insuranceLoading&&insuranceData&&!insuranceData._error&&(
         <div>
           <Card color={GREEN+"33"}>
-            <Label text={`POLICY — ${insuranceData.crop_type?.toUpperCase()} — ${insuranceData.farm_size_ha} HA`}/>
+            <Label text={`POLICY â€” ${insuranceData.crop_type?.toUpperCase()} â€” ${insuranceData.farm_size_ha} HA`}/>
             <div style={{fontFamily:FM,fontSize:10,color:CYAN,marginBottom:12}}>Policy ID: {insuranceData.policy_id}</div>
             <MetricGrid items={[["YIELD LOSS",`${insuranceData.yield_assessment?.yield_loss_pct}%`,RED],["EXPECTED YIELD",`${insuranceData.yield_assessment?.expected_yield_this_season_kg?.toLocaleString()} kg`,GREEN],["NORMAL YIELD",`${insuranceData.yield_assessment?.normal_yield_kg_ha} kg/ha`,CYAN]]}/>
           </Card>
@@ -916,7 +1068,7 @@ function InsuranceTab({insuranceData,insuranceLoading,runInsurance}){
             <MetricGrid items={[["NORMAL REVENUE",`GHS ${insuranceData.financial_assessment?.normal_revenue_ghs?.toLocaleString()}`,CYAN],["REVENUE LOSS",`GHS ${insuranceData.financial_assessment?.revenue_loss_ghs?.toLocaleString()}`,RED],["INSURANCE PAYOUT",`GHS ${insuranceData.financial_assessment?.insurance_payout_ghs?.toLocaleString()}`,GREEN]]}/>
             <div style={{background:`${insuranceData.payout_conditions?.payout_will_occur?GREEN:AMBER}0a`,border:`1px solid ${insuranceData.payout_conditions?.payout_will_occur?GREEN:AMBER}22`,borderRadius:8,padding:"11px 13px"}}>
               <Label text="PAYOUT STATUS" color={insuranceData.payout_conditions?.payout_will_occur?GREEN:AMBER}/>
-              <div style={{fontFamily:FB,fontSize:13,color:TEXT}}>{insuranceData.payout_conditions?.payout_will_occur?"✓ PAYOUT WILL OCCUR — "+insuranceData.payout_conditions?.payout_timeline:"No payout — yield loss below threshold"}</div>
+              <div style={{fontFamily:FB,fontSize:13,color:TEXT}}>{insuranceData.payout_conditions?.payout_will_occur?"âœ“ PAYOUT WILL OCCUR â€” "+insuranceData.payout_conditions?.payout_timeline:"No payout â€” yield loss below threshold"}</div>
             </div>
           </Card>
           <Card>
@@ -963,16 +1115,16 @@ function AirTab({airData,airLoading,runAir}){
           <Card color={aqiColor(airData.aqi)+"44"}>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}>
               <div>
-                <Label text={`AQI — ${(airData.region||"").toUpperCase()}`}/>
+                <Label text={`AQI â€” ${(airData.region||"").toUpperCase()}`}/>
                 <div style={{fontFamily:FH,fontSize:52,color:aqiColor(airData.aqi),lineHeight:1,fontWeight:"normal"}}>{airData.aqi}</div>
                 <div style={{fontFamily:FB,fontSize:14,color:aqiColor(airData.aqi),marginTop:4,fontWeight:600}}>{airData.aqi_category}</div>
               </div>
               <div style={{textAlign:"right"}}>
-                <Tag label={airData.alert_level?.split("—")[0].trim()} color={aqiColor(airData.aqi)}/>
+                <Tag label={airData.alert_level?.split("â€”")[0].trim()} color={aqiColor(airData.aqi)}/>
                 <div style={{fontFamily:FM,fontSize:10,color:MUTED,marginTop:8}}>Affected: {airData.affected_population?.toLocaleString()}</div>
               </div>
             </div>
-            <MetricGrid items={[["MERCURY VAPOUR",`${airData.pollutants?.mercury_vapour_ng_m3} ng/m³`,RED,`${airData.pollutants?.mercury_times_over_who_limit}x WHO`],["PM2.5",`${airData.pollutants?.pm25_ugm3} μg/m³`,AMBER,`${airData.pollutants?.pm25_times_over_who_limit}x WHO`],["SO2",`${airData.pollutants?.so2_ugm3} μg/m³`,AMBER,"Industrial"]]}/>
+            <MetricGrid items={[["MERCURY VAPOUR",`${airData.pollutants?.mercury_vapour_ng_m3} ng/mÂ³`,RED,`${airData.pollutants?.mercury_times_over_who_limit}x WHO`],["PM2.5",`${airData.pollutants?.pm25_ugm3} Î¼g/mÂ³`,AMBER,`${airData.pollutants?.pm25_times_over_who_limit}x WHO`],["SO2",`${airData.pollutants?.so2_ugm3} Î¼g/mÂ³`,AMBER,"Industrial"]]}/>
           </Card>
           {(airData.health_impacts||[]).map((h,i)=>(
             <Card key={i} color={RED+"33"}>
@@ -986,11 +1138,11 @@ function AirTab({airData,airLoading,runAir}){
             </Card>
           ))}
           <Card color={CYAN+"22"}>
-            <Label text="SMS ALERT — ENGLISH"/>
+            <Label text="SMS ALERT â€” ENGLISH"/>
             <div style={{fontFamily:FM,fontSize:11,color:TEXT,background:P2,borderRadius:7,padding:"12px 14px",lineHeight:1.8,whiteSpace:"pre-line"}}>{airData.sms_alerts?.english}</div>
           </Card>
           <Card color={CYAN+"22"}>
-            <Label text="SMS ALERT — TWI"/>
+            <Label text="SMS ALERT â€” TWI"/>
             <div style={{fontFamily:FM,fontSize:11,color:TEXT,background:P2,borderRadius:7,padding:"12px 14px",lineHeight:1.8,whiteSpace:"pre-line"}}>{airData.sms_alerts?.twi}</div>
           </Card>
           <Card>
@@ -1027,7 +1179,7 @@ function CriminalTab({criminalData,criminalLoading,runCriminal}){
       {!criminalLoading&&criminalData&&!criminalData._error&&(
         <div>
           <Card color={PURPLE+"44"}>
-            <Label text={`CRIMINAL NETWORK — ${(criminalData.region||"").toUpperCase()}`}/>
+            <Label text={`CRIMINAL NETWORK â€” ${(criminalData.region||"").toUpperCase()}`}/>
             <MetricGrid items={[["OPERATORS",criminalData.network_summary?.total_operators_estimated,RED],["GOLD/MONTH",`${criminalData.network_summary?.gold_extracted_kg_per_month} kg`,AMBER],["REVENUE",`GHS ${criminalData.network_summary?.criminal_revenue_ghs_per_month?.toLocaleString()}/mo`,RED]]}/>
             <InfoBox label="QUANTUM ADVANTAGE" value={criminalData.quantum_advantage} color={CYAN}/>
           </Card>
@@ -1036,7 +1188,7 @@ function CriminalTab({criminalData,criminalLoading,runCriminal}){
             {(criminalData.network_layers||[]).map((layer,i)=>(
               <div key={i} style={{background:P2,borderRadius:8,padding:"12px 14px",marginBottom:10,borderLeft:`3px solid ${[RED,AMBER,CYAN,PURPLE][i]||CYAN}`}}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
-                  <div style={{fontFamily:FB,fontSize:13,fontWeight:600,color:[RED,AMBER,CYAN,PURPLE][i]||CYAN}}>Level {layer.level} — {layer.role}</div>
+                  <div style={{fontFamily:FB,fontSize:13,fontWeight:600,color:[RED,AMBER,CYAN,PURPLE][i]||CYAN}}>Level {layer.level} â€” {layer.role}</div>
                   <Tag label={`${layer.estimated_count} identified`} color={[RED,AMBER,CYAN,PURPLE][i]||CYAN}/>
                 </div>
                 <div style={{fontFamily:FB,fontSize:12,color:MUTED,marginBottom:4}}>{layer.location}</div>
@@ -1068,7 +1220,7 @@ function CriminalTab({criminalData,criminalLoading,runCriminal}){
             {(criminalData.enforcement_priorities||[]).map((p,i)=>(
               <div key={i} style={{background:P2,borderRadius:8,padding:"11px 13px",marginBottom:8}}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
-                  <span style={{fontFamily:FB,fontSize:13,color:TEXT}}>#{p.priority} — {p.action}</span>
+                  <span style={{fontFamily:FB,fontSize:13,color:TEXT}}>#{p.priority} â€” {p.action}</span>
                   <Tag label={p.evidence_strength} color={p.evidence_strength==="VERY STRONG"?GREEN:p.evidence_strength==="STRONG"?CYAN:AMBER}/>
                 </div>
                 <div style={{fontFamily:FM,fontSize:10,color:MUTED}}>{p.recommended_agency}</div>
@@ -1081,7 +1233,7 @@ function CriminalTab({criminalData,criminalLoading,runCriminal}){
   );
 }
 
-// ── TIMELINE TAB ──
+// â”€â”€ TIMELINE TAB â”€â”€
 function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
   const API="https://qgif-backen.onrender.com";
   const [selectedRegion,setSelectedRegion]=useState(activeRegion||"Western Region");
@@ -1102,7 +1254,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
 
         <div style={{marginBottom:20}}>
           <div style={{...ss,fontSize:18,fontWeight:600,color:TEXT,marginBottom:4,letterSpacing:"-.02em"}}>Historical Satellite Timeline</div>
-          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Year-by-year environmental change · 2020 to present · Sentinel-2</div>
+          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Year-by-year environmental change Â· 2020 to present Â· Sentinel-2</div>
         </div>
 
         {/* Controls */}
@@ -1118,7 +1270,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
 
         {timelineLoading&&(
           <div style={{textAlign:"center",padding:"60px 20px"}}>
-            <Spinner label="Querying satellite archive for 6 years of data — this takes 2-3 minutes"/>
+            <Spinner label="Querying satellite archive for 6 years of data â€” this takes 2-3 minutes"/>
           </div>
         )}
 
@@ -1130,7 +1282,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
               <div className={"card "+(timelineData.trend.direction==="DEGRADING"?"card-critical":"card-low")} style={{marginBottom:20}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:10,marginBottom:12}}>
                   <div>
-                    <div style={{...sm,fontSize:9,color:MUTED,marginBottom:4}}>TREND SUMMARY · {timelineData.trend.years_covered}</div>
+                    <div style={{...sm,fontSize:9,color:MUTED,marginBottom:4}}>TREND SUMMARY Â· {timelineData.trend.years_covered}</div>
                     <div style={{...ss,fontSize:16,fontWeight:600,color:timelineData.trend.direction==="DEGRADING"?RED:GREEN}}>
                       {timelineData.trend.direction}
                     </div>
@@ -1162,7 +1314,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
                   const col=r.mining_score>70?RED:r.mining_score>40?AMBER:GREEN;
                   return(
                     <div key={r.year} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
-                      <div style={{...sm,fontSize:9,color:col}}>{r.status==="OK"?r.mining_score:"—"}</div>
+                      <div style={{...sm,fontSize:9,color:col}}>{r.status==="OK"?r.mining_score:"â€”"}</div>
                       <div style={{width:"100%",height:`${h}px`,background:r.status==="OK"?col:"rgba(255,255,255,.05)",borderRadius:"3px 3px 0 0",minHeight:4,transition:"height .5s ease"}}/>
                       <div style={{...sm,fontSize:9,color:MUTED}}>{r.year}</div>
                     </div>
@@ -1180,7 +1332,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
                   const col=r.ndvi_mean>0.5?GREEN:r.ndvi_mean>0.3?AMBER:RED;
                   return(
                     <div key={r.year} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
-                      <div style={{...sm,fontSize:9,color:col}}>{r.status==="OK"?r.ndvi_mean:"—"}</div>
+                      <div style={{...sm,fontSize:9,color:col}}>{r.status==="OK"?r.ndvi_mean:"â€”"}</div>
                       <div style={{width:"100%",height:`${h}px`,background:r.status==="OK"?col:"rgba(255,255,255,.05)",borderRadius:"3px 3px 0 0",minHeight:4}}/>
                       <div style={{...sm,fontSize:9,color:MUTED}}>{r.year}</div>
                     </div>
@@ -1204,7 +1356,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
                   {timelineData.results.map(r=>(
                     <tr key={r.year} style={{borderBottom:`1px solid ${BORDER2}`}}>
                       <td style={{...sm,fontSize:12,color:TEXT,padding:"8px",fontWeight:500}}>{r.year}</td>
-                      <td style={{...sm,fontSize:11,color:MUTED,padding:"8px"}}>{r.satellite_date||"—"}</td>
+                      <td style={{...sm,fontSize:11,color:MUTED,padding:"8px"}}>{r.satellite_date||"â€”"}</td>
                       <td style={{...sm,fontSize:12,color:r.status==="OK"?(r.ndvi_mean>0.5?GREEN:r.ndvi_mean>0.3?AMBER:RED):MUTED,padding:"8px"}}>{r.status==="OK"?r.ndvi_mean:"N/A"}</td>
                       <td style={{...sm,fontSize:12,color:r.status==="OK"?(r.degradation_gap>0.3?RED:r.degradation_gap>0.15?AMBER:GREEN):MUTED,padding:"8px"}}>{r.status==="OK"?r.degradation_gap:"N/A"}</td>
                       <td style={{...ss,fontSize:12,color:TEXT2,padding:"8px"}}>{r.status==="OK"?`${r.forest_cover_pct}%`:"N/A"}</td>
@@ -1215,7 +1367,7 @@ function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
                 </tbody>
               </table>
               <div style={{...sm,fontSize:9,color:MUTED,marginTop:12,lineHeight:1.7,paddingTop:10,borderTop:`1px solid ${BORDER}`}}>
-                Data source: ESA Sentinel-2 MSI (Surface Reflectance) via Google Earth Engine · 5km radius · Water bodies excluded · Best cloud-free image per year
+                Data source: ESA Sentinel-2 MSI (Surface Reflectance) via Google Earth Engine Â· 5km radius Â· Water bodies excluded Â· Best cloud-free image per year
               </div>
             </div>
 
@@ -1318,7 +1470,7 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
                   {r.latest_gap!=null?(<div style={{display:"flex",gap:12}}>
                     <div><div style={{...sm,fontSize:8,color:MUTED}}>GAP</div><div style={{...ss,fontSize:14,fontWeight:700,color:r.latest_gap>0.3?RED:r.latest_gap>0.15?AMBER:GREEN}}>{r.latest_gap}</div></div>
                     <div><div style={{...sm,fontSize:8,color:MUTED}}>MINING</div><div style={{...ss,fontSize:14,fontWeight:700,color:r.latest_mining_score>60?RED:r.latest_mining_score>30?AMBER:GREEN}}>{r.latest_mining_score}</div></div>
-                    <div><div style={{...sm,fontSize:8,color:MUTED}}>DATE</div><div style={{...ss,fontSize:10,color:MUTED}}>{r.last_checked||"—"}</div></div>
+                    <div><div style={{...sm,fontSize:8,color:MUTED}}>DATE</div><div style={{...ss,fontSize:10,color:MUTED}}>{r.last_checked||"â€”"}</div></div>
                   </div>):<div style={{...ss,fontSize:11,color:MUTED}}>No data yet</div>}
                 </div>
               ))}
@@ -1342,10 +1494,10 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
           </div>
         )}
 
-        {monitorLoading&&<Spinner label="Running satellite checks for all 12 regions — please wait 3 to 5 minutes"/>}
+        {monitorLoading&&<Spinner label="Running satellite checks for all 12 regions â€” please wait 3 to 5 minutes"/>}
         {!monitorLoading&&monitorData&&!monitorData._error&&(
           <div className="qgif-card" style={{marginBottom:16,borderColor:"rgba(0,135,90,.3)"}}>
-            <div className="section-label" style={{color:GREEN}}>Check Complete — {monitorData.checked_at?.split('T')[0]}</div>
+            <div className="section-label" style={{color:GREEN}}>Check Complete â€” {monitorData.checked_at?.split('T')[0]}</div>
             <div className="stat-grid">
               {[["Checked",monitorData.regions_checked,CYAN],["OK",monitorData.regions_ok,GREEN],["Alerts",monitorData.new_alerts,monitorData.new_alerts>0?AMBER:GREEN],["Critical",monitorData.critical_alerts,monitorData.critical_alerts>0?RED:GREEN]].map(([l,v,c])=>(
                 <div key={l} className="stat-box"><div className="stat-label">{l}</div><div className="stat-value" style={{color:c}}>{v}</div></div>
@@ -1375,10 +1527,10 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
               <button className="qgif-btn-secondary" onClick={sendTestEmail} disabled={testEmailLoading||!email} style={{flex:1}}>{testEmailLoading?"Sending...":"Send Test Email"}</button>
             </div>
           </div>
-          {regStatus&&!regStatus.error&&<div style={{...ss,fontSize:12,color:GREEN,marginBottom:4}}>Registration confirmed — {regStatus.message}</div>}
+          {regStatus&&!regStatus.error&&<div style={{...ss,fontSize:12,color:GREEN,marginBottom:4}}>Registration confirmed â€” {regStatus.message}</div>}
           {regStatus?.error&&<div style={{...ss,fontSize:12,color:AMBER,marginBottom:4}}>Error: {regStatus.error}</div>}
-          {testEmailStatus&&<div style={{...ss,fontSize:12,color:testEmailStatus.status==="SENT"?GREEN:AMBER,marginBottom:4}}>{testEmailStatus.status==="SENT"?"Test email sent successfully — check your inbox.":"Error: "+testEmailStatus.message}</div>}
-          <div style={{...sm,fontSize:9,color:MUTED,marginTop:8,lineHeight:1.7}}>Alert levels: Watch (minor increase) · Warning (significant increase, field visit recommended) · Critical (major disturbance, immediate action required)</div>
+          {testEmailStatus&&<div style={{...ss,fontSize:12,color:testEmailStatus.status==="SENT"?GREEN:AMBER,marginBottom:4}}>{testEmailStatus.status==="SENT"?"Test email sent successfully â€” check your inbox.":"Error: "+testEmailStatus.message}</div>}
+          <div style={{...sm,fontSize:9,color:MUTED,marginTop:8,lineHeight:1.7}}>Alert levels: Watch (minor increase) Â· Warning (significant increase, field visit recommended) Â· Critical (major disturbance, immediate action required)</div>
         </div>
 
         <div style={{height:80}}/>
@@ -1387,7 +1539,7 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
   );
 }
 
-// ── DECISION SUPPORT TAB ──
+// â”€â”€ DECISION SUPPORT TAB â”€â”€
 // Combines: Disease Risk, Risk Matrix, Scenario Simulator, Air Quality, Crop Insurance, Dam Risk
 function DecisionSupportTab({
   activeRegion,setActiveRegion,
@@ -1459,7 +1611,7 @@ function DecisionSupportTab({
   );
 }
 
-// ── QUANTUM HUB TAB ──
+// â”€â”€ QUANTUM HUB TAB â”€â”€
 // Combines: Quantum Optimizer + Criminal Network
 function QuantumHubTab({
   activeRegion,setActiveRegion,
@@ -1525,7 +1677,7 @@ function QuantumHubTab({
   );
 }
 
-// ── ANNOTATION TAB ──
+// â”€â”€ ANNOTATION TAB â”€â”€
 // ML training data collection tool
 // Labels satellite tiles for CNN/Random Forest training
 function AnnotateTab(){
@@ -1542,11 +1694,11 @@ function AnnotateTab(){
     {key:"water",label:"Water",color:"#0EA5E9",desc:"River, lake, or water body"},
     {key:"farmland",label:"Farmland",color:"#F59E0B",desc:"Agricultural land, crops, or farm clearing"},
     {key:"settlement",label:"Settlement",color:"#8B5CF6",desc:"Town, village, buildings, or urban area"},
-    {key:"uncertain",label:"Uncertain",color:"#94A3B8",desc:"Unclear — needs second reviewer"},
+    {key:"uncertain",label:"Uncertain",color:"#94A3B8",desc:"Unclear â€” needs second reviewer"},
   ];
 
   const KNOWN_MINING=[
-    // Original 8 — core Western Region gold belt
+    // Original 8 â€” core Western Region gold belt
     {name:"Tarkwa (Western Region)",lat:5.31,lng:-1.99,type:"mining"},
     {name:"Obuasi (Ashanti Region)",lat:6.20,lng:-1.68,type:"mining"},
     {name:"Prestea (Western Region)",lat:5.43,lng:-2.14,type:"mining"},
@@ -1619,21 +1771,21 @@ function AnnotateTab(){
     {name:"Cape Coast (Central Region)",lat:5.10,lng:-1.24,type:"settlement"},
     {name:"Hohoe (Volta Region)",lat:7.15,lng:0.47,type:"forest"},
     // 6 new settlements
-    {name:"Accra (Greater Accra) — capital",lat:5.56,lng:-0.21,type:"settlement"},
-    {name:"Kumasi (Ashanti) — second city",lat:6.69,lng:-1.62,type:"settlement"},
-    {name:"Tamale (Northern Region) — northern capital",lat:9.40,lng:-0.84,type:"settlement"},
-    {name:"Sekondi-Takoradi (Western) — port city",lat:4.93,lng:-1.74,type:"settlement"},
-    {name:"Sunyani (Bono) — university town",lat:7.34,lng:-2.33,type:"settlement"},
-    {name:"Ho (Volta) — regional capital",lat:6.61,lng:0.47,type:"settlement"},
+    {name:"Accra (Greater Accra) â€” capital",lat:5.56,lng:-0.21,type:"settlement"},
+    {name:"Kumasi (Ashanti) â€” second city",lat:6.69,lng:-1.62,type:"settlement"},
+    {name:"Tamale (Northern Region) â€” northern capital",lat:9.40,lng:-0.84,type:"settlement"},
+    {name:"Sekondi-Takoradi (Western) â€” port city",lat:4.93,lng:-1.74,type:"settlement"},
+    {name:"Sunyani (Bono) â€” university town",lat:7.34,lng:-2.33,type:"settlement"},
+    {name:"Ho (Volta) â€” regional capital",lat:6.61,lng:0.47,type:"settlement"},
     // 8 new protected areas
-    {name:"Kakum National Park (Central) — protected forest",lat:5.35,lng:-1.38,type:"forest"},
-    {name:"Mole National Park (Savannah) — protected savanna",lat:9.27,lng:-1.85,type:"forest"},
-    {name:"Bui National Park (Bono) — protected forest",lat:8.30,lng:-2.31,type:"forest"},
-    {name:"Lake Volta near Yeji (Bono East) — clean water",lat:8.21,lng:-0.66,type:"water"},
+    {name:"Kakum National Park (Central) â€” protected forest",lat:5.35,lng:-1.38,type:"forest"},
+    {name:"Mole National Park (Savannah) â€” protected savanna",lat:9.27,lng:-1.85,type:"forest"},
+    {name:"Bui National Park (Bono) â€” protected forest",lat:8.30,lng:-2.31,type:"forest"},
+    {name:"Lake Volta near Yeji (Bono East) â€” clean water",lat:8.21,lng:-0.66,type:"water"},
     {name:"Atwima Mponua Forest Reserve (Ashanti)",lat:6.50,lng:-2.05,type:"forest"},
-    {name:"Bia Conservation Area (Western North) — primary forest",lat:6.55,lng:-3.08,type:"forest"},
-    {name:"Owabi Wildlife Sanctuary (Ashanti) — wetland",lat:6.76,lng:-1.69,type:"water"},
-    {name:"Lake Bosumtwi (Ashanti) — crater lake",lat:6.50,lng:-1.41,type:"water"},
+    {name:"Bia Conservation Area (Western North) â€” primary forest",lat:6.55,lng:-3.08,type:"forest"},
+    {name:"Owabi Wildlife Sanctuary (Ashanti) â€” wetland",lat:6.76,lng:-1.69,type:"water"},
+    {name:"Lake Bosumtwi (Ashanti) â€” crater lake",lat:6.50,lng:-1.41,type:"water"},
   ];
 
   const ALL_LOCATIONS=[...KNOWN_MINING,...KNOWN_CLEAN];
@@ -1644,7 +1796,7 @@ function AnnotateTab(){
     const lat=GHANA_BOUNDS.lat_min+Math.random()*(GHANA_BOUNDS.lat_max-GHANA_BOUNDS.lat_min);
     const lng=GHANA_BOUNDS.lng_min+Math.random()*(GHANA_BOUNDS.lng_max-GHANA_BOUNDS.lng_min);
     return {
-      name:`Random Location (${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E)`,
+      name:`Random Location (${lat.toFixed(3)}Â°N, ${lng.toFixed(3)}Â°E)`,
       lat:Math.round(lat*1000)/1000,
       lng:Math.round(lng*1000)/1000,
       type:"random"
@@ -1813,7 +1965,7 @@ function AnnotateTab(){
 
         {/* Header */}
         <div style={{marginBottom:20}}>
-          <div style={{...ss,fontSize:18,fontWeight:600,color:TEXT,marginBottom:4,letterSpacing:"-.02em"}}>ML Training Data — Annotation Tool</div>
+          <div style={{...ss,fontSize:18,fontWeight:600,color:TEXT,marginBottom:4,letterSpacing:"-.02em"}}>ML Training Data â€” Annotation Tool</div>
           <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Label satellite locations to train the mining detection model</div>
         </div>
 
@@ -1854,7 +2006,7 @@ function AnnotateTab(){
               <div style={{...sm,fontSize:16,fontWeight:600,color:"#94A3B8"}}>{uncertainCount}</div>
             </div>
           </div>
-          {balanceWarning&&<div style={{...sm,fontSize:10,color:AMBER,marginBottom:8}}>⚠ Dataset is unbalanced — try to add more of the smaller class</div>}
+          {balanceWarning&&<div style={{...sm,fontSize:10,color:AMBER,marginBottom:8}}>âš  Dataset is unbalanced â€” try to add more of the smaller class</div>}
           <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:6}}>
             {LABELS.map(l=>(
               <div key={l.key} style={{background:BG,borderRadius:6,padding:"8px 4px",textAlign:"center",border:`1px solid ${l.color}22`}}>
@@ -1880,7 +2032,7 @@ function AnnotateTab(){
             <div>
               <div style={{...sm,fontSize:9,color:MUTED,marginBottom:4}}>CURRENT LOCATION TO LABEL</div>
               <div style={{...ss,fontSize:15,fontWeight:600,color:TEXT}}>{loc?.name}</div>
-              <div style={{...sm,fontSize:10,color:MUTED,marginTop:2}}>{loc?.lat}°N, {loc?.lng}°E</div>
+              <div style={{...sm,fontSize:10,color:MUTED,marginTop:2}}>{loc?.lat}Â°N, {loc?.lng}Â°E</div>
             </div>
             <div style={{background:`${loc?.type==="mining"?RED:loc?.type==="random"?PURPLE:GREEN}14`,border:`1px solid ${loc?.type==="mining"?RED:loc?.type==="random"?PURPLE:GREEN}44`,borderRadius:6,padding:"4px 10px"}}>
               <div style={{...sm,fontSize:9,color:MUTED}}>{loc?.type==="random"?"SOURCE":"SUGGESTED"}</div>
@@ -1896,7 +2048,7 @@ function AnnotateTab(){
             <div>
               <div style={{...sm,fontSize:9,color:GREEN,marginBottom:8,display:"flex",alignItems:"center",gap:5}}>
                 <span style={{width:5,height:5,borderRadius:"50%",background:GREEN,display:"inline-block"}}/>
-                LIVE SENTINEL-2 · {currentData.current_date||""}
+                LIVE SENTINEL-2 Â· {currentData.current_date||""}
               </div>
               <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(80px,1fr))",gap:6,marginBottom:12}}>
                 {[
@@ -1941,7 +2093,7 @@ function AnnotateTab(){
                   style={{padding:"8px 10px",borderRadius:6,cursor:"pointer",border:`1px solid ${i===currentIdx?CYAN:BORDER}`,background:i===currentIdx?`${CYAN}0A`:BG,transition:"all .15s"}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                     <div style={{...ss,fontSize:11,fontWeight:i===currentIdx?600:400,color:i===currentIdx?CYAN:TEXT}}>{l.name}</div>
-                    {alreadyLabeled>0&&<div style={{...sm,fontSize:9,color:GREEN}}>✓ {alreadyLabeled}</div>}
+                    {alreadyLabeled>0&&<div style={{...sm,fontSize:9,color:GREEN}}>âœ“ {alreadyLabeled}</div>}
                   </div>
                   <div style={{...sm,fontSize:9,color:l.type==="mining"?RED:GREEN,marginTop:2}}>{l.type}</div>
                 </div>
@@ -1950,10 +2102,10 @@ function AnnotateTab(){
           </div>
         </div>
 
-        {/* Review Queue — Two-Reviewer System for Uncertain Labels */}
+        {/* Review Queue â€” Two-Reviewer System for Uncertain Labels */}
         {annotations.filter(a=>a.label==="uncertain"&&!a.reviewed_by).length>0&&(
           <div className="card" style={{marginBottom:16,borderColor:`rgba(148,163,184,.4)`}}>
-            <div className="section-label" style={{color:"#94A3B8"}}>Review Queue — Uncertain Labels Awaiting Second Reviewer</div>
+            <div className="section-label" style={{color:"#94A3B8"}}>Review Queue â€” Uncertain Labels Awaiting Second Reviewer</div>
             <div style={{...ss,fontSize:12,color:TEXT2,marginBottom:12,lineHeight:1.6}}>
               The following locations were marked uncertain by the first annotator. A second reviewer must give them a final label before they enter the training dataset (Professor Nimbe's requirement #3).
             </div>
@@ -2007,7 +2159,7 @@ function AnnotateTab(){
           </div>
           {total>0&&(
             <div style={{...sm,fontSize:10,color:MUTED,lineHeight:1.7}}>
-              Dataset contains {total} labeled locations · {counts.mining||0} mining · {counts.forest||0} forest · {counts.water||0} water · {counts.farmland||0} farmland · {counts.settlement||0} settlement
+              Dataset contains {total} labeled locations Â· {counts.mining||0} mining Â· {counts.forest||0} forest Â· {counts.water||0} water Â· {counts.farmland||0} farmland Â· {counts.settlement||0} settlement
             </div>
           )}
           {total===0&&<div style={{...sm,fontSize:11,color:MUTED}}>Start labeling locations above to build your training dataset.</div>}
@@ -2041,7 +2193,7 @@ function AnnotateTab(){
   );
 }
 
-// ── CNN TILES TAB ──────────────────────────────────────────
+// â”€â”€ CNN TILES TAB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function CNNTilesTab(){
   const ss={fontFamily:FB};
   const sm={fontFamily:FB};
@@ -2084,7 +2236,7 @@ function CNNTilesTab(){
     const lat=4.7+Math.random()*6.4;
     const lng=-3.2+Math.random()*4.3;
     return {
-      name:`Random (${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E)`,
+      name:`Random (${lat.toFixed(3)}Â°N, ${lng.toFixed(3)}Â°E)`,
       lat,
       lng,
     };
@@ -2109,7 +2261,7 @@ function CNNTilesTab(){
     try{
       const r=await fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat:loc.lat,lng:loc.lng,name:loc.name,radius:1})});
       const d=await r.json();
-      if(!d||d._error){setMessage("No data — try another location");setLoading(false);return;}
+      if(!d||d._error){setMessage("No data â€” try another location");setLoading(false);return;}
       setTileData(d);
       try{await loadRealSatelliteImage(loc);}catch(imgErr){setMessage("Satellite measurements loaded, but real image tile could not be fetched: "+imgErr.message);}
     }catch(e){setMessage("Error: "+e.message);}
@@ -2137,7 +2289,7 @@ function CNNTilesTab(){
       };
       const result=await saveCNNTile(tile);
       if(result.success){
-        setMessage(labelKey==="uncertain"?"Saved for second review — excluded from training":"Verified label saved. Training queue updated.");
+        setMessage(labelKey==="uncertain"?"Saved for second review â€” excluded from training":"Verified label saved. Training queue updated.");
         getTileStats().then(s=>setStats(s));
         try{
           const tr=await fetch(BACKEND+"/training/annotation",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({label:labelKey,tile_image:tileImage,lat:currentLoc.lat,lng:currentLoc.lng,location_name:currentLoc.name,annotator:annotatorName,satellite_date:tileData.imagery?.current_image_date||""})});
@@ -2182,7 +2334,7 @@ function CNNTilesTab(){
       <div className="tab-inner" style={{margin:"0 auto"}}>
         <div style={{marginBottom:20}}>
           <div style={{...ss,fontSize:18,fontWeight:700,color:TEXT,marginBottom:4}}>Training & Annotation</div>
-          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Human-verified Sentinel-2 tiles · uncertain cases are held for review · automatic retraining after verified batches</div>
+          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Human-verified Sentinel-2 tiles Â· uncertain cases are held for review Â· automatic retraining after verified batches</div>
         </div>
 
         <div className="card" style={{marginBottom:16}}>
@@ -2245,12 +2397,12 @@ function CNNTilesTab(){
               <div>
                 <div style={{...sm,fontSize:9,color:MUTED,marginBottom:4}}>CURRENT LOCATION</div>
                 <div style={{...ss,fontSize:14,fontWeight:700,color:TEXT}}>{currentLoc.name}</div>
-                <div style={{...sm,fontSize:10,color:MUTED}}>{currentLoc.lat?.toFixed(3)}°N, {currentLoc.lng?.toFixed(3)}°E</div>
+                <div style={{...sm,fontSize:10,color:MUTED}}>{currentLoc.lat?.toFixed(3)}Â°N, {currentLoc.lng?.toFixed(3)}Â°E</div>
               </div>
-              {tileData?.imagery?.current_image_date&&<div style={{...sm,fontSize:9,color:GREEN}}>● SENTINEL-2 · {tileData.imagery.current_image_date}</div>}
+              {tileData?.imagery?.current_image_date&&<div style={{...sm,fontSize:9,color:GREEN}}>â— SENTINEL-2 Â· {tileData.imagery.current_image_date}</div>}
             </div>
 
-            {loading&&<div style={{...ss,fontSize:12,color:AMBER,marginBottom:12}}>⏳ Loading satellite tile...</div>}
+            {loading&&<div style={{...ss,fontSize:12,color:AMBER,marginBottom:12}}>â³ Loading satellite tile...</div>}
             {tileImage&&!loading&&(
               <div style={{marginBottom:12}}>
                 <div style={{...sm,fontSize:9,color:MUTED,marginBottom:6}}>REAL SENTINEL-2 FALSE-COLOUR TILE (B8 / B4 / B3)</div>
@@ -2289,7 +2441,7 @@ function CNNTilesTab(){
                 </div>
               </>
             )}
-            {message&&<div style={{...ss,fontSize:11,color:message.includes("✓")?GREEN:RED,marginTop:8}}>{message}</div>}
+            {message&&<div style={{...ss,fontSize:11,color:message.includes("âœ“")?GREEN:RED,marginTop:8}}>{message}</div>}
           </div>
         )}
 
@@ -2300,7 +2452,7 @@ function CNNTilesTab(){
               {SAMPLE_LOCATIONS.map((loc,i)=>(
                 <div key={i} onClick={()=>loadTile(loc)} style={{padding:"8px 10px",borderRadius:6,cursor:"pointer",border:`1px solid ${currentLoc?.name===loc.name?CYAN:BORDER}`,background:currentLoc?.name===loc.name?`${CYAN}0A`:BG}}>
                   <div style={{...ss,fontSize:11,color:currentLoc?.name===loc.name?CYAN:TEXT}}>{loc.name}</div>
-                  <div style={{...sm,fontSize:9,color:MUTED}}>{loc.lat.toFixed(2)}°N, {loc.lng.toFixed(2)}°E</div>
+                  <div style={{...sm,fontSize:9,color:MUTED}}>{loc.lat.toFixed(2)}Â°N, {loc.lng.toFixed(2)}Â°E</div>
                 </div>
               ))}
             </div>
@@ -2333,84 +2485,618 @@ function CNNTilesTab(){
 }
 
 function ModelResultsTab({latestComparison}){
-  const [metrics,setMetrics]=useState(null);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState(null);
-  useEffect(()=>{
-    const backend=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
-    fetch(backend+"/model-comparison/metrics")
-      .then(r=>r.json()).then(d=>{setMetrics(d);setLoading(false);})
-      .catch(e=>{setError(e.message);setLoading(false);});
-  },[]);
-  const order=[
-    ["gee_baseline","Google Earth Engine Baseline",CYAN,"Non-ML spectral rule baseline"],
-    ["random_forest","Random Forest",GREEN,"400-tree ensemble"],
-    ["xgboost","XGBoost",AMBER,"Gradient boosting"],
-    ["mlp","MLP Neural Network",PURPLE,"64 → 32 → 16"],
-  ];
+  const top=STAGE_B_RESULTS[0];
+  const xgb=STAGE_B_RESULTS[1];
+
   return(
     <div className="tab-content">
-      <div className="tab-inner" style={{maxWidth:1040}}>
-        <div style={{marginBottom:20}}>
-          <div style={{fontFamily:FH,fontSize:24,fontWeight:800,color:TEXT,letterSpacing:"-.025em"}}>Model Performance</div>
-          <div style={{fontFamily:FB,fontSize:13,color:MUTED,marginTop:6,lineHeight:1.6}}>A clear comparison of the GEE spectral baseline, Random Forest, XGBoost, MLP and CNN. The CNN uses a derived tile representation while RF, XGBoost and MLP use the shared five-feature spectral vector.</div>
+      <div className="tab-inner" style={{maxWidth:1180,paddingBottom:40}}>
+
+        {/* PAGE HEADER */}
+        <div style={{marginBottom:24}}>
+          <div style={{
+            fontFamily:FM,
+            fontSize:10,
+            color:CYAN,
+            letterSpacing:".12em",
+            textTransform:"uppercase",
+            marginBottom:8
+          }}>
+            QGIF RESEARCH VALIDATION · STAGE-B
+          </div>
+
+          <div style={{
+            fontFamily:FH,
+            fontSize:30,
+            fontWeight:700,
+            color:TEXT,
+            letterSpacing:"-.035em",
+            lineHeight:1.18
+          }}>
+            Mining Disturbance Model Validation
+          </div>
+
+          <div style={{
+            fontFamily:FB,
+            fontSize:14,
+            color:MUTED,
+            marginTop:8,
+            lineHeight:1.7,
+            maxWidth:820
+          }}>
+            Site-disjoint evaluation of classical, deep-learning,
+            quantum-simulated and hybrid models using date-matched
+            Sentinel-2 observations from Ghana.
+          </div>
         </div>
-        {loading&&<Spinner label="Loading model evaluation results..."/>}
-        {error&&<div className="card" style={{color:AMBER}}>Could not load model metrics: {error}</div>}
-        {metrics&&<>
-          <div className="card-hi" style={{marginBottom:16}}>
-            <div style={{fontFamily:FH,fontSize:13,fontWeight:700,color:TEXT,marginBottom:10}}>Experiment design</div>
-            <MetricGrid items={[
-              ["Usable labeled tiles",metrics.methodology?.usable_samples||920,CYAN,"shared feature set"],
-              ["Mining samples",metrics.methodology?.mining_samples||184,RED,"positive class"],
-              ["Not mining",metrics.methodology?.not_mining_samples||736,GREEN,"negative class"],
-            ]}/>
-            <div style={{fontFamily:FB,fontSize:12,color:TEXT2,lineHeight:1.75}}>
-              <b>Shared spectral features:</b> NDVI, BSI, MNDWI, Iron Oxide Ratio and Degradation Gap.<br/>
-              <b>Evaluation:</b> {metrics.methodology?.split} with random state {metrics.methodology?.random_state}. RF, XGBoost and MLP are evaluated on the same holdout set.
-            </div>
-          </div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12,marginBottom:16}}>
-            {order.map(([key,name,color,desc])=>{
-              const m=metrics.models?.[key]; if(!m)return null;
-              const best=metrics.best_trained_model===key;
-              return <div key={key} className="card" style={{marginBottom:0,border:`1px solid ${best?color:BORDER}`,position:"relative",padding:16}}>
-                <div style={{display:"flex",justifyContent:"space-between",gap:8,alignItems:"flex-start"}}>
-                  <div>
-                    <div style={{fontFamily:FH,fontSize:13,fontWeight:750,color}}>{name}</div>
-                    <div style={{fontFamily:FB,fontSize:10,color:MUTED,marginTop:3}}>{desc}</div>
-                  </div>
-                  {best&&<Tag label="Best" color={color}/>} 
-                </div>
-                <div style={{fontFamily:FH,fontSize:34,fontWeight:800,color,lineHeight:1,marginTop:14}}>{m.accuracy_pct}<span style={{fontSize:13,color:MUTED}}>%</span></div>
-                <div style={{fontFamily:FB,fontSize:9,color:MUTED,marginTop:4,marginBottom:12}}>Holdout accuracy</div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
-                  {[["Precision",m.precision_pct],["Recall",m.recall_pct],["F1",m.f1_pct],["ROC-AUC",m.roc_auc]].map(([l,v])=><div key={l} style={{background:P2,borderRadius:7,padding:"8px 9px"}}><div style={{fontFamily:FB,fontSize:8,color:MUTED}}>{l}</div><div style={{fontFamily:FH,fontSize:12,fontWeight:700,color:TEXT2,marginTop:2}}>{l==="ROC-AUC"?v:`${v}%`}</div></div>)}
-                </div>
-              </div>;
-            })}
-          </div>
-          {metrics.cnn_benchmark&&<div className="card" style={{border:`1px solid ${PURPLE}55`,marginBottom:16}}>
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10,flexWrap:"wrap"}}>
-              <div>
-                <div style={{fontFamily:FH,fontSize:15,fontWeight:800,color:PURPLE}}>CNN Tile Classifier</div>
-                <div style={{fontFamily:FB,fontSize:11,color:MUTED,marginTop:4,maxWidth:650,lineHeight:1.6}}>Convolutional validation results from 1,023 derived false-colour tiles generated from the project’s spectral measurements. Its live map result uses the same tile-generation method for the selected location.</div>
+
+
+        {/* RESEARCH EVIDENCE STRIP */}
+        <div style={{
+          display:"grid",
+          gridTemplateColumns:"repeat(auto-fit,minmax(145px,1fr))",
+          gap:10,
+          marginBottom:18
+        }}>
+
+          {[
+            ["Observations",STAGE_B_SUMMARY.observations,"Temporal Sentinel-2 records"],
+            ["Spatial sites",STAGE_B_SUMMARY.spatialSites,"4 mining · 5 control"],
+            ["Mining class",STAGE_B_SUMMARY.mining,"Positive observations"],
+            ["Control class",STAGE_B_SUMMARY.notMining,"Not-mining observations"],
+            ["Image chips",STAGE_B_SUMMARY.sentinelChips,"Exact date/image matches"],
+            ["Leakage check",STAGE_B_SUMMARY.leakage,"Site-disjoint folds"]
+          ].map(([label,value,sub])=>(
+            <div key={label} style={{
+              background:PANEL,
+              border:`1px solid ${BORDER}`,
+              borderRadius:10,
+              padding:"13px 14px",
+              minHeight:82
+            }}>
+              <div style={{
+                fontFamily:FM,
+                fontSize:9,
+                color:MUTED,
+                textTransform:"uppercase",
+                letterSpacing:".08em"
+              }}>
+                {label}
               </div>
-              <Tag label="CNN validation" color={PURPLE}/>
+
+              <div style={{
+                fontFamily:FH,
+                fontSize:22,
+                fontWeight:700,
+                color:label==="Leakage check"?GREEN:TEXT,
+                marginTop:6,
+                lineHeight:1
+              }}>
+                {value}
+              </div>
+
+              <div style={{
+                fontFamily:FB,
+                fontSize:10,
+                color:MUTED,
+                marginTop:6
+              }}>
+                {sub}
+              </div>
             </div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:8,marginTop:14}}>
-              {[["Accuracy",`${metrics.cnn_benchmark.accuracy_pct}%`],["Precision",`${metrics.cnn_benchmark.precision_pct}%`],["Recall",`${metrics.cnn_benchmark.recall_pct}%`],["F1",`${metrics.cnn_benchmark.f1_pct}%`],["ROC-AUC",metrics.cnn_benchmark.roc_auc]].map(([l,v])=><div key={l} style={{background:P2,borderRadius:8,padding:"10px 11px"}}><div style={{fontFamily:FB,fontSize:9,color:MUTED}}>{l}</div><div style={{fontFamily:FH,fontSize:16,fontWeight:800,color:TEXT,marginTop:3}}>{v}</div></div>)}
+          ))}
+        </div>
+
+
+        {/* PRIMARY FINDINGS */}
+        <div style={{
+          display:"grid",
+          gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",
+          gap:12,
+          marginBottom:18
+        }}>
+
+          <div style={{
+            background:`linear-gradient(145deg,${PURPLE}12,${PANEL})`,
+            border:`1px solid ${PURPLE}55`,
+            borderRadius:12,
+            padding:20
+          }}>
+            <div style={{
+              fontFamily:FM,
+              fontSize:9,
+              color:PURPLE,
+              textTransform:"uppercase",
+              letterSpacing:".1em"
+            }}>
+              Strongest overall discrimination
             </div>
-            <div style={{fontFamily:FB,fontSize:10,color:MUTED,lineHeight:1.65,marginTop:11}}>Architecture: {metrics.cnn_benchmark.architecture}. The same trained CNN weights are now used for a location-specific result in the live map comparison.</div>
-          </div>}
-          <div className="card">
-            <div style={{fontFamily:FH,fontSize:13,fontWeight:700,color:TEXT,marginBottom:6}}>How to explain the result</div>
-            <div style={{fontFamily:FB,fontSize:12,color:TEXT2,lineHeight:1.75}}>
-              On the standardized 920-tile shared-feature comparison, <b style={{color:GREEN}}>Random Forest currently ranks first</b>. The earlier 500-record experiment can still be reported as the stage where MLP initially performed best. The CNN is included as an additional live classifier using the derived tile representation.
+
+            <div style={{
+              display:"flex",
+              justifyContent:"space-between",
+              gap:16,
+              marginTop:10,
+              alignItems:"flex-start"
+            }}>
+              <div>
+                <div style={{
+                  fontFamily:FH,
+                  fontSize:20,
+                  fontWeight:700,
+                  color:TEXT
+                }}>
+                  Variational Quantum Classifier
+                </div>
+
+                <div style={{
+                  fontFamily:FB,
+                  fontSize:11,
+                  color:MUTED,
+                  marginTop:4
+                }}>
+                  4-qubit simulated variational circuit
+                </div>
+              </div>
+
+              <Tag label="Best F1 / AUC" color={PURPLE}/>
+            </div>
+
+            <div style={{
+              display:"grid",
+              gridTemplateColumns:"repeat(4,1fr)",
+              gap:8,
+              marginTop:18
+            }}>
+              {[
+                ["Accuracy",top.accuracy],
+                ["Recall",top.recall],
+                ["F1",top.f1],
+                ["AUC",top.auc]
+              ].map(([l,v])=>(
+                <div key={l} style={{
+                  background:BG,
+                  borderRadius:8,
+                  padding:"10px 8px"
+                }}>
+                  <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>{l}</div>
+                  <div style={{
+                    fontFamily:FH,
+                    fontSize:17,
+                    fontWeight:700,
+                    color:PURPLE,
+                    marginTop:3
+                  }}>
+                    {v}%
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{
+              fontFamily:FB,
+              fontSize:11,
+              color:TEXT2,
+              lineHeight:1.65,
+              marginTop:14
+            }}>
+              Correctly identified 15 of 17 mining observations.
+              Two mining observations were missed.
             </div>
           </div>
-        </>}
-        {latestComparison&&<div className="card-hi"><div style={{fontFamily:FH,fontSize:13,fontWeight:700,color:TEXT,marginBottom:10}}>Latest live location</div><ModelComparisonPanel comparison={latestComparison}/></div>}
+
+
+          <div style={{
+            background:`linear-gradient(145deg,${AMBER}10,${PANEL})`,
+            border:`1px solid ${AMBER}55`,
+            borderRadius:12,
+            padding:20
+          }}>
+            <div style={{
+              fontFamily:FM,
+              fontSize:9,
+              color:AMBER,
+              textTransform:"uppercase",
+              letterSpacing:".1em"
+            }}>
+              Strongest false-alarm control
+            </div>
+
+            <div style={{
+              display:"flex",
+              justifyContent:"space-between",
+              gap:16,
+              marginTop:10,
+              alignItems:"flex-start"
+            }}>
+              <div>
+                <div style={{
+                  fontFamily:FH,
+                  fontSize:20,
+                  fontWeight:700,
+                  color:TEXT
+                }}>
+                  XGBoost
+                </div>
+
+                <div style={{
+                  fontFamily:FB,
+                  fontSize:11,
+                  color:MUTED,
+                  marginTop:4
+                }}>
+                  Gradient-boosted decision trees
+                </div>
+              </div>
+
+              <Tag label="Best precision" color={AMBER}/>
+            </div>
+
+            <div style={{
+              display:"grid",
+              gridTemplateColumns:"repeat(4,1fr)",
+              gap:8,
+              marginTop:18
+            }}>
+              {[
+                ["Accuracy",xgb.accuracy],
+                ["Precision",xgb.precision],
+                ["Specificity",xgb.specificity],
+                ["AUC",xgb.auc]
+              ].map(([l,v])=>(
+                <div key={l} style={{
+                  background:BG,
+                  borderRadius:8,
+                  padding:"10px 8px"
+                }}>
+                  <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>{l}</div>
+                  <div style={{
+                    fontFamily:FH,
+                    fontSize:17,
+                    fontWeight:700,
+                    color:AMBER,
+                    marginTop:3
+                  }}>
+                    {v}%
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{
+              fontFamily:FB,
+              fontSize:11,
+              color:TEXT2,
+              lineHeight:1.65,
+              marginTop:14
+            }}>
+              Produced only two false positives, giving the highest
+              precision and specificity in the Stage-B benchmark.
+            </div>
+          </div>
+        </div>
+
+
+        {/* COMPLETE TABLE */}
+        <div style={{
+          background:PANEL,
+          border:`1px solid ${BORDER}`,
+          borderRadius:12,
+          overflow:"hidden",
+          marginBottom:18
+        }}>
+
+          <div style={{
+            padding:"16px 18px",
+            borderBottom:`1px solid ${BORDER}`
+          }}>
+            <div style={{
+              fontFamily:FH,
+              fontSize:16,
+              fontWeight:700,
+              color:TEXT
+            }}>
+              Complete Model Comparison
+            </div>
+
+            <div style={{
+              fontFamily:FB,
+              fontSize:11,
+              color:MUTED,
+              marginTop:4
+            }}>
+              Same Stage-B site-disjoint experimental design.
+              Higher values are better.
+            </div>
+          </div>
+
+          <div style={{overflowX:"auto"}}>
+            <table style={{
+              width:"100%",
+              borderCollapse:"collapse",
+              minWidth:850
+            }}>
+              <thead>
+                <tr style={{background:BG}}>
+                  {[
+                    "Rank",
+                    "Model",
+                    "Family",
+                    "Accuracy",
+                    "Precision",
+                    "Recall",
+                    "Specificity",
+                    "F1",
+                    "AUC"
+                  ].map(h=>(
+                    <th key={h} style={{
+                      padding:"11px 12px",
+                      textAlign:h==="Model"||h==="Family"?"left":"right",
+                      fontFamily:FM,
+                      fontSize:9,
+                      color:MUTED,
+                      fontWeight:500,
+                      letterSpacing:".05em",
+                      textTransform:"uppercase",
+                      borderBottom:`1px solid ${BORDER}`
+                    }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody>
+                {STAGE_B_RESULTS.map((m,i)=>(
+                  <tr key={m.key} style={{
+                    borderBottom:`1px solid ${BORDER2}`,
+                    background:i===0?`${PURPLE}08`:"transparent"
+                  }}>
+                    <td style={{
+                      padding:"12px",
+                      textAlign:"right",
+                      fontFamily:FM,
+                      fontSize:11,
+                      color:i===0?PURPLE:MUTED
+                    }}>
+                      {i+1}
+                    </td>
+
+                    <td style={{padding:"12px"}}>
+                      <div style={{
+                        fontFamily:FH,
+                        fontSize:12,
+                        fontWeight:600,
+                        color:m.color
+                      }}>
+                        {m.short}
+                      </div>
+
+                      <div style={{
+                        fontFamily:FB,
+                        fontSize:9,
+                        color:MUTED,
+                        marginTop:2
+                      }}>
+                        {m.name}
+                      </div>
+                    </td>
+
+                    <td style={{
+                      padding:"12px",
+                      fontFamily:FB,
+                      fontSize:10,
+                      color:TEXT2
+                    }}>
+                      {m.family}
+                    </td>
+
+                    {[
+                      m.accuracy,
+                      m.precision,
+                      m.recall,
+                      m.specificity,
+                      m.f1,
+                      m.auc
+                    ].map((v,j)=>(
+                      <td key={j} style={{
+                        padding:"12px",
+                        textAlign:"right",
+                        fontFamily:FM,
+                        fontSize:11,
+                        color:
+                          (j===4&&i===0) ||
+                          (j===5&&i===0)
+                          ?PURPLE
+                          :TEXT2,
+                        fontWeight:
+                          (j===4&&i===0) ||
+                          (j===5&&i===0)
+                          ?600
+                          :400
+                      }}>
+                        {v.toFixed(2)}%
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        {/* METHODOLOGY */}
+        <div style={{
+          display:"grid",
+          gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",
+          gap:12,
+          marginBottom:18
+        }}>
+
+          <div className="card" style={{marginBottom:0}}>
+            <div style={{
+              fontFamily:FM,
+              fontSize:9,
+              color:CYAN,
+              textTransform:"uppercase",
+              letterSpacing:".08em",
+              marginBottom:8
+            }}>
+              Evaluation protocol
+            </div>
+
+            <div style={{
+              fontFamily:FB,
+              fontSize:12,
+              color:TEXT2,
+              lineHeight:1.75
+            }}>
+              <b style={{color:TEXT}}>Features:</b> NDVI, BSI, MNDWI,
+              Iron Oxide Ratio and Degradation Gap.<br/>
+
+              <b style={{color:TEXT}}>Split:</b> 4-fold
+              StratifiedGroupKFold using site ID as the grouping
+              variable.<br/>
+
+              <b style={{color:TEXT}}>Leakage control:</b> no site
+              appears in both training and test data within a fold.<br/>
+
+              <b style={{color:TEXT}}>Images:</b> 37 exact
+              date/image-matched Sentinel-2 false-colour chips.
+            </div>
+          </div>
+
+
+          <div className="card" style={{marginBottom:0}}>
+            <div style={{
+              fontFamily:FM,
+              fontSize:9,
+              color:PURPLE,
+              textTransform:"uppercase",
+              letterSpacing:".08em",
+              marginBottom:8
+            }}>
+              Quantum implementation
+            </div>
+
+            <div style={{
+              fontFamily:FB,
+              fontSize:12,
+              color:TEXT2,
+              lineHeight:1.75
+            }}>
+              VQC and hybrid models use a
+              <b style={{color:TEXT}}> four-qubit state-vector simulation</b>
+              with angle encoding and entangling operations.
+              Execution is performed on classical computing hardware.
+              No physical quantum computer or quantum speed-up is claimed.
+            </div>
+          </div>
+        </div>
+
+
+        {/* RESEARCH INTERPRETATION */}
+        <div style={{
+          background:"#0B1724",
+          border:`1px solid ${BORDER}`,
+          borderLeft:`3px solid ${CYAN}`,
+          borderRadius:10,
+          padding:"15px 17px",
+          marginBottom:18
+        }}>
+          <div style={{
+            fontFamily:FH,
+            fontSize:14,
+            fontWeight:700,
+            color:TEXT,
+            marginBottom:6
+          }}>
+            Research interpretation
+          </div>
+
+          <div style={{
+            fontFamily:FB,
+            fontSize:12,
+            color:TEXT2,
+            lineHeight:1.75
+          }}>
+            VQC achieved the strongest F1-score and AUC in this
+            Stage-B experiment, while XGBoost achieved the strongest
+            precision and specificity. These findings support further
+            investigation of the quantum-inspired approach, but the
+            current nine-site dataset is not sufficient to claim a
+            general quantum advantage.
+          </div>
+        </div>
+
+
+        {/* LIMITATIONS */}
+        <div style={{
+          background:`${AMBER}08`,
+          border:`1px solid ${AMBER}35`,
+          borderRadius:10,
+          padding:"15px 17px",
+          marginBottom:18
+        }}>
+          <div style={{
+            fontFamily:FM,
+            fontSize:9,
+            color:AMBER,
+            textTransform:"uppercase",
+            letterSpacing:".08em",
+            marginBottom:7
+          }}>
+            Research boundary
+          </div>
+
+          <div style={{
+            fontFamily:FB,
+            fontSize:11,
+            color:TEXT2,
+            lineHeight:1.7
+          }}>
+            Stage-B contains 37 temporal observations from nine spatial
+            sites; the observations are not 37 independent locations.
+            Spectral imagery identifies mining or mining-like land
+            disturbance. Determination of legal or illegal status
+            requires comparison against authoritative concession,
+            licence, protected-area or enforcement records.
+          </div>
+        </div>
+
+
+        {latestComparison&&(
+          <div style={{
+            background:PANEL,
+            border:`1px solid ${BORDER}`,
+            borderRadius:12,
+            padding:18
+          }}>
+            <div style={{
+              fontFamily:FH,
+              fontSize:15,
+              fontWeight:700,
+              color:TEXT,
+              marginBottom:3
+            }}>
+              Latest Live Location
+            </div>
+
+            <div style={{
+              fontFamily:FB,
+              fontSize:11,
+              color:MUTED,
+              marginBottom:14
+            }}>
+              Current Sentinel-2 location inference shown separately
+              from the frozen Stage-B research benchmark.
+            </div>
+
+            <ModelComparisonPanel comparison={latestComparison}/>
+          </div>
+        )}
+
       </div>
     </div>
   );
@@ -2514,13 +3200,13 @@ export default function App(){
           console.log('QGIF detect-live response:',JSON.stringify(d.ml_prediction));
           setLiveDetect(d);
           if(d.satellite_indices){setSatData({
-            earth_engine_status:'CONNECTED — REAL SATELLITE DATA',
+            earth_engine_status:'CONNECTED â€” REAL SATELLITE DATA',
             satellite_date:d.imagery?.current_image_date,
             ndvi_mean:d.satellite_indices.ndvi_mean,
             ndvi_p10:d.satellite_indices.ndvi_p10,
             degradation_gap:Math.round((d.satellite_indices.ndvi_mean-d.satellite_indices.ndvi_p10)*1000)/1000,
             water_fraction_pct:d.satellite_indices.water_coverage_pct,
-            degradation_signal:d.mining_detection.score>50?'YES — land degradation detected':'No strong contrast signal',
+            degradation_signal:d.mining_detection.score>50?'YES â€” land degradation detected':'No strong contrast signal',
           });}
         })
         .catch(e=>setLiveDetect({_error:e.message}))
@@ -2528,7 +3214,7 @@ export default function App(){
     }
   },[layer,role,runPrediction]);
   const handleCoordClick=useCallback(async(lat,lng,name)=>{
-    const label=name||`${lat.toFixed(4)}°N, ${Math.abs(lng).toFixed(4)}°W`;
+    const label=name||`${lat.toFixed(4)}Â°N, ${Math.abs(lng).toFixed(4)}Â°W`;
     setClickedCoord(label);setActiveRegion(null);
     setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
     const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
@@ -2539,13 +3225,13 @@ export default function App(){
       setLiveDetect(d);
       // Also set satData from the detection result for the existing satellite panel
       if(d.satellite_indices){setSatData({
-        earth_engine_status:'CONNECTED — REAL SATELLITE DATA',
+        earth_engine_status:'CONNECTED â€” REAL SATELLITE DATA',
         satellite_date:d.imagery?.current_image_date,
         ndvi_mean:d.satellite_indices.ndvi_mean,
         ndvi_p10:d.satellite_indices.ndvi_p10,
         degradation_gap:Math.round((d.satellite_indices.ndvi_mean - d.satellite_indices.ndvi_p10)*1000)/1000,
         water_fraction_pct:d.satellite_indices.water_coverage_pct,
-        degradation_signal:d.mining_detection.score>50?'YES — land degradation detected':'No strong contrast signal',
+        degradation_signal:d.mining_detection.score>50?'YES â€” land degradation detected':'No strong contrast signal',
       });}
     }catch(e){setLiveDetect({_error:e.message});}
     finally{setLiveDetectLoading(false);}
@@ -2557,13 +3243,13 @@ export default function App(){
   const handleTabChange=useCallback((tab)=>{setActiveTab(tab);if(tab==="Monitoring"&&!dashData&&!dashLoading){loadDash();}},[dashData,dashLoading,loadDash]);
 
   return(
-    <div style={{display:"grid",gridTemplateRows:"52px 1fr",height:"100vh",background:BG,color:TEXT,fontFamily:FB,fontSize:13,overflow:"hidden"}}>
+    <div style={{display:"grid",gridTemplateRows:"64px 1fr",height:"100vh",background:BG,color:TEXT,fontFamily:FB,fontSize:13,overflow:"hidden"}}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:ital,wght@0,400;0,500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
         *{box-sizing:border-box;margin:0;padding:0;}
-        body,html{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;background:#040D1A;color:#E2EEF9;}
-        button{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;transition:all .15s;cursor:pointer;}
-        input,select,textarea{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;}
+        body,html{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;background:#040D1A;color:#E2EEF9;}
+        button{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;transition:all .15s;cursor:pointer;}
+        input,select,textarea{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;}
         ::-webkit-scrollbar{width:3px;} ::-webkit-scrollbar-track{background:#040D1A;} ::-webkit-scrollbar-thumb{background:rgba(14,165,233,.2);border-radius:2px;}
         input:focus,select:focus,textarea:focus{outline:none;border-color:#0EA5E9!important;}
 
@@ -2578,9 +3264,9 @@ export default function App(){
         .t-display{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.3;}
         .t-title{font-size:14px;font-weight:600;letter-spacing:-.01em;}
         .t-body{font-size:13px;line-height:1.65;}
-        .t-label{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#3D5A73;}
-        .t-data{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;font-size:13px;}
-        .t-data-lg{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;font-size:20px;font-weight:500;}
+        .t-label{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#3D5A73;}
+        .t-data{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:13px;}
+        .t-data-lg{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:20px;font-weight:500;}
 
         /* cards */
         .card{background:#071526;border:1px solid rgba(14,165,233,.1);border-radius:8px;padding:14px 16px;margin-bottom:10px;}
@@ -2590,7 +3276,7 @@ export default function App(){
         .card-medium{border-left:3px solid #EAB308!important;}
         .card-low{border-left:3px solid #10B981!important;}
 
-        /* legacy card class names — map to new */
+        /* legacy card class names â€” map to new */
         .qgif-card{background:#071526;border:1px solid rgba(14,165,233,.1);border-radius:8px;padding:14px 16px;margin-bottom:10px;}
         .qgif-card-highlight{background:#071526;border:1px solid rgba(14,165,233,.22);border-radius:8px;padding:14px 16px;margin-bottom:10px;}
 
@@ -2610,11 +3296,11 @@ export default function App(){
         /* stats */
         .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:14px;}
         .stat-box{background:#071526;border:1px solid rgba(14,165,233,.08);border-radius:6px;padding:10px 12px;text-align:center;}
-        .stat-label{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;font-size:9px;color:#3D5A73;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+        .stat-label{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:9px;color:#3D5A73;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
         .stat-value{font-size:18px;font-weight:600;}
 
         /* section label */
-        .section-label{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif;font-size:9px;color:#3D5A73;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(14,165,233,.07);}
+        .section-label{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:9px;color:#3D5A73;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(14,165,233,.07);}
 
         /* alert colours */
         .alert-critical{border-left:3px solid #EF4444;background:rgba(239,68,68,.05);}
@@ -2628,8 +3314,386 @@ export default function App(){
         .tab-scroll{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:1;padding:0 2px;}
         .tab-scroll::-webkit-scrollbar{display:none;}
 
+        .research-chip{
+          display:inline-flex;
+          align-items:center;
+          min-height:26px;
+          padding:0 9px;
+          border-radius:6px;
+          border:1px solid rgba(90,169,230,.24);
+          background:rgba(90,169,230,.055);
+          color:#9FC8E8;
+          font-family:'IBM Plex Mono','Consolas',monospace;
+          font-size:9px;
+          letter-spacing:.025em;
+          white-space:nowrap;
+        }
+
+        .research-chip.ok{
+          border-color:rgba(76,183,130,.26);
+          background:rgba(76,183,130,.06);
+          color:#8FD2B0;
+        }
+
+        .qgif-brand-sub{
+          display:block;
+        }
+
+        @media(max-width:920px){
+          .qgif-brand-sub{display:none!important;}
+          .research-chip{display:none!important;}
+        }
+
+
+        /* =====================================================
+           QGIF-RESPONSIVE-2026
+           Desktop · Laptop · Tablet · Mobile
+        ===================================================== */
+
+        html,
+        body,
+        #root{
+          width:100%;
+          max-width:100%;
+          min-height:100%;
+          overflow-x:hidden!important;
+        }
+
+        .qgif-topbar{
+          width:100%!important;
+          max-width:100vw!important;
+          min-width:0!important;
+          overflow:hidden!important;
+        }
+
+        .main-grid{
+          width:100%!important;
+          max-width:100vw!important;
+          min-width:0!important;
+        }
+
+        .qgif-center-workspace{
+          min-width:0!important;
+          width:100%!important;
+          max-width:100%!important;
+        }
+
+        .desktop-sidebar,
+        .desktop-right{
+          min-width:0!important;
+        }
+
+        .tab-scroll{
+          min-width:0!important;
+        }
+
+
+        /* ==========================================
+           LARGE DESKTOP
+        ========================================== */
+
+        @media(min-width:1501px){
+
+          .main-grid{
+            grid-template-columns:
+              210px minmax(0,1fr) 330px!important;
+          }
+
+        }
+
+
+        /* ==========================================
+           STANDARD LAPTOP
+        ========================================== */
+
+        @media(max-width:1500px) and (min-width:1201px){
+
+          .main-grid{
+            grid-template-columns:
+              180px minmax(0,1fr) 300px!important;
+          }
+
+          .qgif-brand-sub{
+            display:none!important;
+          }
+
+          .research-chip-metrics{
+            display:none!important;
+          }
+
+        }
+
+
+        /* ==========================================
+           SMALL LAPTOP
+        ========================================== */
+
+        @media(max-width:1200px) and (min-width:901px){
+
+          .desktop-sidebar{
+            display:none!important;
+          }
+
+          .main-grid{
+            grid-template-columns:
+              minmax(0,1fr) 290px!important;
+          }
+
+          .qgif-brand-sub,
+          .research-chip,
+          .research-chip-metrics{
+            display:none!important;
+          }
+
+          .qgif-topbar{
+            padding-left:10px!important;
+            padding-right:10px!important;
+            gap:7px!important;
+          }
+
+          .tab-scroll button{
+            padding:6px 8px!important;
+            font-size:10.5px!important;
+          }
+
+        }
+
+
+        /* ==========================================
+           TABLET
+        ========================================== */
+
+        @media(max-width:900px) and (min-width:769px){
+
+          .desktop-sidebar{
+            display:none!important;
+          }
+
+          .main-grid{
+            grid-template-columns:
+              minmax(0,1fr) 270px!important;
+          }
+
+          .qgif-brand-sub,
+          .research-chip,
+          .research-chip-metrics{
+            display:none!important;
+          }
+
+          .qgif-topbar{
+            padding:0 8px!important;
+            gap:5px!important;
+          }
+
+          .tab-scroll button{
+            flex:0 0 auto!important;
+            padding:5px 7px!important;
+            font-size:10px!important;
+          }
+
+        }
+
+
+        /* ==========================================
+           MOBILE
+        ========================================== */
+
+        @media(max-width:768px){
+
+          html,
+          body,
+          #root{
+            width:100%!important;
+            max-width:100vw!important;
+            overflow-x:hidden!important;
+          }
+
+          .qgif-topbar{
+            height:56px!important;
+            min-height:56px!important;
+            padding:0 7px!important;
+            gap:5px!important;
+          }
+
+          .qgif-brand-sub,
+          .research-chip,
+          .research-chip-metrics,
+          .hide-mobile{
+            display:none!important;
+          }
+
+          .qgif-topbar > div:first-child{
+            padding-right:5px!important;
+            border-right:none!important;
+          }
+
+          .tab-scroll{
+            flex:1 1 auto!important;
+            min-width:0!important;
+            overflow-x:auto!important;
+            overflow-y:hidden!important;
+            white-space:nowrap!important;
+            scrollbar-width:none!important;
+          }
+
+          .tab-scroll::-webkit-scrollbar{
+            display:none!important;
+          }
+
+          .tab-scroll button{
+            flex:0 0 auto!important;
+            padding:5px 8px!important;
+            font-size:10px!important;
+            border-radius:5px!important;
+          }
+
+          .main-grid{
+            display:grid!important;
+            grid-template-columns:
+              minmax(0,1fr)!important;
+
+            width:100%!important;
+            max-width:100vw!important;
+
+            height:calc(100vh - 56px)!important;
+            min-height:0!important;
+          }
+
+          .desktop-sidebar,
+          .desktop-right{
+            display:none!important;
+          }
+
+          .qgif-center-workspace{
+            width:100%!important;
+            height:100%!important;
+            max-width:100vw!important;
+            overflow:hidden!important;
+          }
+
+          .leaflet-container{
+            width:100%!important;
+            height:100%!important;
+          }
+
+          .mobile-bottom{
+            display:flex!important;
+
+            position:fixed!important;
+
+            left:0!important;
+            right:0!important;
+            bottom:0!important;
+
+            width:100%!important;
+            max-width:100vw!important;
+
+            max-height:52vh!important;
+
+            overflow-y:auto!important;
+            overflow-x:hidden!important;
+
+            z-index:2000!important;
+
+            border-radius:
+              14px 14px 0 0!important;
+
+            box-shadow:
+              0 -12px 35px rgba(0,0,0,.35)!important;
+          }
+
+          .mobile-fullscreen-tab{
+            display:flex!important;
+
+            position:fixed!important;
+
+            top:56px!important;
+            left:0!important;
+            right:0!important;
+            bottom:0!important;
+
+            width:100%!important;
+            max-width:100vw!important;
+
+            background:#08111D!important;
+
+            overflow-y:auto!important;
+            overflow-x:hidden!important;
+
+            -webkit-overflow-scrolling:
+              touch!important;
+
+            flex-direction:column!important;
+
+            z-index:1800!important;
+          }
+
+          .tab-inner{
+            width:100%!important;
+            max-width:none!important;
+            padding:14px!important;
+          }
+
+          .stat-grid{
+            grid-template-columns:
+              repeat(2,minmax(0,1fr))!important;
+          }
+
+          input,
+          select,
+          textarea{
+            font-size:16px!important;
+          }
+
+        }
+
+
+        /* ==========================================
+           SMALL PHONES
+        ========================================== */
+
+        @media(max-width:480px){
+
+          .qgif-topbar{
+            padding:0 5px!important;
+          }
+
+          .qgif-topbar > div:first-child > div:first-child{
+            width:28px!important;
+            height:28px!important;
+          }
+
+          .tab-scroll button{
+            padding:5px 7px!important;
+            font-size:9.5px!important;
+          }
+
+          .mobile-bottom{
+            max-height:56vh!important;
+          }
+
+          .tab-inner{
+            padding:11px!important;
+          }
+
+        }
+
+
+        @media(max-width:360px){
+
+          .tab-scroll button{
+            padding:4px 6px!important;
+            font-size:9px!important;
+          }
+
+          .stat-grid{
+            grid-template-columns:1fr!important;
+          }
+
+        }
+
         /* leaflet */
-        .qgif-tooltip{background:#071526!important;border:1px solid rgba(14,165,233,.25)!important;color:#E2EEF9!important;font-family:'Inter',sans-serif!important;font-size:12px!important;padding:8px 12px!important;border-radius:6px!important;}
+        .qgif-tooltip{background:#071526!important;border:1px solid rgba(14,165,233,.25)!important;color:#E2EEF9!important;font-family:'IBM Plex Sans','Segoe UI',sans-serif!important;font-size:12px!important;padding:8px 12px!important;border-radius:6px!important;}
         .leaflet-container{background:#040D1A!important;}
         .leaflet-control-attribution{background:rgba(7,21,38,.9)!important;color:#3D5A73!important;font-size:9px!important;}
         .leaflet-control-attribution a{color:#0EA5E9!important;}
@@ -2649,35 +3713,146 @@ export default function App(){
         }
         @media(min-width:769px){.mobile-bottom{display:none!important;}}
         .mobile-bottom{display:none;position:fixed;bottom:0;left:0;right:0;background:#071526;border-top:1px solid rgba(14,165,233,.12);z-index:2000;flex-direction:column;max-height:65vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-        @media(max-width:768px){.mobile-fullscreen-tab{display:flex!important;position:fixed;top:46px;left:0;right:0;bottom:0;z-index:500;background:#040D1A;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;}}
+        @media(max-width:768px){.mobile-fullscreen-tab{display:flex!important;position:fixed;top:64px;left:0;right:0;bottom:0;z-index:500;background:#040D1A;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;}}
         @media(min-width:769px){.mobile-fullscreen-tab{display:none!important;}}
       `}</style>
 
       {/* TOPBAR */}
-      <div style={{display:"flex",alignItems:"center",padding:"0 14px",background:PANEL,borderBottom:`1px solid ${BORDER}`,height:46,gap:8}}>
-        <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0,paddingRight:12,borderRight:`1px solid ${BORDER}`}}>
-          <div style={{width:24,height:24,background:CYAN,borderRadius:4,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:BG}}>Q</div>
-          <span style={{fontSize:13,fontWeight:700,color:TEXT,letterSpacing:"-.01em"}}>QGIF</span>
+      <div className="qgif-topbar" style={{
+        display:"flex",
+        alignItems:"center",
+        padding:"0 18px",
+        background:"rgba(13,24,38,.97)",
+        borderBottom:`1px solid ${BORDER}`,
+        height:64,
+        gap:14,
+        boxShadow:"0 8px 28px rgba(0,0,0,.12)"
+      }}>
+
+        {/* RESEARCH BRAND */}
+        <div style={{
+          display:"flex",
+          alignItems:"center",
+          gap:10,
+          flexShrink:0,
+          paddingRight:16,
+          borderRight:`1px solid ${BORDER}`
+        }}>
+
+          <div style={{
+            width:34,
+            height:34,
+            border:`1px solid ${CYAN}55`,
+            borderRadius:8,
+            display:"flex",
+            alignItems:"center",
+            justifyContent:"center",
+            fontFamily:FM,
+            fontSize:13,
+            fontWeight:600,
+            color:CYAN,
+            background:`${CYAN}0C`
+          }}>
+            Q
+          </div>
+
+          <div>
+            <div style={{
+              fontFamily:FH,
+              fontSize:15,
+              fontWeight:700,
+              color:TEXT,
+              letterSpacing:"-.015em",
+              lineHeight:1.15
+            }}>
+              QGIF
+            </div>
+
+            <div className="qgif-brand-sub" style={{
+              fontFamily:FB,
+              fontSize:9.5,
+              color:MUTED,
+              marginTop:3,
+              whiteSpace:"nowrap"
+            }}>
+              Quantum Geospatial Intelligence Framework
+            </div>
+          </div>
         </div>
+
+
+        {/* NAVIGATION */}
         <div className="tab-scroll">
           {TABS.map(tab=>(
-            <button key={tab} onClick={()=>handleTabChange(tab)}
-              style={{padding:"4px 10px",borderRadius:5,fontSize:12,fontWeight:activeTab===tab?600:400,border:`1px solid ${activeTab===tab?CYAN:BORDER2}`,background:activeTab===tab?`${CYAN}14`:"transparent",color:activeTab===tab?CYAN:MUTED,whiteSpace:"nowrap",letterSpacing:"-.01em"}}>
+            <button
+              key={tab}
+              onClick={()=>handleTabChange(tab)}
+              style={{
+                padding:"7px 11px",
+                borderRadius:6,
+                fontFamily:FB,
+                fontSize:11.5,
+                fontWeight:activeTab===tab?600:500,
+                border:`1px solid ${activeTab===tab?CYAN:"transparent"}`,
+                background:activeTab===tab?`${CYAN}10`:"transparent",
+                color:activeTab===tab?CYAN:MUTED,
+                whiteSpace:"nowrap"
+              }}
+            >
               {tab}
             </button>
           ))}
         </div>
-        <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0,marginLeft:"auto"}}>
-          <button onClick={()=>setShowRoleModal(true)} style={{padding:"4px 10px",borderRadius:5,border:`1px solid ${BORDER}`,background:`${CYAN}08`,color:CYAN,fontSize:11,fontWeight:500,whiteSpace:"nowrap"}}>
-            {role.icon} <span className="hide-mobile">{role.label}</span>
+
+
+        {/* RESEARCH STATUS */}
+        <div style={{
+          display:"flex",
+          alignItems:"center",
+          gap:7,
+          flexShrink:0,
+          marginLeft:"auto"
+        }}>
+
+          <span className="research-chip ok">
+            Stage-B · validated
+          </span>
+
+          <span className="research-chip research-chip-metrics">
+            37 observations · 9 sites
+          </span>
+
+          <button
+            onClick={()=>setShowRoleModal(true)}
+            style={{
+              padding:"6px 9px",
+              borderRadius:6,
+              border:`1px solid ${BORDER}`,
+              background:"transparent",
+              color:TEXT2,
+              fontFamily:FB,
+              fontSize:10.5,
+              fontWeight:500,
+              whiteSpace:"nowrap"
+            }}
+          >
+            {role.icon}
+            <span className="hide-mobile" style={{marginLeft:5}}>
+              {role.label}
+            </span>
           </button>
-          <span className="hide-mobile" style={{fontFamily:FB,fontSize:10,color:GREEN,whiteSpace:"nowrap",display:"flex",alignItems:"center",gap:4}}>
-            <span style={{width:5,height:5,borderRadius:"50%",background:GREEN,display:"inline-block",animation:"blink 1.8s ease-in-out infinite"}}/>{time}
+
+          <span className="hide-mobile" style={{
+            fontFamily:FM,
+            fontSize:9,
+            color:MUTED,
+            whiteSpace:"nowrap"
+          }}>
+            {time}
           </span>
         </div>
       </div>
-
-      <div className="main-grid" style={{display:"grid",gridTemplateColumns:"180px 1fr 300px",height:"calc(100vh - 46px)",overflow:"hidden"}}>
+      <div className="main-grid" style={{display:"grid",gridTemplateColumns:"190px minmax(0,1fr) 310px",height:"calc(100vh - 64px)",width:"100%",minWidth:0,overflow:"hidden"}}>
         <div className="desktop-sidebar" style={{background:PANEL,borderRight:`1px solid ${BORDER}`,overflowY:"auto"}}>
           <div style={{padding:"10px 8px",borderBottom:`1px solid ${BORDER2}`}}>
             <Label text="ANALYSIS LAYERS"/>
@@ -2694,9 +3869,9 @@ export default function App(){
               <select
                 onChange={e=>{if(e.target.value)handleRegionClick(e.target.value);}}
                 style={{width:"100%",padding:"7px 8px",background:BG,border:`1px solid ${CYAN}`,borderRadius:6,color:CYAN,fontSize:11,fontFamily:FB,cursor:"pointer",outline:"none"}}>
-                <option value="">⚡ Quick Select Region...</option>
+                <option value="">âš¡ Quick Select Region...</option>
                 {REGIONS.map(r=>(
-                  <option key={r.name} value={r.name}>{r.name} — {r.risk}</option>
+                  <option key={r.name} value={r.name}>{r.name} â€” {r.risk}</option>
                 ))}
               </select>
             </div>
@@ -2709,7 +3884,7 @@ export default function App(){
           </div>
         </div>
 
-        <div style={{overflow:"hidden",position:"relative"}}>
+        <div className="qgif-center-workspace" style={{overflow:"hidden",position:"relative",minWidth:0}}>
           <div style={{display:activeTab==="Map"?"block":"none",width:"100%",height:"100%"}}><MapTab layer={layer} activeRegion={activeRegion} onRegionClick={handleRegionClick} onCoordClick={handleCoordClick} searchQuery={searchQuery} setSearchQuery={setSearchQuery} mapCenter={mapCenter} setMapCenter={setMapCenter} showHotspots={showHotspots} setShowHotspots={setShowHotspots} showTowns={showTowns} setShowTowns={setShowTowns} clickedCoord={clickedCoord} satLoading={liveDetectLoading} satData={satData}/></div>
           <div style={{display:activeTab==="Model Results"?"flex":"none",width:"100%",height:"100%"}}><ModelResultsTab latestComparison={liveDetect?.model_comparison}/></div>
           <div style={{display:activeTab==="Decision Support"?"flex":"none",width:"100%",height:"100%",flexDirection:"column"}}><DecisionSupportTab activeRegion={activeRegion} setActiveRegion={setActiveRegion} diseaseData={diseaseData} diseaseLoading={diseaseLoading} runDisease={runDisease} riskData={riskData} riskLoading={riskLoading} runRisk={runRisk} scData={scData} scLoading={scLoading} scScenario={scScenario} setScScenario={setScScenario} scIntensity={scIntensity} setScIntensity={setScIntensity} scRegion={scRegion} setScRegion={setScRegion} runScenario={runScenario} airData={airData} airLoading={airLoading} runAir={runAir} insuranceData={insuranceData} insuranceLoading={insuranceLoading} runInsurance={runInsurance} damData={damData} damLoading={damLoading} runDam={runDam}/></div>
@@ -2719,26 +3894,26 @@ export default function App(){
           <div style={{display:activeTab==="Training & Annotation"?"flex":"none",width:"100%",height:"100%"}}><CNNTilesTab/></div>
         </div>
 
-        <div className="desktop-right" style={{background:PANEL,borderLeft:`1px solid ${BORDER}`,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+        <div className="desktop-right" style={{background:PANEL,borderLeft:`1px solid ${BORDER}`,display:"flex",flexDirection:"column",overflow:"hidden",minWidth:0,width:"100%"}}>
           <div style={{padding:"10px 12px",borderBottom:`1px solid ${BORDER}`,flexShrink:0}}>
             <div style={{fontFamily:FH,fontSize:13,color:TEXT,fontWeight:"normal"}}>Analysis Summary</div>
-            <div style={{fontFamily:FB,fontSize:11,color:MUTED}}>{region?`${region} · ${layer.label}`:"Click any region on the map"}</div>
+            <div style={{fontFamily:FB,fontSize:11,color:MUTED}}>{region?`${region} Â· ${layer.label}`:"Click any region on the map"}</div>
           </div>
           <div style={{flex:1,overflowY:"auto",padding:14}}>
             {/* LIVE SATELLITE PANEL */}
             {region&&(
-              <div style={{background:satData&&!satData._error&&satData.earth_engine_status==="CONNECTED — REAL SATELLITE DATA"?`${GREEN}08`:`${MUTED}08`,border:`1px solid ${satData&&!satData._error&&satData.earth_engine_status==="CONNECTED — REAL SATELLITE DATA"?GREEN+"33":BORDER}`,borderRadius:8,padding:"10px 12px",marginBottom:12}}>
+              <div style={{background:satData&&!satData._error&&satData.earth_engine_status==="CONNECTED â€” REAL SATELLITE DATA"?`${GREEN}08`:`${MUTED}08`,border:`1px solid ${satData&&!satData._error&&satData.earth_engine_status==="CONNECTED â€” REAL SATELLITE DATA"?GREEN+"33":BORDER}`,borderRadius:8,padding:"10px 12px",marginBottom:12}}>
                 <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:satLoading||satData?6:0}}>
                   <div style={{fontFamily:FM,fontSize:9,color:GREEN,letterSpacing:".08em",display:"flex",alignItems:"center",gap:5}}>
-                    <span style={{width:5,height:5,borderRadius:"50%",background:satLoading?AMBER:(satData&&satData.earth_engine_status==="CONNECTED — REAL SATELLITE DATA")?GREEN:MUTED,display:"inline-block",animation:satLoading?"blink 1s infinite":"none"}}/>
-                    LIVE SATELLITE — SENTINEL-2
+                    <span style={{width:5,height:5,borderRadius:"50%",background:satLoading?AMBER:(satData&&satData.earth_engine_status==="CONNECTED â€” REAL SATELLITE DATA")?GREEN:MUTED,display:"inline-block",animation:satLoading?"blink 1s infinite":"none"}}/>
+                    LIVE SATELLITE â€” SENTINEL-2
                   </div>
                   {satData&&satData.satellite_date&&<span style={{fontFamily:FM,fontSize:9,color:CYAN}}>{satData.satellite_date}</span>}
                 </div>
                 {satLoading&&<div style={{fontFamily:FB,fontSize:11,color:MUTED}}>Querying Earth Engine for latest imagery...</div>}
                 {!satLoading&&satData&&satData._error&&<div style={{fontFamily:FB,fontSize:11,color:AMBER}}>Satellite check failed: {satData.message}</div>}
-                {!satLoading&&satData&&satData.earth_engine_status==="NOT CONNECTED"&&<div style={{fontFamily:FB,fontSize:11,color:MUTED}}>Earth Engine not connected — showing baseline data only</div>}
-                {!satLoading&&satData&&satData.earth_engine_status==="CONNECTED — REAL SATELLITE DATA"&&(
+                {!satLoading&&satData&&satData.earth_engine_status==="NOT CONNECTED"&&<div style={{fontFamily:FB,fontSize:11,color:MUTED}}>Earth Engine not connected â€” showing baseline data only</div>}
+                {!satLoading&&satData&&satData.earth_engine_status==="CONNECTED â€” REAL SATELLITE DATA"&&(
                   <div>
                     <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,marginBottom:6}}>
                       <div style={{background:P2,borderRadius:6,padding:"6px 8px"}}>
@@ -2755,13 +3930,13 @@ export default function App(){
                       </div>
                     </div>
                     <div style={{fontFamily:FB,fontSize:11,color:satData.degradation_signal?.startsWith("YES")?AMBER:TEXT2,lineHeight:1.6}}>
-                      {satData.degradation_signal?.startsWith("YES")?"⚠ ":""}{satData.degradation_signal}
+                      {satData.degradation_signal?.startsWith("YES")?"âš  ":""}{satData.degradation_signal}
                     </div>
                   </div>
                 )}
               </div>
             )}
-            {/* LIVE DETECTION PANEL — shows when clicking map */}
+            {/* LIVE DETECTION PANEL â€” shows when clicking map */}
             {(liveDetectLoading||liveDetect)&&(
               <div style={{background:`${PURPLE}08`,border:`1px solid ${PURPLE}33`,borderRadius:8,padding:"10px 12px",marginBottom:12}}>
                 <div style={{fontFamily:FM,fontSize:9,color:PURPLE,letterSpacing:".08em",marginBottom:6,display:"flex",alignItems:"center",gap:5}}>
@@ -2788,11 +3963,11 @@ export default function App(){
                           <div style={{fontFamily:FB,fontSize:12,fontWeight:700,color:liveDetect.water_contamination?.mercury_proxy_mgl>0.01?RED:GREEN}}>{liveDetect.water_contamination?.mercury_proxy_mgl} mg/L</div>
                         </div>
                         <div>
-                          <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>× WHO limit</div>
-                          <div style={{fontFamily:FB,fontSize:12,fontWeight:700,color:liveDetect.water_contamination?.mercury_proxy_times_who>5?RED:GREEN}}>{liveDetect.water_contamination?.mercury_proxy_times_who}×</div>
+                          <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Ã— WHO limit</div>
+                          <div style={{fontFamily:FB,fontSize:12,fontWeight:700,color:liveDetect.water_contamination?.mercury_proxy_times_who>5?RED:GREEN}}>{liveDetect.water_contamination?.mercury_proxy_times_who}Ã—</div>
                         </div>
                       </div>
-                      <div style={{fontFamily:FM,fontSize:8,color:AMBER}}>⚠ PROXY — Not a direct chemical measurement. Water testing required.</div>
+                      <div style={{fontFamily:FM,fontSize:8,color:AMBER}}>âš  PROXY â€” Not a direct chemical measurement. Water testing required.</div>
                     </div>
 
                     {/* Health Risk */}
@@ -2812,7 +3987,7 @@ export default function App(){
 
                     {/* Change period */}
                     <div style={{fontFamily:FM,fontSize:9,color:MUTED,lineHeight:1.6}}>
-                      Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image_date}</span> → <span style={{color:CYAN}}>{liveDetect.imagery?.current_image_date}</span><br/>
+                      Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image_date}</span> â†’ <span style={{color:CYAN}}>{liveDetect.imagery?.current_image_date}</span><br/>
                       Indices used: BSI, MNDWI, Iron Oxide Ratio, Clay Mineral Ratio, NDVI Change<br/>
                       <span style={{color:GREEN}}>All calculated live from Sentinel-2 satellite pixels</span>
                     </div>
@@ -2823,7 +3998,7 @@ export default function App(){
                         <div style={{fontFamily:FM,fontSize:8,color:MUTED,marginBottom:6,letterSpacing:".06em"}}>RECOMMENDED ACTIONS</div>
                         {liveDetect.what_to_do_next.map((a,i)=>(
                           <div key={i} style={{display:"flex",gap:7,padding:"5px 8px",background:BG,borderRadius:5,marginBottom:4}}>
-                            <span style={{color:CYAN,flexShrink:0,fontSize:10}}>→</span>
+                            <span style={{color:CYAN,flexShrink:0,fontSize:10}}>â†’</span>
                             <span style={{fontFamily:FB,fontSize:10,color:TEXT2,lineHeight:1.5}}>{a}</span>
                           </div>
                         ))}
@@ -2839,7 +4014,7 @@ export default function App(){
             {loading&&<Spinner label={"Analysing "+(region||"region")+"..."}/>}
             {!loading&&!prediction&&(
               <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:250,gap:12,textAlign:"center",padding:16}}>
-                <div style={{fontSize:40,opacity:.15}}>️</div>
+                <div style={{fontSize:40,opacity:.15}}>ï¸</div>
                 <div style={{fontFamily:FH,fontSize:16,color:"rgba(216,232,255,.3)",fontWeight:"normal"}}>Select a region</div>
               </div>
             )}
@@ -2884,7 +4059,7 @@ export default function App(){
         </div>
       </div>
 
-      {/* MOBILE BOTTOM PANEL — Map tab only */}
+      {/* MOBILE BOTTOM PANEL â€” Map tab only */}
       {activeTab==="Map"&&(
       <div className="mobile-bottom">
         {/* Search bar */}
@@ -2912,7 +4087,7 @@ export default function App(){
         {liveDetectLoading&&<div style={{padding:"12px 10px",display:"flex",alignItems:"center",gap:8}}><span style={{width:6,height:6,borderRadius:"50%",background:AMBER,display:"inline-block",animation:"blink 1s infinite"}}/><span style={{fontFamily:FB,fontSize:12,color:MUTED}}>Running satellite detection... 20-30 seconds</span></div>}
         {!liveDetectLoading&&liveDetect&&!liveDetect._error&&(
           <div style={{padding:"10px 12px",borderBottom:`1px solid ${BORDER}`}}>
-            <div style={{fontFamily:FM,fontSize:9,color:PURPLE,marginBottom:8,letterSpacing:".06em"}}>LIVE DETECTION · {liveDetect.imagery?.current_image_date} · {liveDetect.location}</div>
+            <div style={{fontFamily:FM,fontSize:9,color:PURPLE,marginBottom:8,letterSpacing:".06em"}}>LIVE DETECTION Â· {liveDetect.imagery?.current_image_date} Â· {liveDetect.location}</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:8}}>
               {[["Mining Score",liveDetect.mining_detection?.score,"/100",liveDetect.mining_detection?.score>70?RED:liveDetect.mining_detection?.score>40?AMBER:GREEN],["Mercury Proxy",liveDetect.water_contamination?.mercury_proxy_mgl,"mg/L",liveDetect.water_contamination?.mercury_proxy_mgl>0.01?RED:GREEN],["Outbreak Risk",liveDetect.health_risk?.outbreak_probability_30days_pct,"%",liveDetect.health_risk?.outbreak_probability_30days_pct>50?RED:AMBER]].map(([label,val,unit,col])=>(
                 <div key={label} style={{background:P2,borderRadius:6,padding:"7px 8px",textAlign:"center"}}>
@@ -2954,10 +4129,10 @@ export default function App(){
       </div>
       )}
 
-      {/* MOBILE NON-MAP TABS — full screen content */}
+      {/* MOBILE NON-MAP TABS â€” full screen content */}
       {activeTab!=="Map"&&(
       <div className="mobile-fullscreen-tab">
-        <style>{`@media(max-width:768px){.mobile-fullscreen-tab{display:flex!important;position:fixed;top:46px;left:0;right:0;bottom:0;z-index:500;background:#040D1A;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;}} @media(min-width:769px){.mobile-fullscreen-tab{display:none!important;}}`}</style>
+        <style>{`@media(max-width:768px){.mobile-fullscreen-tab{display:flex!important;position:fixed;top:64px;left:0;right:0;bottom:0;z-index:500;background:#040D1A;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;}} @media(min-width:769px){.mobile-fullscreen-tab{display:none!important;}}`}</style>
         {activeTab==="Model Results"&&<ModelResultsTab latestComparison={liveDetect?.model_comparison}/>}
         {activeTab==="Decision Support"&&<DecisionSupportTab activeRegion={activeRegion} setActiveRegion={setActiveRegion} diseaseData={diseaseData} diseaseLoading={diseaseLoading} runDisease={runDisease} riskData={riskData} riskLoading={riskLoading} runRisk={runRisk} scData={scData} scLoading={scLoading} scScenario={scScenario} setScScenario={setScScenario} scIntensity={scIntensity} setScIntensity={setScIntensity} scRegion={scRegion} setScRegion={setScRegion} runScenario={runScenario} airData={airData} airLoading={airLoading} runAir={runAir} insuranceData={insuranceData} insuranceLoading={insuranceLoading} runInsurance={runInsurance} damData={damData} damLoading={damLoading} runDam={runDam}/>}
         {activeTab==="Quantum"&&<QuantumHubTab activeRegion={activeRegion} setActiveRegion={setActiveRegion} qData={qData} qLoading={qLoading} qType={qType} setQType={setQType} runQuantum={runQuantum} criminalData={criminalData} criminalLoading={criminalLoading} runCriminal={runCriminal}/>}
@@ -2973,7 +4148,7 @@ export default function App(){
       {showRoleModal&&(
         <div onClick={()=>setShowRoleModal(false)} style={{position:"fixed",inset:0,background:"rgba(3,10,20,.9)",backdropFilter:"blur(12px)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
           <div onClick={e=>e.stopPropagation()} style={{background:PANEL,border:`1px solid ${BORDER}`,borderRadius:14,padding:24,width:580,maxWidth:"95vw",position:"relative"}}>
-            <button onClick={()=>setShowRoleModal(false)} style={{position:"absolute",top:12,right:12,background:"transparent",border:"none",color:MUTED,fontSize:18,cursor:"pointer"}}>✕</button>
+            <button onClick={()=>setShowRoleModal(false)} style={{position:"absolute",top:12,right:12,background:"transparent",border:"none",color:MUTED,fontSize:18,cursor:"pointer"}}>âœ•</button>
             <div style={{fontFamily:FH,fontSize:18,marginBottom:5,color:TEXT,fontWeight:"normal"}}>Select Your Role</div>
             <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginTop:18}}>
               {ROLES.map(r=>(
@@ -2990,3 +4165,6 @@ export default function App(){
     </div>
   );
 }
+
+
+
