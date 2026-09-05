@@ -11,3 +11,10 @@ predict-live-output.json
 firebase-service-key.json
 *.pem
 *.key
+
+.vercel
+.env*
+
+gee-key.json
+
+*.bak

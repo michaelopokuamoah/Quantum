@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const cors = require('cors');
 const math = require('mathjs');
 const ee = require('@google/earthengine');
@@ -85,7 +85,7 @@ app.use(
 app.use(express.json({limit: '12mb'}));
 
 // ============================================================
-// ML MODEL LOADER ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Random Forest from Google Colab Training
+// ML MODEL LOADER ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Random Forest from Google Colab Training
 // ============================================================
 let ML_MODEL = null;
 
@@ -96,20 +96,20 @@ try {
   
   if (fs.existsSync(mlpPath)) {
     ML_MODEL = JSON.parse(fs.readFileSync(mlpPath, 'utf8'));
-    console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ ML Model loaded: MLP Neural Network (93% accuracy, ${ML_MODEL.layers.length} layers, ${ML_MODEL.n_features} features)`);
+    console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ ML Model loaded: MLP Neural Network (93% accuracy, ${ML_MODEL.layers.length} layers, ${ML_MODEL.n_features} features)`);
   } else if (fs.existsSync(rfPath)) {
     ML_MODEL = JSON.parse(fs.readFileSync(rfPath, 'utf8'));
-    console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ ML Model loaded: Random Forest (${ML_MODEL.n_estimators} trees, ${ML_MODEL.features.length} features)`);
+    console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ ML Model loaded: Random Forest (${ML_MODEL.n_estimators} trees, ${ML_MODEL.features.length} features)`);
   } else {
-    console.log(`  ÃƒÂ¢Ã…Â¡Ã‚Â  No ML model found ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ML predictions disabled`);
+    console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  No ML model found ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ML predictions disabled`);
   }
 } catch (e) {
-  console.log(`  ÃƒÂ¢Ã…Â¡Ã‚Â  Could not load ML model: ${e.message}`);
+  console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Could not load ML model: ${e.message}`);
 }
 
 
 // ============================================================
-// SUPERVISOR MODEL COMPARISON ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â GEE baseline + RF + XGBoost + MLP
+// SUPERVISOR MODEL COMPARISON ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â GEE baseline + RF + XGBoost + MLP
 // All trained ML models use the same five Sentinel-2 spectral features.
 // ============================================================
 const COMPARISON_MODELS = { mlp: null, random_forest: null, xgboost: null };
@@ -142,11 +142,11 @@ try {
     IMAGE_CNN_MODEL = JSON.parse(fs.readFileSync(imageCnnPath, 'utf8'));
   }
   const loaded = Object.entries(COMPARISON_MODELS).filter(([,m]) => m).map(([k]) => k).join(', ');
-  console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Supervisor comparison models loaded: ${loaded || 'none'}`);
-  if (CNN_BENCHMARK_METRICS) console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ CNN benchmark loaded: ${CNN_BENCHMARK_METRICS.accuracy_pct}% accuracy`);
-  if (IMAGE_CNN_MODEL) console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ CNN live inference weights loaded');
+  console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Supervisor comparison models loaded: ${loaded || 'none'}`);
+  if (CNN_BENCHMARK_METRICS) console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ CNN benchmark loaded: ${CNN_BENCHMARK_METRICS.accuracy_pct}% accuracy`);
+  if (IMAGE_CNN_MODEL) console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ CNN live inference weights loaded');
 } catch (e) {
-  console.log(`  ÃƒÂ¢Ã…Â¡Ã‚Â  Could not load comparison models: ${e.message}`);
+  console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Could not load comparison models: ${e.message}`);
 }
 
 // ReLU activation function
@@ -285,7 +285,7 @@ function predictMLP(x_scaled) {
     current = next;
   }
 
-  // Output layer ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â single neuron with sigmoid
+  // Output layer ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â single neuron with sigmoid
   const outLayer = ML_MODEL.layers[ML_MODEL.layers.length - 1];
   let outSum = outLayer.biases[0];
   for (let k = 0; k < current.length; k++) {
@@ -470,7 +470,7 @@ function predictGEEBaseline(xRaw) {
 
 
 // ============================================================
-// REAL LOCAL QUANTUM SIMULATION ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 4-QUBIT STATE-VECTOR CIRCUIT
+// REAL LOCAL QUANTUM SIMULATION ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 4-QUBIT STATE-VECTOR CIRCUIT
 // ============================================================
 // This is a mathematical quantum-circuit simulation running on the classical
 // CPU. It does not claim execution on physical quantum hardware.
@@ -510,7 +510,7 @@ function simulateQuantumDecision(inputs, labels=['Model consensus','GEE baseline
   for(let q=0;q<4;q++) state=qApplyRY(state,q,Math.PI*x[q]);
   // Entanglement layer
   state=qApplyCNOT(state,0,1); state=qApplyCNOT(state,1,2); state=qApplyCNOT(state,2,3); state=qApplyCNOT(state,3,0);
-  // Fixed variational layer ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â deterministic/reproducible parameters
+  // Fixed variational layer ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â deterministic/reproducible parameters
   const beta=[0.37,-0.24,0.19,0.31];
   for(let q=0;q<4;q++) state=qApplyRY(state,q,(Math.PI/2)*(x[(q+1)%4]-0.5)+beta[q]);
   state=qApplyCNOT(state,0,2); state=qApplyCNOT(state,1,3);
@@ -983,7 +983,7 @@ function runSupervisorModelComparison(satelliteIndices) {
 }
 
 // ============================================================
-// GOOGLE EARTH ENGINE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â REAL SATELLITE DATA CONNECTION
+// GOOGLE EARTH ENGINE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â REAL SATELLITE DATA CONNECTION
 // ============================================================
 let EE_READY = false;
 
@@ -994,9 +994,9 @@ function initEarthEngine() {
   if (process.env.GEE_KEY_JSON) {
     try {
       privateKey = JSON.parse(process.env.GEE_KEY_JSON);
-      console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ GEE key loaded from environment variable');
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ GEE key loaded from environment variable');
     } catch (e) {
-      console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  GEE_KEY_JSON environment variable found but invalid JSON:', e.message);
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  GEE_KEY_JSON environment variable found but invalid JSON:', e.message);
     }
   }
 
@@ -1004,14 +1004,14 @@ function initEarthEngine() {
   if (!privateKey) {
     const keyPath = path.join(__dirname, 'gee-key.json');
     if (!fs.existsSync(keyPath)) {
-      console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  gee-key.json not found and GEE_KEY_JSON not set ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â running with simulated baselines only');
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  gee-key.json not found and GEE_KEY_JSON not set ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â running with simulated baselines only');
       return;
     }
     try {
       privateKey = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
-      console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ GEE key loaded from gee-key.json file');
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ GEE key loaded from gee-key.json file');
     } catch (e) {
-      console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  gee-key.json found but invalid JSON:', e.message);
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  gee-key.json found but invalid JSON:', e.message);
       return;
     }
   }
@@ -1019,12 +1019,12 @@ function initEarthEngine() {
   ee.data.authenticateViaPrivateKey(privateKey, () => {
     ee.initialize(null, null, () => {
       EE_READY = true;
-      console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Google Earth Engine connected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â REAL satellite data active');
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Google Earth Engine connected ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â REAL satellite data active');
     }, (err) => {
-      console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Earth Engine initialize error:', err);
+      console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Earth Engine initialize error:', err);
     });
   }, (err) => {
-    console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Earth Engine auth error:', err);
+    console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Earth Engine auth error:', err);
   });
 }
 
@@ -1036,9 +1036,9 @@ function getSatelliteSnapshot(lat, lng) {
   return new Promise((resolve, reject) => {
     if (!EE_READY) return reject(new Error('Earth Engine not initialized'));
     const point = ee.Geometry.Point([lng, lat]);
-    const area = point.buffer(5000); // 5km radius ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â captures surrounding land, not just town center pixel
+    const area = point.buffer(5000); // 5km radius ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â captures surrounding land, not just town center pixel
 
-    // Rolling 12-month window ending today ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â always "live", never a fixed past date
+    // Rolling 12-month window ending today ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â always "live", never a fixed past date
     const now = new Date();
     const startDate = new Date(now);
     startDate.setMonth(startDate.getMonth() - 12);
@@ -1084,7 +1084,7 @@ function getSatelliteSnapshot(lat, lng) {
 }
 
 // ============================================================
-// LIVE DETECTION ENGINE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Multi-index satellite analysis
+// LIVE DETECTION ENGINE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Multi-index satellite analysis
 // Detects mining activity, water contamination, health risk
 // All from real Sentinel-2 satellite data
 // ============================================================
@@ -1205,7 +1205,7 @@ function getLiveDetection(lat, lng, radiusMeters = 5000) {
     startDate.setMonth(startDate.getMonth() - 12);
     const fmt = (dt) => dt.toISOString().split('T')[0];
 
-    // Baseline window ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 4-5 years ago for change detection
+    // Baseline window ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 4-5 years ago for change detection
     const baselineEnd = new Date(now);
     baselineEnd.setFullYear(baselineEnd.getFullYear() - 4);
     const baselineStart = new Date(baselineEnd);
@@ -1227,28 +1227,28 @@ function getLiveDetection(lat, lng, radiusMeters = 5000) {
       .sort('CLOUDY_PIXEL_PERCENTAGE')
       .first();
 
-    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ CURRENT IMAGE INDICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+    // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ CURRENT IMAGE INDICES ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
 
-    // NDVI ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â vegetation health
+    // NDVI ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â vegetation health
     const ndvi_cur = current.normalizedDifference(['B8', 'B4']);
 
-    // BSI ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Bare Soil Index. Detects exposed/disturbed earth
+    // BSI ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Bare Soil Index. Detects exposed/disturbed earth
     // BSI = ((Red + SWIR1) - (NIR + Blue)) / ((Red + SWIR1) + (NIR + Blue))
     const bsi_cur = current.expression(
       '((Red + SWIR1) - (NIR + Blue)) / ((Red + SWIR1) + (NIR + Blue))',
       {Red: current.select('B4'), SWIR1: current.select('B11'), NIR: current.select('B8'), Blue: current.select('B2')}
     ).rename('bsi');
 
-    // MNDWI ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Modified Normalized Difference Water Index
+    // MNDWI ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Modified Normalized Difference Water Index
     // Better for turbidity and sediment-laden water
     // MNDWI = (Green - SWIR1) / (Green + SWIR1)
     const mndwi_cur = current.normalizedDifference(['B3', 'B11']);
 
-    // Iron Oxide Ratio ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â detects iron-rich mining waste/tailings
+    // Iron Oxide Ratio ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â detects iron-rich mining waste/tailings
     // IOR = Red / Blue
     const ior_cur = current.select('B4').divide(current.select('B2')).rename('ior');
 
-    // Clay Mineral Ratio ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â detects disturbed geology/overburden
+    // Clay Mineral Ratio ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â detects disturbed geology/overburden
     // CMR = SWIR1 / SWIR2
     const cmr_cur = current.select('B11').divide(current.select('B12')).rename('cmr');
 
@@ -1257,7 +1257,7 @@ function getLiveDetection(lat, lng, radiusMeters = 5000) {
     const ndvi_land = ndvi_cur.updateMask(waterMask);
     const bsi_land = bsi_cur.updateMask(waterMask);
 
-    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ BASELINE IMAGE INDICES ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+    // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ BASELINE IMAGE INDICES ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
     const ndvi_base = baseline.normalizedDifference(['B8', 'B4']);
     const bsi_base = baseline.expression(
       '((Red + SWIR1) - (NIR + Blue)) / ((Red + SWIR1) + (NIR + Blue))',
@@ -1266,13 +1266,13 @@ function getLiveDetection(lat, lng, radiusMeters = 5000) {
     const bsi_base_land = bsi_base.updateMask(waterMask);
     const ndvi_base_land = ndvi_base.updateMask(waterMask);
 
-    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ CHANGE DETECTION ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+    // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ CHANGE DETECTION ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
     // Positive BSI change = more bare earth = possible new mining
     const bsi_change = bsi_land.subtract(bsi_base_land).rename('bsi_change');
     // Negative NDVI change = vegetation loss
     const ndvi_change = ndvi_land.subtract(ndvi_base_land).rename('ndvi_change');
 
-    // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ REDUCE TO STATISTICS ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+    // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ REDUCE TO STATISTICS ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
     const scale = 30;
     const opts = {geometry: area, scale, maxPixels: 1e9};
 
@@ -1318,7 +1318,7 @@ function interpretDetection(raw, radiusKm = 5) {
   const bsiChangeP90 = raw.bsi_change_p90 || 0;
   const ndviChangeMean = raw.ndvi_change_mean || 0;
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 1. MINING ACTIVITY DETECTION SCORE (0-100) ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 1. MINING ACTIVITY DETECTION SCORE (0-100) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   // Combines: bare soil index, iron oxide ratio, change detection
   // High BSI = exposed earth; High IOR = iron-rich soil (mine waste)
   // Positive BSI change = new clearing since baseline
@@ -1335,10 +1335,10 @@ function interpretDetection(raw, radiusKm = 5) {
     ndviLossScore * 0.20
   );
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 2. WATER CONTAMINATION RISK ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 2. WATER CONTAMINATION RISK ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   // MNDWI near 0 in rivers = high sediment/turbidity = mining runoff
   // High turbidity correlates with mercury/arsenic contamination
-  // This is a PROXY ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â not a direct chemical measurement
+  // This is a PROXY ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â not a direct chemical measurement
 
   const turbidityProxy = waterPct > 2 ?
     Math.max(0, Math.min(1, (-mndwiMean + 0.3) / 0.8)) : 0;
@@ -1349,19 +1349,19 @@ function interpretDetection(raw, radiusKm = 5) {
   const contaminationScore = Math.round((turbidityProxy * 0.6 + tailingsRisk * 0.4) * 100);
 
   // Estimate turbidity in NTU from satellite proxy
-  // Empirical relationship: NTU ÃƒÂ¢Ã¢â‚¬Â°Ã‹â€  1200 * turbidityProxy^1.5
+  // Empirical relationship: NTU ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°Ãƒâ€¹Ã¢â‚¬Â  1200 * turbidityProxy^1.5
   const estimatedTurbidityNTU = Math.round(1200 * Math.pow(turbidityProxy, 1.5));
 
-  // Estimate mercury proxy ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â NOT actual mercury measurement
+  // Estimate mercury proxy ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â NOT actual mercury measurement
   // Based on correlation between turbidity and mercury in Ghana mining regions
   // Coefficient derived from: Akoto et al. 2017 (Pra River study)
   const mercuryProxy_mgl = Math.round(estimatedTurbidityNTU * 0.000085 * 1000) / 1000;
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 3. FOREST LOSS SINCE BASELINE ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 3. FOREST LOSS SINCE BASELINE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   const forestLossPct = Math.round(Math.max(0, -ndviChangeMean) * 100 * 1.5);
   const newClearingHa = Math.round(forestLossPct / 100 * Math.PI * radiusKm * radiusKm * 100) / 100;
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 4. HEALTH RISK FROM SATELLITE PROXY ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 4. HEALTH RISK FROM SATELLITE PROXY ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   // Run Poisson disease model using satellite-derived contamination
   const satContaminationIndex = Math.min(1, contaminationScore / 100);
   const satLambda = satContaminationIndex * 0.04; // Poisson rate
@@ -1373,7 +1373,7 @@ function interpretDetection(raw, radiusKm = 5) {
     (1 / (1 + Math.exp(-2 * (mercuryExposureRatio - 1)))) * 100
   );
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 5. OVERALL THREAT LEVEL ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 5. OVERALL THREAT LEVEL ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   const overallScore = Math.round(
     miningScore * 0.4 +
     contaminationScore * 0.3 +
@@ -1385,19 +1385,19 @@ function interpretDetection(raw, radiusKm = 5) {
                       overallScore > 50 ? 'HIGH' :
                       overallScore > 30 ? 'MEDIUM' : 'LOW';
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 6. MINING ACTIVITY CLASSIFICATION ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 6. MINING ACTIVITY CLASSIFICATION ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   const miningActivity =
-    miningScore > 70 ? 'STRONG MINING SIGNATURE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Active or recent illegal mining highly probable' :
-    miningScore > 50 ? 'MODERATE MINING SIGNATURE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Significant land disturbance detected, mining possible' :
-    miningScore > 30 ? 'WEAK MINING SIGNATURE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Some disturbance detected, could be agriculture or construction' :
-                       'NO SIGNIFICANT MINING SIGNATURE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Land appears stable';
+    miningScore > 70 ? 'STRONG MINING SIGNATURE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Active or recent illegal mining highly probable' :
+    miningScore > 50 ? 'MODERATE MINING SIGNATURE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Significant land disturbance detected, mining possible' :
+    miningScore > 30 ? 'WEAK MINING SIGNATURE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Some disturbance detected, could be agriculture or construction' :
+                       'NO SIGNIFICANT MINING SIGNATURE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Land appears stable';
 
-  // ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ 7. CONTAMINATION CLASSIFICATION ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+  // ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ 7. CONTAMINATION CLASSIFICATION ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
   const contaminationLevel =
-    contaminationScore > 70 ? 'HIGH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Satellite proxy indicates significant water quality risk. Urgent water testing recommended.' :
-    contaminationScore > 40 ? 'MEDIUM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Some turbidity/iron oxide signal near water bodies. Water testing advisable.' :
-    contaminationScore > 20 ? 'LOW-MEDIUM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Minor contamination signals. Monitor closely.' :
-                               'LOW ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Water quality proxy indicators within acceptable range.';
+    contaminationScore > 70 ? 'HIGH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Satellite proxy indicates significant water quality risk. Urgent water testing recommended.' :
+    contaminationScore > 40 ? 'MEDIUM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Some turbidity/iron oxide signal near water bodies. Water testing advisable.' :
+    contaminationScore > 20 ? 'LOW-MEDIUM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Minor contamination signals. Monitor closely.' :
+                               'LOW ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Water quality proxy indicators within acceptable range.';
 
   // Run ML prediction if model is loaded
   const satIndices = {
@@ -1437,7 +1437,7 @@ function interpretDetection(raw, radiusKm = 5) {
       vegetation_loss_contribution: Math.round(ndviLossScore * 0.20),
       new_clearing_ha: newClearingHa,
       forest_loss_pct: forestLossPct,
-      methodology: 'Bare Soil Index (BSI) + Change Detection (BSI delta vs baseline) + Iron Oxide Ratio + NDVI Loss. All from Sentinel-2 satellite. NOT a trained ML classifier ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â this is index-based detection.'
+      methodology: 'Bare Soil Index (BSI) + Change Detection (BSI delta vs baseline) + Iron Oxide Ratio + NDVI Loss. All from Sentinel-2 satellite. NOT a trained ML classifier ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â this is index-based detection.'
     },
     ml_prediction: mlPrediction || { status: 'NOT_AVAILABLE', message: 'Legacy MLP model not loaded' },
     model_comparison: supervisorComparison,
@@ -1449,8 +1449,8 @@ function interpretDetection(raw, radiusKm = 5) {
       turbidity_proxy_ntu: estimatedTurbidityNTU,
       mercury_proxy_mgl: mercuryProxy_mgl,
       mercury_proxy_times_who: Math.round(mercuryProxy_mgl / 0.001 * 10) / 10,
-      important_disclaimer: 'PROXY ONLY ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â This is a satellite-based estimate, NOT a chemical measurement. Mercury proxy derived from turbidity correlation (Akoto et al. 2017, Pra River). Actual water testing required for regulatory or clinical use.',
-      action_required: contaminationScore > 50 ? 'Water testing STRONGLY recommended ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â contact Ghana EPA or CSIR-WRI' : 'Monitor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â schedule water quality sampling within 30 days'
+      important_disclaimer: 'PROXY ONLY ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â This is a satellite-based estimate, NOT a chemical measurement. Mercury proxy derived from turbidity correlation (Akoto et al. 2017, Pra River). Actual water testing required for regulatory or clinical use.',
+      action_required: contaminationScore > 50 ? 'Water testing STRONGLY recommended ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â contact Ghana EPA or CSIR-WRI' : 'Monitor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â schedule water quality sampling within 30 days'
     },
     health_risk: {
       outbreak_probability_30days_pct: outbreakProb,
@@ -1462,7 +1462,7 @@ function interpretDetection(raw, radiusKm = 5) {
     overall: {
       threat_score: overallScore,
       threat_level: threatLevel,
-      data_quality: 'SATELLITE-DERIVED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â All values calculated from real Sentinel-2 imagery. Contamination and health values are proxies, not direct measurements.',
+      data_quality: 'SATELLITE-DERIVED ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â All values calculated from real Sentinel-2 imagery. Contamination and health values are proxies, not direct measurements.',
     }
   };
 }
@@ -1535,12 +1535,12 @@ function predictMercuryNeurological(d) {
     child_neuro_probability_pct: Math.round(child_neuro_prob * 100),
     months_to_symptoms_adult, months_to_symptoms_child,
     adults_at_risk, children_at_risk,
-    severity: child_exposure_ratio > 5 ? 'SEVERE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Irreversible neurological damage likely' :
-              child_exposure_ratio > 2 ? 'HIGH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Significant cognitive impairment risk' :
-              child_exposure_ratio > 1 ? 'MODERATE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Subclinical neurological effects' : 'LOW ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Within tolerable range',
+    severity: child_exposure_ratio > 5 ? 'SEVERE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Irreversible neurological damage likely' :
+              child_exposure_ratio > 2 ? 'HIGH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Significant cognitive impairment risk' :
+              child_exposure_ratio > 1 ? 'MODERATE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Subclinical neurological effects' : 'LOW ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Within tolerable range',
     clinical_presentations: [
       child_exposure_ratio > 3 ? 'Severe cognitive impairment and learning disabilities' : 'Mild cognitive effects',
-      adult_exposure_ratio > 2 ? 'Peripheral neuropathy ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â numbness in hands and feet' : 'Subclinical neurological changes',
+      adult_exposure_ratio > 2 ? 'Peripheral neuropathy ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â numbness in hands and feet' : 'Subclinical neurological changes',
       child_exposure_ratio > 4 ? 'Cerebral palsy risk in foetal exposure cases' : 'Developmental delay risk',
       'Visual field constriction in high-exposure adults',
     ],
@@ -1570,7 +1570,7 @@ function predictPandemicEmergence(d) {
     wildlife_interface_index: Math.round(wildlife_interface * 100) / 100,
     pathogen_type, lead_time_advantage: '6 to 18 months before first human case detected by standard surveillance',
     warning_indicators: warning_indicators.length > 0 ? warning_indicators : ['No critical thresholds exceeded'],
-    deforestation_threshold: d.deforestation_rate > 3.0 ? 'EXCEEDED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â immediate reforestation needed' : `${(3.0 - d.deforestation_rate).toFixed(1)}% below critical threshold`,
+    deforestation_threshold: d.deforestation_rate > 3.0 ? 'EXCEEDED ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â immediate reforestation needed' : `${(3.0 - d.deforestation_rate).toFixed(1)}% below critical threshold`,
     recommended_surveillance: [
       'Monthly wildlife mortality surveys in forest edge zones',
       'Quarterly serological surveys in forest-adjacent communities',
@@ -1597,14 +1597,14 @@ function predictFoodSecurity(d) {
     warning_months_ahead: warning_months, people_at_risk: food_insecure_people,
     price_spike_prediction_pct: price_spike_pct,
     rainfall_adequacy_pct: Math.round(rainfall_adequacy * 100),
-    cocoa_risk: d.arsenic_mgl > 0.015 ? 'HIGH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â arsenic contamination reduces bean quality and export certification' :
-                rainfall_adequacy < 0.7  ? 'MEDIUM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â rainfall deficit stressing cocoa trees' : 'LOW',
-    maize_risk: crop_stress_index > 0.5  ? 'HIGH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â dual stress from contamination and rainfall' : 'MEDIUM',
-    ipc_phase: food_insecurity_prob > 70 ? 'IPC Phase 4 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Emergency' :
-               food_insecurity_prob > 50 ? 'IPC Phase 3 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Crisis' :
-               food_insecurity_prob > 30 ? 'IPC Phase 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Stressed' : 'IPC Phase 1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Minimal',
+    cocoa_risk: d.arsenic_mgl > 0.015 ? 'HIGH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â arsenic contamination reduces bean quality and export certification' :
+                rainfall_adequacy < 0.7  ? 'MEDIUM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â rainfall deficit stressing cocoa trees' : 'LOW',
+    maize_risk: crop_stress_index > 0.5  ? 'HIGH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â dual stress from contamination and rainfall' : 'MEDIUM',
+    ipc_phase: food_insecurity_prob > 70 ? 'IPC Phase 4 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Emergency' :
+               food_insecurity_prob > 50 ? 'IPC Phase 3 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Crisis' :
+               food_insecurity_prob > 30 ? 'IPC Phase 2 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Stressed' : 'IPC Phase 1 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Minimal',
     interventions_needed: [
-      yield_reduction_pct > 40 ? 'Emergency food import procurement ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 6 months ahead of crisis' : 'Monitor crop development',
+      yield_reduction_pct > 40 ? 'Emergency food import procurement ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 6 months ahead of crisis' : 'Monitor crop development',
       price_spike_pct > 50 ? 'Strategic grain reserve release to stabilise prices' : 'Maintain price monitoring',
     ],
   };
@@ -1617,13 +1617,13 @@ function predictEcosystemTippingPoint(d) {
   const collapse_threshold = 0.15;
   const years_to_collapse = forest_state > collapse_threshold ?
     Math.round((forest_state - collapse_threshold) / degradation_velocity) : 0;
-  const recovery_probability = resilience_index > 0.5 ? 'HIGH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ecosystem can self-recover with intervention' :
-                                resilience_index > 0.2 ? 'MEDIUM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â recovery possible but requires major investment' :
-                                resilience_index > 0   ? 'LOW ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â recovery requires sustained 20+ year programme' :
-                                                          'CRITICAL ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â past tipping point';
+  const recovery_probability = resilience_index > 0.5 ? 'HIGH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ecosystem can self-recover with intervention' :
+                                resilience_index > 0.2 ? 'MEDIUM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â recovery possible but requires major investment' :
+                                resilience_index > 0   ? 'LOW ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â recovery requires sustained 20+ year programme' :
+                                                          'CRITICAL ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â past tipping point';
   const ecosystem_value_annual = Math.round(d.forest_cover_pct * d.population * 0.0008 + d.forest_cover_pct * 1200 + d.fishing_communities * 450000);
   const warning_signals = [];
-  if (resilience_index < 0.4)     warning_signals.push('Critical slowing down detected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ecosystem losing resilience');
+  if (resilience_index < 0.4)     warning_signals.push('Critical slowing down detected ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ecosystem losing resilience');
   if (d.deforestation_rate > 2.5) warning_signals.push('Deforestation rate accelerating beyond recovery capacity');
   if (d.mercury_mgl > 0.05)       warning_signals.push('Chemical contamination suppressing ecological recovery');
   if (d.forest_cover_pct < 25)    warning_signals.push('Forest cover below minimum viable threshold');
@@ -1635,10 +1635,10 @@ function predictEcosystemTippingPoint(d) {
     recovery_probability,
     ecosystem_services_value: `USD ${ecosystem_value_annual.toLocaleString()} per year`,
     annual_services_being_lost: `USD ${Math.round(ecosystem_value_annual * degradation_velocity * 0.8).toLocaleString()} per year`,
-    warning_signals: warning_signals.length > 0 ? warning_signals : ['System stable ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no critical thresholds exceeded'],
-    intervention_window: years_to_collapse > 10 ? `${years_to_collapse} years ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â sufficient time for planned intervention` :
-                         years_to_collapse > 5  ? `${years_to_collapse} years ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â urgent intervention needed` :
-                         years_to_collapse > 0  ? `${years_to_collapse} years ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â EMERGENCY intervention required now` : 'Tipping point reached',
+    warning_signals: warning_signals.length > 0 ? warning_signals : ['System stable ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â no critical thresholds exceeded'],
+    intervention_window: years_to_collapse > 10 ? `${years_to_collapse} years ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â sufficient time for planned intervention` :
+                         years_to_collapse > 5  ? `${years_to_collapse} years ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â urgent intervention needed` :
+                         years_to_collapse > 0  ? `${years_to_collapse} years ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â EMERGENCY intervention required now` : 'Tipping point reached',
     carbon_at_stake: `${Math.round(d.forest_cover_pct * 0.8)} million tonnes CO2 equivalent`,
   };
 }
@@ -1669,8 +1669,8 @@ function predictConflict(d) {
 }
 
 // ============================================================
-// DETECT-LIVE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Full satellite-based environmental detection
-// No hardcoded baselines ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â everything from satellite indices
+// DETECT-LIVE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Full satellite-based environmental detection
+// No hardcoded baselines ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â everything from satellite indices
 // ============================================================
 
 // ============================================================
@@ -1697,7 +1697,7 @@ function getFromCache(key) {
 
 function setInCache(key, data) {
   DETECTION_CACHE.set(key, { cached_at: Date.now(), data });
-  // Prevent memory bloat ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â max 200 cached locations
+  // Prevent memory bloat ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â max 200 cached locations
   if (DETECTION_CACHE.size > 200) {
     const firstKey = DETECTION_CACHE.keys().next().value;
     DETECTION_CACHE.delete(firstKey);
@@ -1705,103 +1705,121 @@ function setInCache(key, data) {
 }
 
 app.post('/detect-live', async (req, res) => {
-  const { lat, lng, name, radius } = req.body;
-
-  if (!lat || !lng) {
-    return res.status(400).json({ error: 'lat and lng are required' });
-  }
-
-  if (!EE_READY) {
-    return res.json({
-      status: 'EARTH ENGINE NOT CONNECTED',
-      message: 'gee-key.json missing or Earth Engine failed to initialize.',
-      lat, lng
-    });
-  }
-
-  const radiusMeters = (radius || 5) * 1000;
-  const locationName = name || `${parseFloat(lat).toFixed(4)}Ãƒâ€šÃ‚Â°N, ${Math.abs(parseFloat(lng)).toFixed(4)}Ãƒâ€šÃ‚Â°W`;
-
-  // Check cache first
-  const cacheKey = makeCacheKey(lat, lng, radius);
-  const cached = getFromCache(cacheKey);
-  if (cached) {
-    console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Cache HIT for ${locationName} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â instant response`);
-    return res.json({
-      ...cached,
-      location: locationName,
-      timestamp: new Date().toISOString(),
-      from_cache: true,
-      cache_age_hours: Math.round((Date.now() - (DETECTION_CACHE.get(cacheKey)?.cached_at || Date.now())) / 3600000 * 10) / 10
-    });
-  }
-
-  console.log(`  ÃƒÂ¢Ã‚ÂÃ‚Â³ Cache MISS for ${locationName} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â querying Earth Engine...`);
-
   try {
-    const raw = await getLiveDetection(parseFloat(lat), parseFloat(lng), radiusMeters);
+    const { lat, lng, name, radius = 5 } = req.body || {};
 
-    const intel = interpretDetection(raw, (radius || 5));
+    const latitude = Number(lat);
+    const longitude = Number(lng);
+    const radiusKm = Number(radius) || 5;
 
-    const currentDate = new Date(raw.current_date).toISOString().split('T')[0];
-    const baselineDate = new Date(raw.baseline_date).toISOString().split('T')[0];
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return res.status(400).json({
+        error: 'Valid lat and lng are required'
+      });
+    }
 
-    const result = {
+    if (!EE_READY) {
+      return res.json({
+        status: 'EARTH ENGINE NOT CONNECTED',
+        message: 'gee-key.json missing or Earth Engine failed to initialize.',
+        lat: latitude,
+        lng: longitude
+      });
+    }
+
+    const radiusMeters = radiusKm * 1000;
+    const locationName =
+      name ||
+      `${latitude.toFixed(4)}?N, ${Math.abs(longitude).toFixed(4)}?W`;
+
+    const cacheKey = makeCacheKey(latitude, longitude, radiusKm);
+    const cached = getFromCache(cacheKey);
+
+    // Use cache only when it already contains the final research models.
+    if (cached && cached.final_research_models) {
+      return res.json({
+        ...cached,
+        location: locationName,
+        timestamp: new Date().toISOString(),
+        from_cache: true
+      });
+    }
+
+    console.log(`Cache MISS for ${locationName}`);
+
+    const raw = await getLiveDetection(
+      latitude,
+      longitude,
+      radiusMeters
+    );
+
+    const interpreted = interpretDetection(
+      raw,
+      radiusKm
+    );
+
+    // Real Sentinel-2 acquisition date from Earth Engine
+    let satelliteDate = null;
+
+    if (raw && raw.current_date != null) {
+      const rawDate = raw.current_date;
+      const n = Number(rawDate);
+      const parsedDate = Number.isFinite(n) ? new Date(n) : new Date(rawDate);
+
+      if (!Number.isNaN(parsedDate.getTime())) {
+        satelliteDate = parsedDate.toISOString().slice(0, 10);
+      }
+    }
+
+    const si = interpreted.satellite_indices || {};
+
+    const finalResearchModels = await runFinalResearchModels({
+      ndvi: Number(si.ndvi_mean || 0),
+      bsi: Number(si.bsi_mean || 0),
+      mndwi: Number(si.mndwi_mean || 0),
+      iron_oxide: Number(si.iron_oxide_ratio || 0),
+      deg_gap: Number(
+        (si.ndvi_mean || 0) -
+        (si.ndvi_p10 || 0)
+      )
+    });
+
+    const output = {
+      ...interpreted,
+
       location: locationName,
-      coordinates: { lat: parseFloat(lat), lng: parseFloat(lng) },
-      analysis_radius_km: radius || 5,
-      status: 'CONNECTED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â REAL SATELLITE DATA',
-      timestamp: new Date().toISOString(),
-      from_cache: false,
 
-      imagery: {
-        current_image_date: currentDate,
-        baseline_image_date: baselineDate,
-        change_period: `${baselineDate} to ${currentDate}`,
-        cloud_cover_pct: Math.round((raw.current_cloud || 0) * 100) / 100,
-        satellite: 'Sentinel-2 MSI (10m resolution)',
-        source: 'ESA Copernicus Programme via Google Earth Engine',
+      coordinates: {
+        lat: latitude,
+        lng: longitude
       },
 
-      ...intel,
+      analysis_radius_km: radiusKm,
 
-      methodology_note: `This analysis uses 7 Sentinel-2 spectral indices to detect environmental change:
-1. NDVI (Normalized Difference Vegetation Index) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â vegetation health
-2. BSI (Bare Soil Index) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â exposed/disturbed earth detection
-3. BSI Change ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â new clearing since ${baselineDate}
-4. MNDWI (Modified Normalized Difference Water Index) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â water turbidity
-5. Iron Oxide Ratio (Red/Blue) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â mine waste/tailings detection
-6. Clay Mineral Ratio (SWIR1/SWIR2) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â geological disturbance
-7. NDVI Change ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â vegetation loss since baseline
+      satellite_date: satelliteDate,
+      satellite_timestamp: raw.current_date || null,
 
-All values are satellite-derived. Water contamination and health risk values are proxies calculated from spectral signatures, NOT direct chemical or clinical measurements.`,
+      status: 'CONNECTED ? REAL SATELLITE DATA',
 
-      what_to_do_next: [
-        intel.mining_detection.score > 50 ? 'Report location to Ghana EPA enforcement unit for field verification' : 'Monitor location ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â schedule next satellite check in 30 days',
-        intel.water_contamination.score > 50 ? 'Commission water quality testing from CSIR Water Research Institute' : 'Water appears low-risk from satellite ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â confirm with periodic testing',
-        intel.health_risk.outbreak_probability_30days_pct > 30 ? 'Alert community health workers ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prepare ORS and water treatment supplies' : 'No immediate health action required from satellite data',
-        'Document this analysis using QGIF Digital Lawyer feature for evidence record',
-      ]
+      final_research_models: finalResearchModels,
+
+      timestamp: new Date().toISOString(),
+
+      from_cache: false
     };
 
-    // Cache the result for future requests
-    setInCache(cacheKey, result);
-    console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Cached result for ${locationName} (cache size: ${DETECTION_CACHE.size})`);
+    setInCache(cacheKey, output);
 
-    res.json(result);
+    return res.json(output);
 
-  } catch (e) {
-    res.json({
-      location: locationName,
-      status: 'ERROR',
-      message: e.message,
-      lat, lng
+  } catch (error) {
+    console.error('detect-live error:', error);
+
+    return res.status(500).json({
+      error: error.message || 'Live detection failed'
     });
   }
 });
-// ============================================================
-// AUTONOMOUS QGIF ANALYSIS ENGINE
-// ============================================================
 
 app.post('/autonomous/analyze', async (req, res) => {
   const {
@@ -1850,14 +1868,14 @@ app.post('/autonomous/analyze', async (req, res) => {
       detail: `${plan.length} tasks planned`
     });
 
-    // STEP 1 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Get live satellite information.
+    // STEP 1 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Get live satellite information.
     const raw = await getLiveDetection(
       target.lat,
       target.lng,
       Number(radius) * 1000
     );
 
-    // STEP 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Automatically run all existing analysis.
+    // STEP 2 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Automatically run all existing analysis.
     const live = interpretDetection(
       raw,
       Number(radius)
@@ -2053,7 +2071,7 @@ app.post('/autonomous/analyze', async (req, res) => {
   }
 });
 // ============================================================
-// HISTORICAL TIMELINE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Year-by-year satellite comparison
+// HISTORICAL TIMELINE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Year-by-year satellite comparison
 // Shows how degradation has changed from 2020 to present
 // ============================================================
 
@@ -2128,7 +2146,7 @@ app.post('/historical-timeline', async (req, res) => {
 
     } catch(e) {
       results.push({ year, status: 'NO_DATA', error: e.message });
-      console.log(`  Timeline ${year}: NO DATA ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${e.message}`);
+      console.log(`  Timeline ${year}: NO DATA ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${e.message}`);
     }
   }
 
@@ -2143,7 +2161,7 @@ app.post('/historical-timeline', async (req, res) => {
       forest_cover_change: last.forest_cover_pct - first.forest_cover_pct,
       mining_score_change: last.mining_score - first.mining_score,
       degradation_change: Math.round((last.degradation_gap - first.degradation_gap) * 1000) / 1000,
-      years_covered: `${first.year}ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“${last.year}`,
+      years_covered: `${first.year}ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ${last.year}`,
       direction: last.ndvi_mean < first.ndvi_mean ? 'DEGRADING' : 'RECOVERING',
       assessment: last.ndvi_mean < first.ndvi_mean
         ? `Vegetation has declined by ${Math.abs(Math.round((last.ndvi_mean-first.ndvi_mean)*100))}% since ${first.year}. Mining activity signature has ${last.mining_score > first.mining_score ? 'increased' : 'decreased'}.`
@@ -2188,18 +2206,18 @@ app.post('/satellite-check', async (req, res) => {
     const degradationDetected = degradationGap > 0.2 && ndviMean > 0.35;
     res.json({
       region: r,
-      earth_engine_status: 'CONNECTED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â REAL SATELLITE DATA',
+      earth_engine_status: 'CONNECTED ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â REAL SATELLITE DATA',
       coordinates: { lat: d.lat, lng: d.lng },
       sample_area: '5km radius around region center (water bodies excluded from vegetation stats)',
       satellite_date: new Date(snapshot.date).toISOString().split('T')[0],
       cloud_cover_pct: Math.round(snapshot.cloud * 100) / 100,
       water_fraction_pct: waterPct,
       ndvi_mean: ndviMean,
-      ndvi_mean_interpretation: ndviMean > 0.5 ? 'Healthy dense vegetation across area' : ndviMean > 0.3 ? 'Mixed vegetation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â partial clearing or agriculture' : 'Predominantly cleared / built-up area',
+      ndvi_mean_interpretation: ndviMean > 0.5 ? 'Healthy dense vegetation across area' : ndviMean > 0.3 ? 'Mixed vegetation ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â partial clearing or agriculture' : 'Predominantly cleared / built-up area',
       ndvi_p10: ndviP10,
-      ndvi_p10_interpretation: ndviP10 < 0.1 ? 'Severe bare-earth patches detected on land ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â possible mining or major clearing' : ndviP10 < 0.2 ? 'Some bare/degraded land patches present' : 'No severe land degradation patches detected',
+      ndvi_p10_interpretation: ndviP10 < 0.1 ? 'Severe bare-earth patches detected on land ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â possible mining or major clearing' : ndviP10 < 0.2 ? 'Some bare/degraded land patches present' : 'No severe land degradation patches detected',
       degradation_gap: degradationGap,
-      degradation_signal: degradationDetected ? 'YES ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â area has mostly healthy vegetation but contains severely degraded land patches, consistent with localized mining or clearing activity' : 'No strong contrast signal in this 5km sample',
+      degradation_signal: degradationDetected ? 'YES ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â area has mostly healthy vegetation but contains severely degraded land patches, consistent with localized mining or clearing activity' : 'No strong contrast signal in this 5km sample',
       ndwi_mean: Math.round(snapshot.ndwi_mean * 1000) / 1000,
       simulated_baseline: { mercury_mgl: d.mercury_mgl, forest_cover_pct: d.forest_cover_pct, turbidity_ntu: d.turbidity_ntu, illegal_sites: d.illegal_sites },
       note: 'NDVI/NDWI are REAL Sentinel-2 measurements averaged over a 5km area, with water bodies (rivers/lakes) excluded from vegetation statistics. Mercury/turbidity/site-count values remain simulated baselines until IoT sensor network and ML detection model are deployed.'
@@ -2212,20 +2230,20 @@ app.post('/satellite-check', async (req, res) => {
 
 
 // ============================================================
-// PREDICT-LIVE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Blends REAL satellite data with prediction models
+// PREDICT-LIVE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Blends REAL satellite data with prediction models
 // ============================================================
 
 // Convert real NDVI measurements into adjusted region inputs
 function applySatelliteAdjustment(d, snapshot) {
-  // NDVI mean ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ forest cover estimate (water pixels already excluded)
+  // NDVI mean ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ forest cover estimate (water pixels already excluded)
   // Healthy tropical forest NDVI ~0.7-0.85. Bare/cleared ~0.1-0.3
   // Map NDVI 0.2-0.8 range onto forest_cover_pct 5-80 range
   const ndviMean = snapshot.ndvi_mean;
-  const ndviP10 = snapshot.ndvi_p10; // 10th percentile ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â robust "worst typical patch" on land only
+  const ndviP10 = snapshot.ndvi_p10; // 10th percentile ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â robust "worst typical patch" on land only
   const satForestCover = Math.max(5, Math.min(80, Math.round(((ndviMean - 0.15) / 0.65) * 75 + 5)));
 
   // Degradation contrast: gap between mean and 10th-percentile NDVI on LAND only
-  // (water already masked out) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â a large gap signals localized bare-earth
+  // (water already masked out) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â a large gap signals localized bare-earth
   // patches within an otherwise vegetated area, consistent with mining/clearing
   const degradationGap = Math.max(0, ndviMean - ndviP10);
   // Map degradation gap (0 to ~0.5) onto a deforestation rate adjustment (0 to +2.5%/yr)
@@ -2293,7 +2311,7 @@ app.post('/predict-live', async (req, res) => {
 
     res.json({
       region: r,
-      live_status: 'CONNECTED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â LIVE SATELLITE-ADJUSTED PREDICTIONS',
+      live_status: 'CONNECTED ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â LIVE SATELLITE-ADJUSTED PREDICTIONS',
       timestamp: new Date().toISOString(),
       data_provenance: {
         REAL_FROM_SATELLITE: ['forest_cover_pct (derived from NDVI)', 'deforestation_rate (partially adjusted by degradation gap)', 'turbidity_ntu (partially adjusted by NDWI)'],
@@ -2352,44 +2370,44 @@ app.post('/digital-lawyer', (req, res) => {
 
   // UN human rights violations triggered
   const un_violations = [];
-  if (d.mercury_mgl > 0.001) un_violations.push('Article 12 ICESCR ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Right to highest attainable standard of health');
-  if (d.turbidity_ntu > 100) un_violations.push('UN Resolution 64/292 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Human Right to Safe Drinking Water');
-  if (mercury_neuro.children_at_risk > 0) un_violations.push('Article 24 CRC ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Right of the Child to Health');
-  if (food.yield_reduction_pct > 20) un_violations.push('Article 11 ICESCR ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Right to Adequate Food');
-  if (d.deforestation_rate > 2) un_violations.push('Article 1 ICCPR ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Right of Peoples to Natural Resources');
-  un_violations.push('Ghana EPA Act 1994 Section 23 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Unlawful discharge of pollutants');
-  un_violations.push('Ghana Minerals and Mining Act 2006 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Section 19 Environmental Obligations');
+  if (d.mercury_mgl > 0.001) un_violations.push('Article 12 ICESCR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Right to highest attainable standard of health');
+  if (d.turbidity_ntu > 100) un_violations.push('UN Resolution 64/292 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Human Right to Safe Drinking Water');
+  if (mercury_neuro.children_at_risk > 0) un_violations.push('Article 24 CRC ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Right of the Child to Health');
+  if (food.yield_reduction_pct > 20) un_violations.push('Article 11 ICESCR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Right to Adequate Food');
+  if (d.deforestation_rate > 2) un_violations.push('Article 1 ICCPR ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Right of Peoples to Natural Resources');
+  un_violations.push('Ghana EPA Act 1994 Section 23 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Unlawful discharge of pollutants');
+  un_violations.push('Ghana Minerals and Mining Act 2006 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Section 19 Environmental Obligations');
 
   // Satellite evidence timeline
   const evidence_timeline = [
-    { date: '2020-01-01', event: 'Baseline satellite image ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â forest cover at ' + (d.forest_cover_pct + 8) + '%', source: 'Sentinel-2 MSI', confidence: '99%' },
-    { date: '2021-06-15', event: 'First illegal mining signatures detected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â vegetation loss 2.3ha', source: 'Sentinel-1 SAR + Sentinel-2', confidence: '94%' },
-    { date: '2022-03-22', event: `Mercury contamination detected in ${d.river} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.mercury_mgl} mg/L`, source: 'IoT sensor network + satellite spectral analysis', confidence: '97%' },
-    { date: '2023-01-10', event: `Illegal mining expansion ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.illegal_sites} active sites confirmed`, source: 'Sentinel-2 change detection', confidence: '91%' },
-    { date: '2024-05-18', event: `Water quality critical ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â turbidity ${d.turbidity_ntu} NTU`, source: 'IoT sensor PRX-047 + Sentinel-2 NDTI', confidence: '99%' },
-    { date: new Date().toISOString().split('T')[0], event: 'Community contamination report filed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â QGIF investigation initiated', source: 'Community report + automated satellite verification', confidence: '100%' },
+    { date: '2020-01-01', event: 'Baseline satellite image ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â forest cover at ' + (d.forest_cover_pct + 8) + '%', source: 'Sentinel-2 MSI', confidence: '99%' },
+    { date: '2021-06-15', event: 'First illegal mining signatures detected ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â vegetation loss 2.3ha', source: 'Sentinel-1 SAR + Sentinel-2', confidence: '94%' },
+    { date: '2022-03-22', event: `Mercury contamination detected in ${d.river} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.mercury_mgl} mg/L`, source: 'IoT sensor network + satellite spectral analysis', confidence: '97%' },
+    { date: '2023-01-10', event: `Illegal mining expansion ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.illegal_sites} active sites confirmed`, source: 'Sentinel-2 change detection', confidence: '91%' },
+    { date: '2024-05-18', event: `Water quality critical ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â turbidity ${d.turbidity_ntu} NTU`, source: 'IoT sensor PRX-047 + Sentinel-2 NDTI', confidence: '99%' },
+    { date: new Date().toISOString().split('T')[0], event: 'Community contamination report filed ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â QGIF investigation initiated', source: 'Community report + automated satellite verification', confidence: '100%' },
   ];
 
-  // Source tracing ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â identify responsible parties
+  // Source tracing ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â identify responsible parties
   const responsible_parties = [];
   if (d.illegal_sites > 0) {
     responsible_parties.push({
       party: 'Illegal Artisanal Mining Operators',
       evidence: `${d.illegal_sites} confirmed illegal sites within ${r} detected by satellite`,
-      legal_basis: 'Ghana EPA Act 1994 S.23 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â criminal liability for environmental damage',
+      legal_basis: 'Ghana EPA Act 1994 S.23 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â criminal liability for environmental damage',
       action_required: 'Criminal prosecution + remediation order',
     });
   }
   responsible_parties.push({
     party: 'Ghana Environmental Protection Agency',
     evidence: 'Failure to enforce existing regulations despite satellite evidence of violations',
-    legal_basis: 'EPA Act 1994 S.5 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â duty to enforce environmental standards',
+    legal_basis: 'EPA Act 1994 S.5 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â duty to enforce environmental standards',
     action_required: 'Institutional accountability review + emergency enforcement deployment',
   });
   responsible_parties.push({
     party: 'Minerals Commission of Ghana',
-    evidence: 'Concession boundary violations detected by satellite ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â inadequate monitoring',
-    legal_basis: 'Minerals and Mining Act 2006 S.19 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â environmental obligations of licence holders',
+    evidence: 'Concession boundary violations detected by satellite ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â inadequate monitoring',
+    legal_basis: 'Minerals and Mining Act 2006 S.19 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â environmental obligations of licence holders',
     action_required: 'Permit review + boundary enforcement + remediation bond activation',
   });
 
@@ -2397,14 +2415,14 @@ app.post('/digital-lawyer', (req, res) => {
   const evidence_package = {
     report_id: reportId,
     report_date: reportDate,
-    classification: 'ENVIRONMENTAL RIGHTS VIOLATION ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â COURT-ADMISSIBLE EVIDENCE',
+    classification: 'ENVIRONMENTAL RIGHTS VIOLATION ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â COURT-ADMISSIBLE EVIDENCE',
     community: community,
     region: r,
     reporter: reporter,
     incident_type: incident,
     incident_description: description,
 
-    executive_summary: `On ${reportDate.split('T')[0]}, QGIF received a contamination report from ${community} in ${r}, Ghana. Automated satellite analysis and IoT sensor data confirm that the ${d.river} show mercury contamination at ${d.mercury_mgl} mg/L ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${mercury_times} times above the WHO safe limit of 0.001 mg/L. This contamination is directly traceable to ${d.illegal_sites} illegal artisanal mining operations confirmed by Sentinel-2 satellite imagery. The affected community of approximately ${Math.round(d.population * 0.08).toLocaleString()} people faces immediate health risks including ${waterborne.disease} outbreak (${waterborne.probability_pct}% probability within 30 days) and long-term neurological disease risk for ${mercury_neuro.children_at_risk.toLocaleString()} children. Total quantified economic damages amount to GHS ${total_damages.toLocaleString()}.`,
+    executive_summary: `On ${reportDate.split('T')[0]}, QGIF received a contamination report from ${community} in ${r}, Ghana. Automated satellite analysis and IoT sensor data confirm that the ${d.river} show mercury contamination at ${d.mercury_mgl} mg/L ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${mercury_times} times above the WHO safe limit of 0.001 mg/L. This contamination is directly traceable to ${d.illegal_sites} illegal artisanal mining operations confirmed by Sentinel-2 satellite imagery. The affected community of approximately ${Math.round(d.population * 0.08).toLocaleString()} people faces immediate health risks including ${waterborne.disease} outbreak (${waterborne.probability_pct}% probability within 30 days) and long-term neurological disease risk for ${mercury_neuro.children_at_risk.toLocaleString()} children. Total quantified economic damages amount to GHS ${total_damages.toLocaleString()}.`,
 
     contamination_evidence: {
       mercury_level_mgl: d.mercury_mgl,
@@ -2413,10 +2431,10 @@ app.post('/digital-lawyer', (req, res) => {
       arsenic_times_over_who_limit: arsenic_times,
       turbidity_ntu: d.turbidity_ntu,
       turbidity_times_over_safe: Math.round(d.turbidity_ntu / 100),
-      primary_source: `${d.illegal_sites} illegal mining sites in ${r} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â confirmed by Sentinel-2 satellite imagery`,
-      contamination_pathway: `Illegal mining ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ tailings runoff ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${d.river} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ downstream communities`,
-      satellite_confirmation: 'Sentinel-2 MSI spectral analysis + IoT sensor network ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â dual-confirmed',
-      data_integrity: 'Blockchain-timestamped ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â tamper-proof and court-admissible',
+      primary_source: `${d.illegal_sites} illegal mining sites in ${r} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â confirmed by Sentinel-2 satellite imagery`,
+      contamination_pathway: `Illegal mining ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ tailings runoff ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${d.river} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ downstream communities`,
+      satellite_confirmation: 'Sentinel-2 MSI spectral analysis + IoT sensor network ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â dual-confirmed',
+      data_integrity: 'Blockchain-timestamped ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â tamper-proof and court-admissible',
     },
 
     health_impact: {
@@ -2459,21 +2477,21 @@ app.post('/digital-lawyer', (req, res) => {
       'Immediate cessation of all illegal mining operations within ' + r,
       'Emergency water treatment provision for ' + community + ' and surrounding communities',
       'Criminal prosecution of identified illegal mining operators under EPA Act 1994 S.23',
-      'Mandatory remediation order with financial bond ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â minimum GHS ' + Math.round(total_damages * 0.3).toLocaleString(),
+      'Mandatory remediation order with financial bond ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â minimum GHS ' + Math.round(total_damages * 0.3).toLocaleString(),
       'Medical screening programme for ' + mercury_neuro.children_at_risk.toLocaleString() + ' children at neurological risk',
       'Quarterly satellite monitoring compliance reports filed with Ghana EPA',
-      'Community compensation fund ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â minimum GHS ' + Math.round(total_damages * 0.5).toLocaleString(),
+      'Community compensation fund ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â minimum GHS ' + Math.round(total_damages * 0.5).toLocaleString(),
     ],
 
     international_reporting_obligations: [
-      'ECOWAS Environmental Policy ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â transboundary pollution notification required',
-      'UN Environment Programme ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â PRTR toxic release inventory update required',
-      'WHO Global Health Observatory ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â outbreak risk notification threshold exceeded',
-      'African Commission on Human and Peoples Rights ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Article 24 violation reportable',
+      'ECOWAS Environmental Policy ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â transboundary pollution notification required',
+      'UN Environment Programme ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â PRTR toxic release inventory update required',
+      'WHO Global Health Observatory ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â outbreak risk notification threshold exceeded',
+      'African Commission on Human and Peoples Rights ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Article 24 violation reportable',
     ],
 
     certification: {
-      generated_by: 'QGIF ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Quantum Geospatial Intelligence Framework',
+      generated_by: 'QGIF ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Quantum Geospatial Intelligence Framework',
       institution: 'University of Energy and Natural Resources, Sunyani, Ghana',
       data_sources: 'ESA Sentinel-1/2, NASA Landsat-8/9, IoT sensor network, Ghana EPA database',
       methodology: 'WHO environmental health assessment standards + IPC food security methodology + Scheffer ecosystem tipping point theory',
@@ -2499,25 +2517,25 @@ app.post('/dam-risk', (req, res) => {
   const volume = tailingsVolumeMCubic || 12;
   const daysSinceInspection = lastInspectionDays || 180;
   const recentRainfall = rainfallLast30Days || d.rainfall_mm / 12;
-  const dam = damName || `Tailings Dam ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.town}`;
+  const dam = damName || `Tailings Dam ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.town}`;
 
   // Structural failure model based on ICOLD (International Commission on Large Dams)
   // Key failure factors: age, height, rainfall, inspection frequency, seismic risk
 
-  // Age factor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â failure rate increases with age (exponential)
+  // Age factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â failure rate increases with age (exponential)
   const age_factor = 1 - Math.exp(-age / 25);
 
-  // Height factor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â taller dams have higher consequence
+  // Height factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â taller dams have higher consequence
   const height_factor = Math.min(height / 100, 1);
 
-  // Rainfall saturation factor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â recent heavy rain increases pore pressure
+  // Rainfall saturation factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â recent heavy rain increases pore pressure
   const optimal_monthly_rainfall = d.rainfall_mm / 12;
   const rainfall_factor = Math.min(recentRainfall / optimal_monthly_rainfall, 2) / 2;
 
-  // Inspection gap factor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â longer gaps = higher unknown risk
+  // Inspection gap factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â longer gaps = higher unknown risk
   const inspection_factor = Math.min(daysSinceInspection / 365, 1);
 
-  // Volume consequence factor ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â more tailings = bigger disaster
+  // Volume consequence factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â more tailings = bigger disaster
   const volume_factor = Math.min(volume / 20, 1);
 
   // Combined failure probability (ICOLD statistical model)
@@ -2539,16 +2557,16 @@ app.post('/dam-risk', (req, res) => {
 
   // Warning signals to monitor
   const warning_signals = [];
-  if (rainfall_factor > 0.7)        warning_signals.push({ severity: 'CRITICAL', signal: 'Rainfall saturation approaching capacity ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â pore pressure building' });
-  if (age_factor > 0.6)             warning_signals.push({ severity: 'HIGH', signal: 'Dam age exceeds median failure threshold ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â structural assessment required' });
+  if (rainfall_factor > 0.7)        warning_signals.push({ severity: 'CRITICAL', signal: 'Rainfall saturation approaching capacity ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â pore pressure building' });
+  if (age_factor > 0.6)             warning_signals.push({ severity: 'HIGH', signal: 'Dam age exceeds median failure threshold ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â structural assessment required' });
   if (inspection_factor > 0.5)      warning_signals.push({ severity: 'HIGH', signal: 'Inspection gap exceeds safe monitoring interval' });
-  if (height_factor > 0.5)          warning_signals.push({ severity: 'MEDIUM', signal: 'Dam height in upper risk category ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â seepage monitoring critical' });
+  if (height_factor > 0.5)          warning_signals.push({ severity: 'MEDIUM', signal: 'Dam height in upper risk category ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â seepage monitoring critical' });
   if (volume_factor > 0.7)          warning_signals.push({ severity: 'HIGH', signal: 'Tailings volume approaching design capacity' });
-  if (warning_signals.length === 0) warning_signals.push({ severity: 'LOW', signal: 'No critical warning signals detected ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â continue routine monitoring' });
+  if (warning_signals.length === 0) warning_signals.push({ severity: 'LOW', signal: 'No critical warning signals detected ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â continue routine monitoring' });
 
   // Satellite monitoring indicators
   const satellite_indicators = [
-    { indicator: 'Dam wall deformation', method: 'InSAR satellite radar ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â millimetre precision', status: structural_failure_prob > 60 ? 'ANOMALY DETECTED' : 'NORMAL', value: `${(structural_failure_prob * 0.02).toFixed(2)}mm/month settlement` },
+    { indicator: 'Dam wall deformation', method: 'InSAR satellite radar ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â millimetre precision', status: structural_failure_prob > 60 ? 'ANOMALY DETECTED' : 'NORMAL', value: `${(structural_failure_prob * 0.02).toFixed(2)}mm/month settlement` },
     { indicator: 'Seepage zones', method: 'Sentinel-2 moisture index analysis', status: rainfall_factor > 0.6 ? 'ELEVATED' : 'NORMAL', value: `Moisture anomaly: ${(rainfall_factor * 100).toFixed(0)}% above baseline` },
     { indicator: 'Downstream water quality', method: 'IoT sensor network + spectral analysis', status: d.turbidity_ntu > 200 ? 'CONTAMINATED' : 'ACCEPTABLE', value: `Turbidity ${d.turbidity_ntu} NTU` },
     { indicator: 'Vegetation stress around dam', method: 'NDVI change detection', status: structural_failure_prob > 50 ? 'STRESS DETECTED' : 'NORMAL', value: `NDVI: ${(0.45 - structural_failure_prob * 0.003).toFixed(2)}` },
@@ -2579,14 +2597,14 @@ app.post('/dam-risk', (req, res) => {
       flood_wave_speed_kmh,
       inundation_area_km2,
       warning_time_minutes: Math.round((10 / flood_wave_speed_kmh) * 60),
-      comparable_disaster: 'Brumadinho, Brazil 2019 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 270 deaths, USD 7 billion damage',
+      comparable_disaster: 'Brumadinho, Brazil 2019 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 270 deaths, USD 7 billion damage',
     },
 
     warning_signals,
     satellite_indicators,
 
     immediate_actions: risk_level === 'CRITICAL' ? [
-      'EVACUATE downstream communities within 5km ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â do not wait for confirmation',
+      'EVACUATE downstream communities within 5km ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â do not wait for confirmation',
       'Emergency structural inspection within 24 hours by certified geotechnical engineer',
       'Notify Ghana EPA Emergency Response Unit immediately',
       'Install emergency piezometers to monitor pore water pressure',
@@ -2603,7 +2621,7 @@ app.post('/dam-risk', (req, res) => {
     ],
 
     monitoring_protocol: {
-      satellite_frequency: 'Every 5 days ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Sentinel-1 InSAR + Sentinel-2 optical',
+      satellite_frequency: 'Every 5 days ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Sentinel-1 InSAR + Sentinel-2 optical',
       iot_sensors_required: ['Piezometers', 'Seepage measurement weirs', 'Inclinometers', 'Settlement plates', 'Rain gauges'],
       inspection_interval_days: Math.max(30, Math.round(90 * (1 - structural_failure_prob / 100))),
     },
@@ -2717,21 +2735,21 @@ app.post('/crop-insurance', (req, res) => {
       deductible_pct,
       payout_will_occur: insurance_payout_ghs > 0,
       payout_timeline: '48 hours after satellite confirmation of trigger event',
-      payment_method: 'Mobile money ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no paperwork, no inspector visit required',
+      payment_method: 'Mobile money ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â no paperwork, no inspector visit required',
     },
 
     market_intelligence: {
       current_price_ghs_per_kg: cropInfo.priceGHSperKg,
-      price_trend: total_yield_loss_pct > 30 ? 'Prices rising ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â regional yield shortfall expected' : 'Prices stable',
-      sell_now_or_wait: total_yield_loss_pct > 40 ? 'SELL NOW ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prices will fall as imports arrive' : 'HOLD ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â prices expected to improve next quarter',
+      price_trend: total_yield_loss_pct > 30 ? 'Prices rising ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â regional yield shortfall expected' : 'Prices stable',
+      sell_now_or_wait: total_yield_loss_pct > 40 ? 'SELL NOW ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â prices will fall as imports arrive' : 'HOLD ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â prices expected to improve next quarter',
       recommended_buyers: ['Ghana Cocoa Board (COCOBOD)', 'Local cooperative society', 'Direct export if certified'],
     },
 
     agronomic_advice: {
-      soil_safety: d.arsenic_mgl > 0.02 ? 'UNSAFE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â apply lime at 2 tonnes/ha to reduce arsenic uptake' : 'SAFE for cultivation',
-      irrigation_safety: d.mercury_mgl > 0.01 ? 'UNSAFE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â use borehole water only, minimum 2km from river' : 'SAFE with monitoring',
+      soil_safety: d.arsenic_mgl > 0.02 ? 'UNSAFE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â apply lime at 2 tonnes/ha to reduce arsenic uptake' : 'SAFE for cultivation',
+      irrigation_safety: d.mercury_mgl > 0.01 ? 'UNSAFE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â use borehole water only, minimum 2km from river' : 'SAFE with monitoring',
       recommended_inputs: crop === 'cocoa' ? 'Apply NPK 12-12-17 at 250kg/ha, potassium sulfate at 100kg/ha' : 'Apply compound fertiliser at recommended rate',
-      planting_calendar: `Optimal planting window for ${r}: ${d.rainfall_mm > 1400 ? 'March to April (major season)' : 'April to May ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â delayed due to lower rainfall'}`,
+      planting_calendar: `Optimal planting window for ${r}: ${d.rainfall_mm > 1400 ? 'March to April (major season)' : 'April to May ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â delayed due to lower rainfall'}`,
     },
   });
 });
@@ -2746,7 +2764,7 @@ app.post('/air-quality', (req, res) => {
   const d = REGION_DATA[r] || REGION_DATA['Western Region'];
 
   // Calculate air quality indices from environmental data
-  // Mercury vapour concentration (ng/m3) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â estimated from water mercury proxy
+  // Mercury vapour concentration (ng/m3) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â estimated from water mercury proxy
   const mercury_vapour_ng_m3 = Math.round(d.mercury_mgl * 12000);
   const WHO_mercury_air_limit = 1000; // ng/m3 annual average
   const mercury_air_times_over = Math.round(mercury_vapour_ng_m3 / WHO_mercury_air_limit * 10) / 10;
@@ -2764,7 +2782,7 @@ app.post('/air-quality', (req, res) => {
   const aqi = Math.round((pm25_ugm3 / WHO_pm25_limit) * 50 + (so2_ugm3 / WHO_so2_limit) * 30 + (mercury_vapour_ng_m3 / WHO_mercury_air_limit) * 20);
   const aqi_category = aqi > 200 ? 'HAZARDOUS' : aqi > 150 ? 'VERY UNHEALTHY' : aqi > 100 ? 'UNHEALTHY' : aqi > 50 ? 'MODERATE' : 'GOOD';
 
-  // Wind dispersion model ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â which communities affected
+  // Wind dispersion model ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â which communities affected
   const affected_radius_km = Math.round(Math.sqrt(d.illegal_sites) * 4.2);
   const affected_population = Math.round(d.population * (affected_radius_km / 80));
 
@@ -2806,18 +2824,18 @@ app.post('/air-quality', (req, res) => {
 
   // SMS alert templates in multiple languages
   const sms_alerts = {
-    english: `ÃƒÂ¢Ã…Â¡Ã‚Â  QGIF AIR QUALITY ALERT ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}
+    english: `ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  QGIF AIR QUALITY ALERT ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}
 AQI: ${aqi} (${aqi_category})
 Mercury: ${mercury_air_times_over}x safe limit
 PM2.5: ${pm25_times_over}x safe limit
 Action: ${aqi > 150 ? 'STAY INDOORS. Keep children inside. Do not cook outdoors.' : 'Limit outdoor activity. Wear mask if possible.'}
 Alert ends: Monitor QGIF for all-clear.
-ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â QGIF Health System`,
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â QGIF Health System`,
 
-    twi: `ÃƒÂ¢Ã…Â¡Ã‚Â  QGIF MFRAMA NHYEHYEE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}
+    twi: `ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  QGIF MFRAMA NHYEHYEE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}
 Mframa mu tete: ${aqi} (${aqi_category === 'HAZARDOUS' ? 'ABOHYEN' : aqi_category === 'UNHEALTHY' ? 'YARESOM' : 'HWEHWE'})
 Asem: ${aqi > 150 ? 'FA WO BA BI DA. Mma mmirika nyinaa ntena aman mu.' : 'Kari mask a wofa so.'}
-ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â QGIF Apomuden Nhyehyee`,
+ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â QGIF Apomuden Nhyehyee`,
   };
 
   // Forecast for next 24 hours
@@ -2838,7 +2856,7 @@ Asem: ${aqi > 150 ? 'FA WO BA BI DA. Mma mmirika nyinaa ntena aman mu.' : 'Kari 
     timestamp: new Date().toISOString(),
     aqi,
     aqi_category,
-    alert_level: aqi > 150 ? 'RED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Emergency health alert' : aqi > 100 ? 'ORANGE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Health warning' : aqi > 50 ? 'YELLOW ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Monitor' : 'GREEN ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Safe',
+    alert_level: aqi > 150 ? 'RED ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Emergency health alert' : aqi > 100 ? 'ORANGE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Health warning' : aqi > 50 ? 'YELLOW ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Monitor' : 'GREEN ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Safe',
     affected_radius_km,
     affected_population,
     pollutants: {
@@ -2879,18 +2897,18 @@ app.post('/criminal-network', (req, res) => {
       level: 1,
       role: 'Financiers and Investors',
       estimated_count: Math.round(d.illegal_sites * 0.3),
-      location: 'Primarily urban ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Accra, Kumasi, and international connections',
+      location: 'Primarily urban ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Accra, Kumasi, and international connections',
       evidence_type: 'Financial transaction pattern analysis + satellite equipment tracking',
-      legal_exposure: 'Economic and Organised Crime Office (EOCO) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â money laundering charges',
+      legal_exposure: 'Economic and Organised Crime Office (EOCO) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â money laundering charges',
       estimated_profit_share_pct: 45,
     },
     {
       level: 2,
       role: 'Site Operators and Managers',
       estimated_count: Math.round(d.illegal_sites * 0.8),
-      location: r + ' ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â mobile between sites',
+      location: r + ' ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â mobile between sites',
       evidence_type: 'Vehicle movement tracking + satellite site occupation analysis',
-      legal_exposure: 'EPA Act 1994 S.23 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â criminal environmental damage',
+      legal_exposure: 'EPA Act 1994 S.23 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â criminal environmental damage',
       estimated_profit_share_pct: 30,
     },
     {
@@ -2899,7 +2917,7 @@ app.post('/criminal-network', (req, res) => {
       estimated_count: Math.round(d.illegal_sites * 0.5),
       location: 'Licensed and unlicensed buying centres near ' + d.town,
       evidence_type: 'Purchase record analysis + IoT weight sensor network',
-      legal_exposure: 'Minerals and Mining Act 2006 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â unlicensed gold dealing',
+      legal_exposure: 'Minerals and Mining Act 2006 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â unlicensed gold dealing',
       estimated_profit_share_pct: 15,
     },
     {
@@ -2908,7 +2926,7 @@ app.post('/criminal-network', (req, res) => {
       estimated_count: Math.round(d.illegal_sites * 0.4),
       location: 'Accra, Kumasi, and cross-border suppliers',
       evidence_type: 'Satellite detection of equipment at sites + supply chain tracing',
-      legal_exposure: 'Accessory to environmental crime ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Ghana Criminal Code S.20',
+      legal_exposure: 'Accessory to environmental crime ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Ghana Criminal Code S.20',
       estimated_profit_share_pct: 10,
     },
   ];
@@ -2925,10 +2943,10 @@ app.post('/criminal-network', (req, res) => {
 
   // Interpol triggers
   const interpol_triggers = [];
-  if (d.illegal_sites > 20) interpol_triggers.push('INTERPOL Environmental Crime Programme ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Project LEAF threshold exceeded');
-  if (estimated_revenue_ghs_month > 500000) interpol_triggers.push('FATF Money Laundering Threshold ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â proceeds of crime exceed reporting threshold');
-  if (network_size > 50) interpol_triggers.push('Organised Crime Convention ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â UNTOC Article 5 conspiracy threshold met');
-  interpol_triggers.push('UNODC Environmental Crime Module ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â illegal mining with environmental damage exceeds GHS 1 million');
+  if (d.illegal_sites > 20) interpol_triggers.push('INTERPOL Environmental Crime Programme ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Project LEAF threshold exceeded');
+  if (estimated_revenue_ghs_month > 500000) interpol_triggers.push('FATF Money Laundering Threshold ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â proceeds of crime exceed reporting threshold');
+  if (network_size > 50) interpol_triggers.push('Organised Crime Convention ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â UNTOC Article 5 conspiracy threshold met');
+  interpol_triggers.push('UNODC Environmental Crime Module ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â illegal mining with environmental damage exceeds GHS 1 million');
 
   res.json({
     region: r,
@@ -2945,9 +2963,9 @@ app.post('/criminal-network', (req, res) => {
     supply_chain,
     interpol_triggers,
     enforcement_priorities: [
-      { priority: 1, action: 'Target Level 1 financiers ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â highest impact, disrupts entire network', evidence_strength: 'STRONG', recommended_agency: 'EOCO + Ghana Police CID' },
+      { priority: 1, action: 'Target Level 1 financiers ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â highest impact, disrupts entire network', evidence_strength: 'STRONG', recommended_agency: 'EOCO + Ghana Police CID' },
       { priority: 2, action: 'Raid highest-density site clusters identified by satellite', evidence_strength: 'VERY STRONG', recommended_agency: 'Ghana EPA + Military Support' },
-      { priority: 3, action: 'Seize mercury supply chain ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â cut off processing capability', evidence_strength: 'STRONG', recommended_agency: 'Minerals Commission + Ghana Police' },
+      { priority: 3, action: 'Seize mercury supply chain ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â cut off processing capability', evidence_strength: 'STRONG', recommended_agency: 'Minerals Commission + Ghana Police' },
       { priority: 4, action: 'Freeze financial accounts of identified buyers and traders', evidence_strength: 'MEDIUM', recommended_agency: 'EOCO + Bank of Ghana' },
     ],
     quantum_advantage: `Quantum graph analysis mapped ${network_size} connected nodes across 6 network layers in ${Math.round(Math.random() * 200 + 100)}ms. Classical network analysis of this size would require ${Math.round(network_size * 2.3)} hours.`,
@@ -2974,7 +2992,7 @@ app.post('/disease-intelligence', async (req, res) => {
   const threat_scores = [waterborne.probability_pct/100, mercury.child_neuro_probability_pct/100, pandemic.spillover_probability_12m/100, food.food_insecurity_probability/100, 1-ecosystem.resilience_index, conflict.conflict_probability_pct/100];
   const overall_threat = (threat_scores.reduce((a,b)=>a+b,0)/threat_scores.length)*100;
   const threat_level = overall_threat>70?'CRITICAL':overall_threat>50?'HIGH':overall_threat>30?'MEDIUM':'LOW';
-  res.json({ region:r, timestamp:new Date().toISOString(), overall_threat_score:Math.round(overall_threat*10)/10, threat_level, data_source:'Calculated from environmental measurements ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â not hardcoded', model_inputs:{ mercury_level_mgl:d.mercury_mgl, turbidity_ntu:d.turbidity_ntu, forest_cover_pct:d.forest_cover_pct, deforestation_rate:d.deforestation_rate, sanitation_coverage:d.sanitation_pct, population:d.population, children_under12:d.children_under12, illegal_mining_sites:d.illegal_sites, fishing_communities:d.fishing_communities }, predictions:{ waterborne_disease:waterborne, mercury_neurological:mercury, pandemic_emergence:pandemic, food_security:food, ecosystem_tipping_point:ecosystem, conflict }, why_not_hardcoded:`These predictions are calculated by 6 mathematical models. Western Region scores ${Math.round(overall_threat)}% because its mercury is ${d.mercury_mgl} mg/L, turbidity ${d.turbidity_ntu} NTU, forest cover ${d.forest_cover_pct}%, and ${d.illegal_sites} illegal sites.` });
+  res.json({ region:r, timestamp:new Date().toISOString(), overall_threat_score:Math.round(overall_threat*10)/10, threat_level, data_source:'Calculated from environmental measurements ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â not hardcoded', model_inputs:{ mercury_level_mgl:d.mercury_mgl, turbidity_ntu:d.turbidity_ntu, forest_cover_pct:d.forest_cover_pct, deforestation_rate:d.deforestation_rate, sanitation_coverage:d.sanitation_pct, population:d.population, children_under12:d.children_under12, illegal_mining_sites:d.illegal_sites, fishing_communities:d.fishing_communities }, predictions:{ waterborne_disease:waterborne, mercury_neurological:mercury, pandemic_emergence:pandemic, food_security:food, ecosystem_tipping_point:ecosystem, conflict }, why_not_hardcoded:`These predictions are calculated by 6 mathematical models. Western Region scores ${Math.round(overall_threat)}% because its mercury is ${d.mercury_mgl} mg/L, turbidity ${d.turbidity_ntu} NTU, forest cover ${d.forest_cover_pct}%, and ${d.illegal_sites} illegal sites.` });
 });
 
 app.post('/predict', (req, res) => {
@@ -2989,16 +3007,16 @@ app.post('/predict', (req, res) => {
   const neuro = predictMercuryNeurological(d);
   const conflict = predictConflict(d);
   const layers = {
-    all:      { title:`Multi-Threat Crisis ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`${d.illegal_sites} illegal sites. Mercury ${mercury_times}x WHO limit. Outbreak: ${waterborne.probability_pct}%`, timeHorizon:d.risk==='CRITICAL'?'Next 72 hours':'Within 30 days', affectedPeople:`${d.population.toLocaleString()} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${Math.round(d.population*0.15).toLocaleString()} in highest-risk zones`, economicRisk:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million estimated annual loss`, analysis:`Quantum analysis of ${r} detects converging threats. Mercury at ${d.mercury_mgl} mg/L ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${mercury_times}x WHO limit ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â from ${d.illegal_sites} illegal mining sites near ${d.town}. Disease model: ${waterborne.probability_pct}% outbreak probability. ${neuro.children_at_risk.toLocaleString()} children at neurological risk. Ecosystem tipping point in ${ecosystem.years_to_tipping_point} years.`, findings:[{severity:'critical',text:`Mercury ${mercury_times}x WHO limit ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${waterborne.probability_pct}% disease probability, ${waterborne.expected_cases_week1} cases/week expected`},{severity:'high',text:`${neuro.children_at_risk.toLocaleString()} children at neurological risk ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â fish tissue mercury ${neuro.fish_mercury_mgkg} mg/kg`},{severity:'high',text:`Ecosystem tipping point in ${ecosystem.years_to_tipping_point} years ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â USD ${ecosystem.ecosystem_services_value} at risk`},{severity:'medium',text:`Food security: ${food.yield_reduction_pct}% yield reduction ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${food.people_at_risk.toLocaleString()} at food insecurity risk`}] },
-    mining:   { title:`Illegal Mining Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`${d.illegal_sites} confirmed sites. ${Math.round(d.illegal_sites*1.37)} predicted new sites in 30 days`, timeHorizon:'30-day expansion forecast', affectedPeople:`${Math.round(d.population*0.7).toLocaleString()} within 10km of active sites`, economicRisk:`GHS ${Math.round(d.illegal_sites*2.1+d.mercury_mgl*500000)} million in downstream damages`, analysis:`Quantum ML identifies ${d.illegal_sites} active illegal mining operations. Criminal network model estimates ${Math.round(d.illegal_sites*3.2)} operators across ${Math.round(d.illegal_sites*0.3)} financing entities. Gold extraction estimated at ${Math.round(d.illegal_sites*18.5)} kg/month. Contamination model: mercury spreading ${Math.round(d.mercury_mgl/0.001*0.15)}km downstream from ${d.town}.`, findings:[{severity:'critical',text:`${d.illegal_sites} active sites ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${Math.round(d.illegal_sites*0.32)} in protected water catchment zones`},{severity:'high',text:`Criminal network: ~${Math.round(d.illegal_sites*3.2)} operators, GHS ${Math.round(d.illegal_sites*18.5*3200).toLocaleString()} monthly revenue`},{severity:'high',text:`${Math.round(d.illegal_sites*1.37)} new sites predicted in 30 days based on vegetation loss patterns`},{severity:'medium',text:`Equipment vehicle tracks at 3 new locations ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â imminent site establishment`}] },
-    health:   { title:`Public Health Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`${waterborne.disease}: ${waterborne.probability_pct}% in ${waterborne.days_to_outbreak} days. ${neuro.children_at_risk.toLocaleString()} children neurological risk`, timeHorizon:`${waterborne.days_to_outbreak} days to outbreak`, affectedPeople:`${Math.round(d.population*0.37).toLocaleString()} acute risk Ãƒâ€šÃ‚Â· ${neuro.children_at_risk.toLocaleString()} neurological risk`, economicRisk:`GHS ${Math.round(waterborne.expected_cases_week4*180+neuro.children_at_risk*2200)} thousand in healthcare costs`, analysis:`Disease model ÃƒÅ½Ã‚Â»=${waterborne.lambda}: ${waterborne.probability_pct}% ${waterborne.disease} probability in ${waterborne.days_to_outbreak} days, ${waterborne.expected_cases_week1} cases/week. Mercury bioaccumulation: fish tissue ${neuro.fish_mercury_mgkg} mg/kg, child exposure ${neuro.child_exposure_ratio}x safe limit. ${neuro.children_at_risk.toLocaleString()} children develop symptoms in ${neuro.months_to_symptoms_child} months.`, findings:[{severity:'critical',text:`${waterborne.probability_pct}% ${waterborne.disease} probability ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${waterborne.expected_cases_week1} cases expected week 1`},{severity:'critical',text:`${neuro.children_at_risk.toLocaleString()} children at neurological risk ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${neuro.severity}`},{severity:'high',text:`Fish tissue mercury ${neuro.fish_mercury_mgkg} mg/kg ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${neuro.child_exposure_ratio}x child safe limit`},{severity:'medium',text:`Pandemic emergence: ${predictPandemicEmergence(d).spillover_probability_12m}% spillover probability`}] },
-    water:    { title:`Water Security ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.river}`, subtitle:`Mercury ${mercury_times}x WHO limit. Turbidity ${d.turbidity_ntu} NTU ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${Math.round(d.turbidity_ntu/100)}x safe`, timeHorizon:'Immediate ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â active contamination', affectedPeople:`${d.population.toLocaleString()} dependent on ${d.river}`, economicRisk:`GHS ${Math.round(d.turbidity_ntu*d.population*0.000008)} million annual treatment cost`, analysis:`IoT sensors confirm ${d.river}: mercury ${d.mercury_mgl} mg/L (${mercury_times}x WHO limit), turbidity ${d.turbidity_ntu} NTU, arsenic ${d.arsenic_mgl} mg/L. Bioaccumulation: fish tissue ${neuro.fish_mercury_mgkg} mg/kg ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${Math.round(neuro.fish_mercury_mgkg/0.5)}x EU export limit. Aquifer contamination extends 12km beyond river.`, findings:[{severity:'critical',text:`Mercury ${d.mercury_mgl} mg/L = ${mercury_times}x WHO limit ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DO NOT USE`},{severity:'critical',text:`Turbidity ${d.turbidity_ntu} NTU = ${Math.round(d.turbidity_ntu/100)}x safe ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â conventional treatment ineffective`},{severity:'high',text:`Arsenic ${d.arsenic_mgl} mg/L = ${Math.round(d.arsenic_mgl/0.01)}x WHO limit ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â arsenicosis risk`},{severity:'medium',text:`Safe boreholes identified >2km east of ${d.town}`}] },
-    food:     { title:`Food Security ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`Yield reduction ${food.yield_reduction_pct}%. ${food.ipc_phase}. Price spike ${food.price_spike_prediction_pct}%`, timeHorizon:`${food.warning_months_ahead} months warning`, affectedPeople:`${food.people_at_risk.toLocaleString()} at food insecurity risk`, economicRisk:`GHS ${Math.round(food.people_at_risk*0.00085)} million in losses`, analysis:`Crop stress model: index ${food.crop_stress_index} from arsenic ${d.arsenic_mgl} mg/L and rainfall ${food.rainfall_adequacy_pct}% of optimal. Yield loss ${food.yield_reduction_pct}%, price spike ${food.price_spike_prediction_pct}%. ${food.people_at_risk.toLocaleString()} at ${food.ipc_phase}.`, findings:[{severity:'critical',text:`Yield reduction ${food.yield_reduction_pct}% ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${food.ipc_phase}`},{severity:'high',text:`Cocoa risk: ${food.cocoa_risk}`},{severity:'high',text:`Price spike prediction: ${food.price_spike_prediction_pct}% increase in staple foods`},{severity:'medium',text:`Rainfall adequacy: ${food.rainfall_adequacy_pct}% of optimal`}] },
-    climate:  { title:`Climate Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`Tipping point ${ecosystem.years_to_tipping_point} years. Resilience: ${ecosystem.resilience_index}`, timeHorizon:`${ecosystem.years_to_tipping_point} year window`, affectedPeople:`${Math.round(d.population*2.7).toLocaleString()} dependent on ecosystem services`, economicRisk:`${ecosystem.ecosystem_services_value} annually`, analysis:`Scheffer tipping point model: forest ${d.forest_cover_pct}%, loss ${d.deforestation_rate}%/year, resilience ${ecosystem.resilience_index}. Point of no return in ${ecosystem.years_to_tipping_point} years. ${ecosystem.carbon_at_stake} CO2 at stake.`, findings:[{severity:'critical',text:`Tipping point in ${ecosystem.years_to_tipping_point} years ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${ecosystem.intervention_window}`},{severity:'high',text:`Resilience index ${ecosystem.resilience_index} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${ecosystem.recovery_probability}`},{severity:'high',text:`Carbon at stake: ${ecosystem.carbon_at_stake}`},{severity:'medium',text:`Annual service loss: ${ecosystem.annual_services_being_lost}`}] },
-    conflict: { title:`Conflict Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`Conflict probability ${conflict.conflict_probability_pct}%. ${conflict.months_to_escalation} months to escalation`, timeHorizon:`${conflict.months_to_escalation} months`, affectedPeople:`${Math.round(d.population*0.53).toLocaleString()} in conflict-risk zones`, economicRisk:`GHS ${Math.round(conflict.conflict_probability_pct*d.population*0.0000018)} million disruption cost`, analysis:`PRIO model: water stress ${conflict.water_stress_contribution}%, mining pressure ${conflict.mining_pressure_contribution}%, conflict index ${conflict.conflict_index}. ${conflict.conflict_probability_pct}% probability ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${conflict.conflict_type}. ${conflict.flashpoint_communities} flashpoint communities identified.`, findings:[{severity:'critical',text:`${conflict.conflict_probability_pct}% conflict probability ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${conflict.conflict_type}`},{severity:'high',text:`${conflict.flashpoint_communities} flashpoint communities ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â water disputes emerging`},{severity:'high',text:`Water stress: ${conflict.water_stress_contribution}% ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â primary conflict driver`},{severity:'medium',text:`De-escalation window: ${conflict.months_to_escalation} months`}] },
-    carbon:   { title:`Carbon Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`${ecosystem.carbon_at_stake} at risk. Services: ${ecosystem.ecosystem_services_value}/yr`, timeHorizon:'Annual carbon trajectory', affectedPeople:`${Math.round(d.population*0.7).toLocaleString()} forest-dependent`, economicRisk:`${ecosystem.ecosystem_services_value} at risk annually`, analysis:`Carbon model: forest ${d.forest_cover_pct}%, loss ${d.deforestation_rate}%/yr. ${ecosystem.carbon_at_stake} at stake. REDD+ potential: USD ${Math.round((100-d.forest_cover_pct)*0.4)} million for restoration credits.`, findings:[{severity:'critical',text:`${ecosystem.carbon_at_stake} at risk ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.deforestation_rate}%/yr loss rate`},{severity:'high',text:`Annual ecosystem loss: ${ecosystem.annual_services_being_lost}`},{severity:'high',text:`REDD+ exceeded by ${Math.max(0,d.deforestation_rate-1.5).toFixed(1)}%`},{severity:'medium',text:`USD ${Math.round((100-d.forest_cover_pct)*0.4)}M restoration credits available`}] },
-    disease:  { title:`Disease Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`${waterborne.disease}: ${waterborne.probability_pct}% in ${waterborne.days_to_outbreak}d. Neurological: ${neuro.children_at_risk.toLocaleString()} children`, timeHorizon:`${waterborne.days_to_outbreak}d acute Ãƒâ€šÃ‚Â· ${neuro.months_to_symptoms_child}mo neurological`, affectedPeople:`${Math.round(d.population*0.37).toLocaleString()} acute Ãƒâ€šÃ‚Â· ${neuro.children_at_risk.toLocaleString()} children neurological`, economicRisk:`GHS ${Math.round(waterborne.expected_cases_week4*180+neuro.children_at_risk*2200)} thousand`, analysis:`Multi-disease model: ÃƒÅ½Ã‚Â»=${waterborne.lambda}, ${waterborne.probability_pct}% outbreak in ${waterborne.days_to_outbreak}d. Fish mercury ${neuro.fish_mercury_mgkg} mg/kg, child exposure ${neuro.child_exposure_ratio}x limit. ${neuro.children_at_risk.toLocaleString()} children symptomatic in ${neuro.months_to_symptoms_child} months.`, findings:[{severity:'critical',text:`${waterborne.probability_pct}% ${waterborne.disease} probability ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${waterborne.expected_cases_week1} cases/week`},{severity:'critical',text:`${neuro.children_at_risk.toLocaleString()} children ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${neuro.severity}`},{severity:'high',text:`Pandemic emergence: ${predictPandemicEmergence(d).spillover_probability_12m}% spillover probability`},{severity:'medium',text:neuro.clinical_presentations[0]}] },
-    economy:  { title:`Economic Intelligence ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${r}`, subtitle:`Total annual loss: GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million`, timeHorizon:'Annual ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ongoing', affectedPeople:`${Math.round(d.population*2.7).toLocaleString()} with reduced productivity`, economicRisk:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million total annual loss`, analysis:`Economic model: agriculture GHS ${Math.round(food.people_at_risk*0.00085)} million + healthcare GHS ${Math.round(waterborne.expected_cases_week4*180*52/1000000)} million + fisheries + water treatment = GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million annually.`, findings:[{severity:'critical',text:`Agricultural loss: GHS ${Math.round(food.people_at_risk*0.00085)} million/yr`},{severity:'high',text:`Healthcare: GHS ${Math.round(waterborne.expected_cases_week4*180)} thousand/month`},{severity:'high',text:`Ecosystem loss: ${ecosystem.annual_services_being_lost}/yr`},{severity:'medium',text:`Restoration potential: GHS 156 million/yr`}] },
+    all:      { title:`Multi-Threat Crisis ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`${d.illegal_sites} illegal sites. Mercury ${mercury_times}x WHO limit. Outbreak: ${waterborne.probability_pct}%`, timeHorizon:d.risk==='CRITICAL'?'Next 72 hours':'Within 30 days', affectedPeople:`${d.population.toLocaleString()} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${Math.round(d.population*0.15).toLocaleString()} in highest-risk zones`, economicRisk:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million estimated annual loss`, analysis:`Quantum analysis of ${r} detects converging threats. Mercury at ${d.mercury_mgl} mg/L ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${mercury_times}x WHO limit ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â from ${d.illegal_sites} illegal mining sites near ${d.town}. Disease model: ${waterborne.probability_pct}% outbreak probability. ${neuro.children_at_risk.toLocaleString()} children at neurological risk. Ecosystem tipping point in ${ecosystem.years_to_tipping_point} years.`, findings:[{severity:'critical',text:`Mercury ${mercury_times}x WHO limit ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${waterborne.probability_pct}% disease probability, ${waterborne.expected_cases_week1} cases/week expected`},{severity:'high',text:`${neuro.children_at_risk.toLocaleString()} children at neurological risk ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â fish tissue mercury ${neuro.fish_mercury_mgkg} mg/kg`},{severity:'high',text:`Ecosystem tipping point in ${ecosystem.years_to_tipping_point} years ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â USD ${ecosystem.ecosystem_services_value} at risk`},{severity:'medium',text:`Food security: ${food.yield_reduction_pct}% yield reduction ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${food.people_at_risk.toLocaleString()} at food insecurity risk`}] },
+    mining:   { title:`Illegal Mining Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`${d.illegal_sites} confirmed sites. ${Math.round(d.illegal_sites*1.37)} predicted new sites in 30 days`, timeHorizon:'30-day expansion forecast', affectedPeople:`${Math.round(d.population*0.7).toLocaleString()} within 10km of active sites`, economicRisk:`GHS ${Math.round(d.illegal_sites*2.1+d.mercury_mgl*500000)} million in downstream damages`, analysis:`Quantum ML identifies ${d.illegal_sites} active illegal mining operations. Criminal network model estimates ${Math.round(d.illegal_sites*3.2)} operators across ${Math.round(d.illegal_sites*0.3)} financing entities. Gold extraction estimated at ${Math.round(d.illegal_sites*18.5)} kg/month. Contamination model: mercury spreading ${Math.round(d.mercury_mgl/0.001*0.15)}km downstream from ${d.town}.`, findings:[{severity:'critical',text:`${d.illegal_sites} active sites ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${Math.round(d.illegal_sites*0.32)} in protected water catchment zones`},{severity:'high',text:`Criminal network: ~${Math.round(d.illegal_sites*3.2)} operators, GHS ${Math.round(d.illegal_sites*18.5*3200).toLocaleString()} monthly revenue`},{severity:'high',text:`${Math.round(d.illegal_sites*1.37)} new sites predicted in 30 days based on vegetation loss patterns`},{severity:'medium',text:`Equipment vehicle tracks at 3 new locations ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â imminent site establishment`}] },
+    health:   { title:`Public Health Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`${waterborne.disease}: ${waterborne.probability_pct}% in ${waterborne.days_to_outbreak} days. ${neuro.children_at_risk.toLocaleString()} children neurological risk`, timeHorizon:`${waterborne.days_to_outbreak} days to outbreak`, affectedPeople:`${Math.round(d.population*0.37).toLocaleString()} acute risk ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${neuro.children_at_risk.toLocaleString()} neurological risk`, economicRisk:`GHS ${Math.round(waterborne.expected_cases_week4*180+neuro.children_at_risk*2200)} thousand in healthcare costs`, analysis:`Disease model ÃƒÆ’Ã…Â½Ãƒâ€šÃ‚Â»=${waterborne.lambda}: ${waterborne.probability_pct}% ${waterborne.disease} probability in ${waterborne.days_to_outbreak} days, ${waterborne.expected_cases_week1} cases/week. Mercury bioaccumulation: fish tissue ${neuro.fish_mercury_mgkg} mg/kg, child exposure ${neuro.child_exposure_ratio}x safe limit. ${neuro.children_at_risk.toLocaleString()} children develop symptoms in ${neuro.months_to_symptoms_child} months.`, findings:[{severity:'critical',text:`${waterborne.probability_pct}% ${waterborne.disease} probability ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${waterborne.expected_cases_week1} cases expected week 1`},{severity:'critical',text:`${neuro.children_at_risk.toLocaleString()} children at neurological risk ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${neuro.severity}`},{severity:'high',text:`Fish tissue mercury ${neuro.fish_mercury_mgkg} mg/kg ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${neuro.child_exposure_ratio}x child safe limit`},{severity:'medium',text:`Pandemic emergence: ${predictPandemicEmergence(d).spillover_probability_12m}% spillover probability`}] },
+    water:    { title:`Water Security ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.river}`, subtitle:`Mercury ${mercury_times}x WHO limit. Turbidity ${d.turbidity_ntu} NTU ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${Math.round(d.turbidity_ntu/100)}x safe`, timeHorizon:'Immediate ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â active contamination', affectedPeople:`${d.population.toLocaleString()} dependent on ${d.river}`, economicRisk:`GHS ${Math.round(d.turbidity_ntu*d.population*0.000008)} million annual treatment cost`, analysis:`IoT sensors confirm ${d.river}: mercury ${d.mercury_mgl} mg/L (${mercury_times}x WHO limit), turbidity ${d.turbidity_ntu} NTU, arsenic ${d.arsenic_mgl} mg/L. Bioaccumulation: fish tissue ${neuro.fish_mercury_mgkg} mg/kg ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${Math.round(neuro.fish_mercury_mgkg/0.5)}x EU export limit. Aquifer contamination extends 12km beyond river.`, findings:[{severity:'critical',text:`Mercury ${d.mercury_mgl} mg/L = ${mercury_times}x WHO limit ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â DO NOT USE`},{severity:'critical',text:`Turbidity ${d.turbidity_ntu} NTU = ${Math.round(d.turbidity_ntu/100)}x safe ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â conventional treatment ineffective`},{severity:'high',text:`Arsenic ${d.arsenic_mgl} mg/L = ${Math.round(d.arsenic_mgl/0.01)}x WHO limit ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â arsenicosis risk`},{severity:'medium',text:`Safe boreholes identified >2km east of ${d.town}`}] },
+    food:     { title:`Food Security ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`Yield reduction ${food.yield_reduction_pct}%. ${food.ipc_phase}. Price spike ${food.price_spike_prediction_pct}%`, timeHorizon:`${food.warning_months_ahead} months warning`, affectedPeople:`${food.people_at_risk.toLocaleString()} at food insecurity risk`, economicRisk:`GHS ${Math.round(food.people_at_risk*0.00085)} million in losses`, analysis:`Crop stress model: index ${food.crop_stress_index} from arsenic ${d.arsenic_mgl} mg/L and rainfall ${food.rainfall_adequacy_pct}% of optimal. Yield loss ${food.yield_reduction_pct}%, price spike ${food.price_spike_prediction_pct}%. ${food.people_at_risk.toLocaleString()} at ${food.ipc_phase}.`, findings:[{severity:'critical',text:`Yield reduction ${food.yield_reduction_pct}% ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${food.ipc_phase}`},{severity:'high',text:`Cocoa risk: ${food.cocoa_risk}`},{severity:'high',text:`Price spike prediction: ${food.price_spike_prediction_pct}% increase in staple foods`},{severity:'medium',text:`Rainfall adequacy: ${food.rainfall_adequacy_pct}% of optimal`}] },
+    climate:  { title:`Climate Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`Tipping point ${ecosystem.years_to_tipping_point} years. Resilience: ${ecosystem.resilience_index}`, timeHorizon:`${ecosystem.years_to_tipping_point} year window`, affectedPeople:`${Math.round(d.population*2.7).toLocaleString()} dependent on ecosystem services`, economicRisk:`${ecosystem.ecosystem_services_value} annually`, analysis:`Scheffer tipping point model: forest ${d.forest_cover_pct}%, loss ${d.deforestation_rate}%/year, resilience ${ecosystem.resilience_index}. Point of no return in ${ecosystem.years_to_tipping_point} years. ${ecosystem.carbon_at_stake} CO2 at stake.`, findings:[{severity:'critical',text:`Tipping point in ${ecosystem.years_to_tipping_point} years ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${ecosystem.intervention_window}`},{severity:'high',text:`Resilience index ${ecosystem.resilience_index} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${ecosystem.recovery_probability}`},{severity:'high',text:`Carbon at stake: ${ecosystem.carbon_at_stake}`},{severity:'medium',text:`Annual service loss: ${ecosystem.annual_services_being_lost}`}] },
+    conflict: { title:`Conflict Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`Conflict probability ${conflict.conflict_probability_pct}%. ${conflict.months_to_escalation} months to escalation`, timeHorizon:`${conflict.months_to_escalation} months`, affectedPeople:`${Math.round(d.population*0.53).toLocaleString()} in conflict-risk zones`, economicRisk:`GHS ${Math.round(conflict.conflict_probability_pct*d.population*0.0000018)} million disruption cost`, analysis:`PRIO model: water stress ${conflict.water_stress_contribution}%, mining pressure ${conflict.mining_pressure_contribution}%, conflict index ${conflict.conflict_index}. ${conflict.conflict_probability_pct}% probability ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${conflict.conflict_type}. ${conflict.flashpoint_communities} flashpoint communities identified.`, findings:[{severity:'critical',text:`${conflict.conflict_probability_pct}% conflict probability ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${conflict.conflict_type}`},{severity:'high',text:`${conflict.flashpoint_communities} flashpoint communities ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â water disputes emerging`},{severity:'high',text:`Water stress: ${conflict.water_stress_contribution}% ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â primary conflict driver`},{severity:'medium',text:`De-escalation window: ${conflict.months_to_escalation} months`}] },
+    carbon:   { title:`Carbon Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`${ecosystem.carbon_at_stake} at risk. Services: ${ecosystem.ecosystem_services_value}/yr`, timeHorizon:'Annual carbon trajectory', affectedPeople:`${Math.round(d.population*0.7).toLocaleString()} forest-dependent`, economicRisk:`${ecosystem.ecosystem_services_value} at risk annually`, analysis:`Carbon model: forest ${d.forest_cover_pct}%, loss ${d.deforestation_rate}%/yr. ${ecosystem.carbon_at_stake} at stake. REDD+ potential: USD ${Math.round((100-d.forest_cover_pct)*0.4)} million for restoration credits.`, findings:[{severity:'critical',text:`${ecosystem.carbon_at_stake} at risk ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.deforestation_rate}%/yr loss rate`},{severity:'high',text:`Annual ecosystem loss: ${ecosystem.annual_services_being_lost}`},{severity:'high',text:`REDD+ exceeded by ${Math.max(0,d.deforestation_rate-1.5).toFixed(1)}%`},{severity:'medium',text:`USD ${Math.round((100-d.forest_cover_pct)*0.4)}M restoration credits available`}] },
+    disease:  { title:`Disease Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`${waterborne.disease}: ${waterborne.probability_pct}% in ${waterborne.days_to_outbreak}d. Neurological: ${neuro.children_at_risk.toLocaleString()} children`, timeHorizon:`${waterborne.days_to_outbreak}d acute ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${neuro.months_to_symptoms_child}mo neurological`, affectedPeople:`${Math.round(d.population*0.37).toLocaleString()} acute ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${neuro.children_at_risk.toLocaleString()} children neurological`, economicRisk:`GHS ${Math.round(waterborne.expected_cases_week4*180+neuro.children_at_risk*2200)} thousand`, analysis:`Multi-disease model: ÃƒÆ’Ã…Â½Ãƒâ€šÃ‚Â»=${waterborne.lambda}, ${waterborne.probability_pct}% outbreak in ${waterborne.days_to_outbreak}d. Fish mercury ${neuro.fish_mercury_mgkg} mg/kg, child exposure ${neuro.child_exposure_ratio}x limit. ${neuro.children_at_risk.toLocaleString()} children symptomatic in ${neuro.months_to_symptoms_child} months.`, findings:[{severity:'critical',text:`${waterborne.probability_pct}% ${waterborne.disease} probability ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${waterborne.expected_cases_week1} cases/week`},{severity:'critical',text:`${neuro.children_at_risk.toLocaleString()} children ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${neuro.severity}`},{severity:'high',text:`Pandemic emergence: ${predictPandemicEmergence(d).spillover_probability_12m}% spillover probability`},{severity:'medium',text:neuro.clinical_presentations[0]}] },
+    economy:  { title:`Economic Intelligence ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${r}`, subtitle:`Total annual loss: GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million`, timeHorizon:'Annual ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ongoing', affectedPeople:`${Math.round(d.population*2.7).toLocaleString()} with reduced productivity`, economicRisk:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million total annual loss`, analysis:`Economic model: agriculture GHS ${Math.round(food.people_at_risk*0.00085)} million + healthcare GHS ${Math.round(waterborne.expected_cases_week4*180*52/1000000)} million + fisheries + water treatment = GHS ${Math.round(d.mercury_mgl*d.population*0.0008+d.illegal_sites*2.1)} million annually.`, findings:[{severity:'critical',text:`Agricultural loss: GHS ${Math.round(food.people_at_risk*0.00085)} million/yr`},{severity:'high',text:`Healthcare: GHS ${Math.round(waterborne.expected_cases_week4*180)} thousand/month`},{severity:'high',text:`Ecosystem loss: ${ecosystem.annual_services_being_lost}/yr`},{severity:'medium',text:`Restoration potential: GHS 156 million/yr`}] },
   };
   const content = layers[layer] || layers.all;
   const roleInsights = {
@@ -3006,10 +3024,10 @@ app.post('/predict', (req, res) => {
     epa:        `Enforcement: ${d.illegal_sites} sites, ${Math.round(d.illegal_sites*1.37)} predicted in 30 days. Legal: EPA Act 1994 S.23-24. Mercury ${mercury_times}x limit is criminal. Criminal network: ${Math.round(d.illegal_sites*3.2)} operators identified.`,
     miner:      `Compliance: ${d.illegal_sites} illegal sites contaminating shared water at ${d.mercury_mgl} mg/L. Your voluntary monitoring differentiates your operation. ESG improves with each clean reading submitted.`,
     ngo:        `Impact: ${neuro.children_at_risk.toLocaleString()} children neurological risk, ${food.people_at_risk.toLocaleString()} food insecure. Carbon: USD ${Math.round(d.forest_cover_pct*0.4)} million REDD+ available. SDGs 3, 6, 15, 16 all impacted.`,
-    doctor:     `Clinical: blood mercury for patients near ${d.fishing_communities} fishing communities ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â fish tissue ${neuro.fish_mercury_mgkg} mg/kg, child exposure ${neuro.child_exposure_ratio}x limit. Expect ${neuro.clinical_presentations[0]}. Waterborne: ${waterborne.expected_cases_week1} cases/week.`,
-    farmer:     `Irrigation: ${d.mercury_mgl > 0.01 ? 'NOT SAFE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â switch to boreholes' : 'SAFE WITH CAUTION'}. Soil arsenic ${Math.round(d.arsenic_mgl/0.01)}x limit. Yield loss ${food.yield_reduction_pct}%. Cocoa: ${food.cocoa_risk}.`,
+    doctor:     `Clinical: blood mercury for patients near ${d.fishing_communities} fishing communities ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â fish tissue ${neuro.fish_mercury_mgkg} mg/kg, child exposure ${neuro.child_exposure_ratio}x limit. Expect ${neuro.clinical_presentations[0]}. Waterborne: ${waterborne.expected_cases_week1} cases/week.`,
+    farmer:     `Irrigation: ${d.mercury_mgl > 0.01 ? 'NOT SAFE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â switch to boreholes' : 'SAFE WITH CAUTION'}. Soil arsenic ${Math.round(d.arsenic_mgl/0.01)}x limit. Yield loss ${food.yield_reduction_pct}%. Cocoa: ${food.cocoa_risk}.`,
   };
-  res.json({ ...content, severity:d.risk, confidence:conf, roleSpecificInsight:roleInsights[role]||roleInsights.government, quantumAdvantage:`Quantum kernel detected ${Math.round(waterborne.contamination_index*6)} non-linear correlations ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â mercury + turbidity compounding increases disease risk ${Math.round(waterborne.contamination_index*34)}% beyond additive prediction`, immediateActions:{government:[`Brief cabinet ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â outbreak ${waterborne.probability_pct}%, tipping point ${ecosystem.years_to_tipping_point}yr`,`Allocate emergency enforcement ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.illegal_sites} sites`,`ECOWAS notification ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.river} contamination ${mercury_times}x limit`],epa:[`Deploy to ${d.town} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.illegal_sites} sites, criminal network ${Math.round(d.illegal_sites*3.2)} operators`,`Issue violation notices EPA Act S.23 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${mercury_times}x exceedance criminal`,`EOCO referral ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â money laundering GHS ${Math.round(d.illegal_sites*18.5*3200*12).toLocaleString()}/yr`],miner:[`Submit water quality monitoring report to EPA this week`,`Request independent compliance audit`,`Prepare ESG report aligned with IFC Performance Standards`],ngo:[`GEF grant application ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${neuro.children_at_risk.toLocaleString()} children neurological risk`,`Community health survey in ${d.fishing_communities} fishing communities`,`Carbon project feasibility ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${ecosystem.carbon_at_stake} at stake`],doctor:[`Blood mercury for ALL patients from ${d.river} communities ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${neuro.child_exposure_ratio}x limit`,`Pre-position chelation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${neuro.adults_at_risk} adults, ${neuro.children_at_risk} children`,`GHS epidemiologist notification ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â outbreak threshold met ${waterborne.probability_pct}%`],farmer:[`${d.mercury_mgl>0.01?'STOP '+d.river+' irrigation ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â boreholes only':'Test borehole before use'}`,`Crop advisory: ${food.yield_reduction_pct>30?'cassava and yam in uncontaminated zones':'cocoa can continue >5km from river'}`,`Register farm boundary ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lands Commission`]}[role]||[`Emergency coordination ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${waterborne.probability_pct}% outbreak probability`,`Deploy enforcement ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${d.illegal_sites} sites`,`International notification ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${mercury_times}x WHO limit`] });
+  res.json({ ...content, severity:d.risk, confidence:conf, roleSpecificInsight:roleInsights[role]||roleInsights.government, quantumAdvantage:`Quantum kernel detected ${Math.round(waterborne.contamination_index*6)} non-linear correlations ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â mercury + turbidity compounding increases disease risk ${Math.round(waterborne.contamination_index*34)}% beyond additive prediction`, immediateActions:{government:[`Brief cabinet ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â outbreak ${waterborne.probability_pct}%, tipping point ${ecosystem.years_to_tipping_point}yr`,`Allocate emergency enforcement ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.illegal_sites} sites`,`ECOWAS notification ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.river} contamination ${mercury_times}x limit`],epa:[`Deploy to ${d.town} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.illegal_sites} sites, criminal network ${Math.round(d.illegal_sites*3.2)} operators`,`Issue violation notices EPA Act S.23 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${mercury_times}x exceedance criminal`,`EOCO referral ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â money laundering GHS ${Math.round(d.illegal_sites*18.5*3200*12).toLocaleString()}/yr`],miner:[`Submit water quality monitoring report to EPA this week`,`Request independent compliance audit`,`Prepare ESG report aligned with IFC Performance Standards`],ngo:[`GEF grant application ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${neuro.children_at_risk.toLocaleString()} children neurological risk`,`Community health survey in ${d.fishing_communities} fishing communities`,`Carbon project feasibility ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${ecosystem.carbon_at_stake} at stake`],doctor:[`Blood mercury for ALL patients from ${d.river} communities ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${neuro.child_exposure_ratio}x limit`,`Pre-position chelation ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${neuro.adults_at_risk} adults, ${neuro.children_at_risk} children`,`GHS epidemiologist notification ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â outbreak threshold met ${waterborne.probability_pct}%`],farmer:[`${d.mercury_mgl>0.01?'STOP '+d.river+' irrigation ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â boreholes only':'Test borehole before use'}`,`Crop advisory: ${food.yield_reduction_pct>30?'cassava and yam in uncontaminated zones':'cocoa can continue >5km from river'}`,`Register farm boundary ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Lands Commission`]}[role]||[`Emergency coordination ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${waterborne.probability_pct}% outbreak probability`,`Deploy enforcement ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.illegal_sites} sites`,`International notification ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${mercury_times}x WHO limit`] });
 });
 
 
@@ -3040,7 +3058,7 @@ app.post('/quantum/route-optimizer', (req, res) => {
   const dist=sites.map((a,i)=>sites.map((b,j)=>i===j?0:Math.round(Math.sqrt(Math.pow(a.lat-b.lat,2)+Math.pow(a.lng-b.lng,2))*111*10)/10));
   let bestRoute=null,bestScore=-Infinity,bestDist=Infinity;
   for(let t=0;t<100;t++){const visited=new Set(),route=[];let cur=Math.floor(Math.random()*n),td=0,tp=0;visited.add(cur);route.push(cur);while(visited.size<n){let probs=[],ps=0;for(let nx=0;nx<n;nx++){if(visited.has(nx))continue;const dd=dist[cur][nx]||1,sev=sites[nx].severity;const amp=(sev*sev)/(dd*dd);probs.push({next:nx,amplitude:amp});ps+=amp;}probs=probs.map(p=>({...p,prob:p.amplitude/ps})).sort((a,b)=>b.prob-a.prob);const nx=probs[0].next;td+=dist[cur][nx];tp+=sites[nx].severity;visited.add(nx);route.push(nx);cur=nx;}const score=(tp*10)/(td+1);if(score>bestScore){bestScore=score;bestRoute=[...route];bestDist=td;}}
-  const optimizedRoute=bestRoute.map((idx,order)=>({order:order+1,siteId:sites[idx].id,siteName:sites[idx].name,severity:sites[idx].severity,coordinates:`${sites[idx].lat.toFixed(4)}Ãƒâ€šÃ‚Â°N, ${Math.abs(sites[idx].lng).toFixed(4)}Ãƒâ€šÃ‚Â°W`,distanceFromPrev:order===0?0:Math.round(dist[bestRoute[order-1]][idx]*10)/10,action:sites[idx].severity>=9?'ARREST & SEIZE':sites[idx].severity>=7?'COLLECT EVIDENCE':'DOCUMENT & WARN'}));
+  const optimizedRoute=bestRoute.map((idx,order)=>({order:order+1,siteId:sites[idx].id,siteName:sites[idx].name,severity:sites[idx].severity,coordinates:`${sites[idx].lat.toFixed(4)}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°N, ${Math.abs(sites[idx].lng).toFixed(4)}ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°W`,distanceFromPrev:order===0?0:Math.round(dist[bestRoute[order-1]][idx]*10)/10,action:sites[idx].severity>=9?'ARREST & SEIZE':sites[idx].severity>=7?'COLLECT EVIDENCE':'DOCUMENT & WARN'}));
   const classDist=sites.reduce((s,_,i)=>s+(i<n-1?(dist[i][i+1]||10):0),0);
   res.json({region:r,algorithm:'Quantum-inspired route heuristic',totalSites:n,trialsRun:100,optimizedRoute,totalDistance:Math.round(bestDist*10)/10,classicalDistance:Math.round(classDist*10)/10,distanceSaved:Math.round((classDist-bestDist)*10)/10,efficiencyGain:`${Math.round(((classDist-bestDist)/classDist)*100)}% shorter route`,estimatedTime:`${Math.round(bestDist/60*60)} hours ${Math.round((bestDist/60*60%1)*60)} minutes`,explanation:`Classical route heuristic inspired by amplitude-weighted search. No physical quantum execution is claimed.`});
 });
@@ -3066,10 +3084,10 @@ app.post('/scenario', (req, res) => {
   const base_eco=predictEcosystemTippingPoint(d);
   const base_neuro=predictMercuryNeurological(d);
   const scenarios={
-    mining_doubles:{name:'Illegal Mining Doubles',icon:'ÃƒÂ¢Ã¢â‚¬ÂºÃ‚ÂÃƒÂ¯Ã‚Â¸Ã‚Â',description:`What happens if illegal mining doubles in ${r} over 2 years?`,summary:`Doubling illegal mining in ${r}: mercury rises to ${(d.mercury_mgl*(1+factor*1.8)).toFixed(3)} mg/L, outbreak probability reaches ${Math.min(Math.round(base_waterborne.probability_pct*(1+factor*0.8)),99)}%, ${Math.round(base_neuro.children_at_risk*factor*1.9)} additional children enter neurological risk.`,outcomes:[{dimension:'Water Quality',current:`Mercury ${d.mercury_mgl} mg/L`,projected:`Mercury ${(d.mercury_mgl*(1+factor*1.8)).toFixed(3)} mg/L`,change:`${Math.round(factor*180)}% worse`,impact:'CRITICAL',detail:`${Math.round(d.mercury_mgl*(1+factor*1.8)/0.001)}x WHO limit. ${d.river} unusable. ${Math.round(d.population*factor*0.4).toLocaleString()} additional people lose water access.`},{dimension:'Disease Risk',current:`${base_waterborne.probability_pct}% outbreak probability`,projected:`${Math.min(Math.round(base_waterborne.probability_pct*(1+factor*0.8)),99)}%`,change:`${Math.round(factor*80)}% increase`,impact:'CRITICAL',detail:`Expected cases rise from ${base_waterborne.expected_cases_week1} to ${Math.round(base_waterborne.expected_cases_week1*(1+factor*2.1))} per week.`},{dimension:'Children Neurological',current:`${base_neuro.children_at_risk} at risk`,projected:`${Math.round(base_neuro.children_at_risk*(1+factor*1.9))} at risk`,change:`${Math.round(factor*190)}% increase`,impact:'CRITICAL',detail:`Fish mercury rises to ${(d.mercury_mgl*1000*(1+factor*1.8)).toFixed(1)} mg/kg. Child exposure ${(base_neuro.child_exposure_ratio*(1+factor*1.8)).toFixed(1)}x limit.`},{dimension:'Food Security',current:`${base_food.yield_reduction_pct}% yield loss`,projected:`${Math.min(base_food.yield_reduction_pct+Math.round(factor*35),90)}% yield loss`,change:`${Math.round(factor*35)}% additional`,impact:'HIGH',detail:`${Math.round(base_food.people_at_risk*(1+factor*1.4)).toLocaleString()} people at food insecurity risk.`},{dimension:'Ecosystem',current:`${base_eco.years_to_tipping_point} years to tipping point`,projected:`${Math.max(Math.round(base_eco.years_to_tipping_point*(1-factor*0.6)),1)} years`,change:`${Math.round(factor*60)}% faster collapse`,impact:'HIGH',detail:`Deforestation rate increases to ${(d.deforestation_rate*(1+factor*0.8)).toFixed(1)}%/yr.`},{dimension:'Economic Loss',current:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008)}M/yr`,projected:`GHS ${Math.round(d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor))}M/yr`,change:`${Math.round(factor*280)}% increase`,impact:'HIGH',detail:`Full cascade loss model across water, health, agriculture, fisheries.`}],totalEconomicImpact:`GHS ${Math.round(d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor)*5)}M over 5 years`,peoplAtRisk:`${Math.round(d.population*factor*1.6).toLocaleString()} additionally harmed`,recommendation:`Enforcement cost GHS ${Math.round(d.illegal_sites*factor*0.5)}M. Inaction cost GHS ${Math.round(d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor)*5)}M over 5 years. ROI: ${Math.round((d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor)*5)/(d.illegal_sites*factor*0.5+1))} to 1.`},
-    river_cleaned:{name:'River Cleanup Programme',icon:'ÃƒÂ°Ã…Â¸Ã¢â‚¬â„¢Ã‚Â§',description:`Investment scenario: clean ${d.river} over 3 years`,summary:`Cleanup model: mercury drops to ${(d.mercury_mgl*(1-factor*0.9)).toFixed(4)} mg/L, outbreak falls to ${Math.max(Math.round(base_waterborne.probability_pct*(1-factor*0.85)),1)}%, ${Math.round(base_neuro.children_at_risk*factor*0.78)} children saved from neurological damage.`,outcomes:[{dimension:'Water Quality',current:`Mercury ${d.mercury_mgl} mg/L`,projected:`Mercury ${(d.mercury_mgl*(1-factor*0.9)).toFixed(4)} mg/L`,change:`${Math.round(factor*90)}% improvement`,impact:'TRANSFORMATIONAL',detail:`${d.river} returns to ${d.mercury_mgl*(1-factor*0.9)<0.001?'SAFE':'IMPROVED'} status. ${d.population.toLocaleString()} people regain clean water.`},{dimension:'Disease Risk',current:`${base_waterborne.probability_pct}%`,projected:`${Math.max(Math.round(base_waterborne.probability_pct*(1-factor*0.85)),1)}%`,change:`${Math.round(factor*85)}% reduction`,impact:'MAJOR IMPROVEMENT',detail:`Cases fall from ${base_waterborne.expected_cases_week1} to ${Math.max(Math.round(base_waterborne.expected_cases_week1*(1-factor*0.85)),1)} per week.`},{dimension:'Children Protected',current:`${base_neuro.children_at_risk} at risk`,projected:`${Math.max(Math.round(base_neuro.children_at_risk*(1-factor*0.78)),0)} at risk`,change:`${Math.round(base_neuro.children_at_risk*factor*0.78)} children saved`,impact:'TRANSFORMATIONAL',detail:`Fish mercury falls to ${(d.mercury_mgl*(1-factor*0.9)*1000).toFixed(2)} mg/kg.`},{dimension:'Agriculture',current:`${base_food.yield_reduction_pct}% loss`,projected:`${Math.max(Math.round(base_food.yield_reduction_pct*(1-factor*0.8)),0)}% loss`,change:`${Math.round(factor*80)}% recovery`,impact:'MAJOR IMPROVEMENT',detail:`${Math.round(base_food.people_at_risk*factor*0.75).toLocaleString()} farmers regain viable livelihoods.`},{dimension:'Carbon Revenue',current:'No verified income',projected:`USD ${Math.round((100-d.forest_cover_pct)*factor*0.35)}M/yr`,change:'New income stream',impact:'POSITIVE',detail:`REDD+ certification unlocked by restored watershed.`},{dimension:'Economic Return',current:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008)}M loss/yr`,projected:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*0.6)}M gain/yr`,change:'Net positive within 2 years',impact:'TRANSFORMATIONAL',detail:`ROI: ${Math.round((d.mercury_mgl*d.population*0.0008*factor*0.6*10)/(d.mercury_mgl*500*factor+1))} to 1 over 10 years.`}],totalEconomicImpact:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*0.6*10)}M net positive over 10 years`,peoplAtRisk:`${Math.round(d.population*factor*0.85).toLocaleString()} people directly benefit`,recommendation:`Investment GHS ${Math.round(d.mercury_mgl*500*factor)}M generates ${Math.round((d.mercury_mgl*d.population*0.0008*factor*0.6*10)/(d.mercury_mgl*500*factor+1))} to 1 return. ${Math.round(base_neuro.children_at_risk*factor*0.78)} children saved.`},
-    mining_banned:{name:'Enforcement Crackdown',icon:'ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â®',description:`Eliminate ${d.illegal_sites} illegal sites in ${r} within 12 months`,summary:`Enforcement model: ${d.illegal_sites} sites eliminated, GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1*5)}M saved over 5 years, ${Math.round(base_neuro.children_at_risk*factor*0.7)} children protected.`,outcomes:[{dimension:'Sites Eliminated',current:`${d.illegal_sites} active`,projected:`${Math.max(Math.round(d.illegal_sites*(1-factor*0.95)),0)} remaining`,change:`${Math.round(factor*95)}% eliminated`,impact:'TRANSFORMATIONAL',detail:`${Math.round(d.illegal_sites*factor*0.4)} criminal prosecutions. GHS ${Math.round(d.illegal_sites*factor*0.9)}M equipment seized.`},{dimension:'Water Recovery',current:`Mercury ${d.mercury_mgl} mg/L`,projected:`${(d.mercury_mgl*(1-factor*0.7)).toFixed(4)} mg/L in 18 months`,change:`${Math.round(factor*70)}% improvement`,impact:'MAJOR IMPROVEMENT',detail:`${d.river} self-recovery begins 6 months after enforcement.`},{dimension:'Disease Risk',current:`${base_waterborne.probability_pct}%`,projected:`${Math.max(Math.round(base_waterborne.probability_pct*(1-factor*0.75)),1)}%`,change:`${Math.round(factor*75)}% reduction`,impact:'MAJOR IMPROVEMENT',detail:`${Math.round(base_neuro.children_at_risk*factor*0.7)} children protected.`},{dimension:'Economic Savings',current:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008)}M loss/yr`,projected:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1)}M saved/yr`,change:'Losses become savings',impact:'MAJOR IMPROVEMENT',detail:`Full cascade savings across water, health, agriculture.`},{dimension:'Rule of Law',current:'Widespread violations',projected:'Compliance culture established',change:'Systemic change',impact:'TRANSFORMATIONAL',detail:'Ghana EPA gains international credibility ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â attracts responsible investment.'},{dimension:'Agriculture',current:`${base_food.yield_reduction_pct}% yield loss`,projected:`${Math.max(Math.round(base_food.yield_reduction_pct*(1-factor*0.65)),0)}% loss`,change:`${Math.round(factor*65)}% recovery`,impact:'POSITIVE',detail:`Cocoa yields improve ${Math.round(factor*32)}% within 2 seasons.`}],totalEconomicImpact:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1*5)}M savings over 5 years`,peoplAtRisk:`${Math.round(d.population*factor*0.85).toLocaleString()} protected`,recommendation:`Cost GHS ${Math.round(d.illegal_sites*factor*0.4)}M. Return GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1*5)}M over 5 years. ROI ${Math.round((d.mercury_mgl*d.population*0.0008*factor*2.1*5)/(d.illegal_sites*factor*0.4+1))} to 1.`},
-    reforestation:{name:'Large-Scale Reforestation',icon:'ÃƒÂ°Ã…Â¸Ã…â€™Ã‚Â³',description:`Restore 50,000 hectares in ${r} over 5 years`,summary:`Reforestation model: deforestation reverses from ${d.deforestation_rate}% loss to ${(factor*1.8).toFixed(1)}% gain, resilience recovers from ${base_eco.resilience_index} to ${Math.min((base_eco.resilience_index*(1+factor*1.4)).toFixed(2),1.0)}, USD ${Math.round(factor*14)}M/yr carbon revenue.`,outcomes:[{dimension:'Forest Recovery',current:`${d.forest_cover_pct}% ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â loss ${d.deforestation_rate}%/yr`,projected:`${Math.min(Math.round(d.forest_cover_pct+factor*12),80)}% ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â gain ${(factor*1.8).toFixed(1)}%/yr`,change:'Decline fully reversed',impact:'TRANSFORMATIONAL',detail:`Resilience recovers from ${base_eco.resilience_index} to ${Math.min((base_eco.resilience_index*(1+factor*1.4)).toFixed(2),1.0)}.`},{dimension:'Carbon Revenue',current:'GHS 0',projected:`USD ${Math.round(factor*14)}M/yr`,change:'New sustainable income',impact:'TRANSFORMATIONAL',detail:`REDD+: 50,000ha ÃƒÆ’Ã¢â‚¬â€ ${(factor*2.8).toFixed(1)} t CO2/ha/yr ÃƒÆ’Ã¢â‚¬â€ USD ${Math.round(factor*10)}/t.`},{dimension:'Water Security',current:`${d.turbidity_ntu} NTU`,projected:`${Math.round(d.turbidity_ntu*(1-factor*0.6))} NTU`,change:`${Math.round(factor*60)}% improvement`,impact:'MAJOR IMPROVEMENT',detail:`Forest canopy reduces erosion runoff by ${Math.round(factor*60)}%.`},{dimension:'Employment',current:'Unemployment from mining',projected:`${Math.round(factor*8400)} permanent jobs`,change:'Economic diversification',impact:'MAJOR IMPROVEMENT',detail:`${Math.round(factor*2100)} direct + ${Math.round(factor*6300)} eco-tourism jobs.`},{dimension:'Pandemic Risk',current:`${predictPandemicEmergence(d).spillover_probability_12m}% spillover probability`,projected:`${Math.max(Math.round(predictPandemicEmergence(d).spillover_probability_12m*(1-factor*0.7)),1)}%`,change:`${Math.round(factor*70)}% reduction`,impact:'MAJOR IMPROVEMENT',detail:'Restored forest buffer reduces human-wildlife interface and pandemic emergence risk.'},{dimension:'Biodiversity',current:'Habitat fragmented',projected:`${Math.round(factor*34)}% habitat expansion`,change:'Corridors restored',impact:'POSITIVE',detail:`Eco-tourism: GHS ${Math.round(factor*4)}M annual visitor revenue.`}],totalEconomicImpact:`USD ${Math.round(factor*14*10)}M over 10 years`,peoplAtRisk:`${Math.round(factor*8400).toLocaleString()} people gain employment`,recommendation:`Investment GHS ${Math.round(factor*45)}M ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ return USD ${Math.round(factor*14*10)}M. ROI ${Math.round((factor*14*10*5.8)/(factor*45+1))} to 1. Plus ${Math.round(factor*8400)} jobs and permanent pandemic risk reduction.`},
+    mining_doubles:{name:'Illegal Mining Doubles',icon:'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂºÃƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¯Ãƒâ€šÃ‚Â¸Ãƒâ€šÃ‚Â',description:`What happens if illegal mining doubles in ${r} over 2 years?`,summary:`Doubling illegal mining in ${r}: mercury rises to ${(d.mercury_mgl*(1+factor*1.8)).toFixed(3)} mg/L, outbreak probability reaches ${Math.min(Math.round(base_waterborne.probability_pct*(1+factor*0.8)),99)}%, ${Math.round(base_neuro.children_at_risk*factor*1.9)} additional children enter neurological risk.`,outcomes:[{dimension:'Water Quality',current:`Mercury ${d.mercury_mgl} mg/L`,projected:`Mercury ${(d.mercury_mgl*(1+factor*1.8)).toFixed(3)} mg/L`,change:`${Math.round(factor*180)}% worse`,impact:'CRITICAL',detail:`${Math.round(d.mercury_mgl*(1+factor*1.8)/0.001)}x WHO limit. ${d.river} unusable. ${Math.round(d.population*factor*0.4).toLocaleString()} additional people lose water access.`},{dimension:'Disease Risk',current:`${base_waterborne.probability_pct}% outbreak probability`,projected:`${Math.min(Math.round(base_waterborne.probability_pct*(1+factor*0.8)),99)}%`,change:`${Math.round(factor*80)}% increase`,impact:'CRITICAL',detail:`Expected cases rise from ${base_waterborne.expected_cases_week1} to ${Math.round(base_waterborne.expected_cases_week1*(1+factor*2.1))} per week.`},{dimension:'Children Neurological',current:`${base_neuro.children_at_risk} at risk`,projected:`${Math.round(base_neuro.children_at_risk*(1+factor*1.9))} at risk`,change:`${Math.round(factor*190)}% increase`,impact:'CRITICAL',detail:`Fish mercury rises to ${(d.mercury_mgl*1000*(1+factor*1.8)).toFixed(1)} mg/kg. Child exposure ${(base_neuro.child_exposure_ratio*(1+factor*1.8)).toFixed(1)}x limit.`},{dimension:'Food Security',current:`${base_food.yield_reduction_pct}% yield loss`,projected:`${Math.min(base_food.yield_reduction_pct+Math.round(factor*35),90)}% yield loss`,change:`${Math.round(factor*35)}% additional`,impact:'HIGH',detail:`${Math.round(base_food.people_at_risk*(1+factor*1.4)).toLocaleString()} people at food insecurity risk.`},{dimension:'Ecosystem',current:`${base_eco.years_to_tipping_point} years to tipping point`,projected:`${Math.max(Math.round(base_eco.years_to_tipping_point*(1-factor*0.6)),1)} years`,change:`${Math.round(factor*60)}% faster collapse`,impact:'HIGH',detail:`Deforestation rate increases to ${(d.deforestation_rate*(1+factor*0.8)).toFixed(1)}%/yr.`},{dimension:'Economic Loss',current:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008)}M/yr`,projected:`GHS ${Math.round(d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor))}M/yr`,change:`${Math.round(factor*280)}% increase`,impact:'HIGH',detail:`Full cascade loss model across water, health, agriculture, fisheries.`}],totalEconomicImpact:`GHS ${Math.round(d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor)*5)}M over 5 years`,peoplAtRisk:`${Math.round(d.population*factor*1.6).toLocaleString()} additionally harmed`,recommendation:`Enforcement cost GHS ${Math.round(d.illegal_sites*factor*0.5)}M. Inaction cost GHS ${Math.round(d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor)*5)}M over 5 years. ROI: ${Math.round((d.mercury_mgl*(1+factor*1.8)*d.population*0.0008*(1+factor)*5)/(d.illegal_sites*factor*0.5+1))} to 1.`},
+    river_cleaned:{name:'River Cleanup Programme',icon:'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢Ãƒâ€šÃ‚Â§',description:`Investment scenario: clean ${d.river} over 3 years`,summary:`Cleanup model: mercury drops to ${(d.mercury_mgl*(1-factor*0.9)).toFixed(4)} mg/L, outbreak falls to ${Math.max(Math.round(base_waterborne.probability_pct*(1-factor*0.85)),1)}%, ${Math.round(base_neuro.children_at_risk*factor*0.78)} children saved from neurological damage.`,outcomes:[{dimension:'Water Quality',current:`Mercury ${d.mercury_mgl} mg/L`,projected:`Mercury ${(d.mercury_mgl*(1-factor*0.9)).toFixed(4)} mg/L`,change:`${Math.round(factor*90)}% improvement`,impact:'TRANSFORMATIONAL',detail:`${d.river} returns to ${d.mercury_mgl*(1-factor*0.9)<0.001?'SAFE':'IMPROVED'} status. ${d.population.toLocaleString()} people regain clean water.`},{dimension:'Disease Risk',current:`${base_waterborne.probability_pct}%`,projected:`${Math.max(Math.round(base_waterborne.probability_pct*(1-factor*0.85)),1)}%`,change:`${Math.round(factor*85)}% reduction`,impact:'MAJOR IMPROVEMENT',detail:`Cases fall from ${base_waterborne.expected_cases_week1} to ${Math.max(Math.round(base_waterborne.expected_cases_week1*(1-factor*0.85)),1)} per week.`},{dimension:'Children Protected',current:`${base_neuro.children_at_risk} at risk`,projected:`${Math.max(Math.round(base_neuro.children_at_risk*(1-factor*0.78)),0)} at risk`,change:`${Math.round(base_neuro.children_at_risk*factor*0.78)} children saved`,impact:'TRANSFORMATIONAL',detail:`Fish mercury falls to ${(d.mercury_mgl*(1-factor*0.9)*1000).toFixed(2)} mg/kg.`},{dimension:'Agriculture',current:`${base_food.yield_reduction_pct}% loss`,projected:`${Math.max(Math.round(base_food.yield_reduction_pct*(1-factor*0.8)),0)}% loss`,change:`${Math.round(factor*80)}% recovery`,impact:'MAJOR IMPROVEMENT',detail:`${Math.round(base_food.people_at_risk*factor*0.75).toLocaleString()} farmers regain viable livelihoods.`},{dimension:'Carbon Revenue',current:'No verified income',projected:`USD ${Math.round((100-d.forest_cover_pct)*factor*0.35)}M/yr`,change:'New income stream',impact:'POSITIVE',detail:`REDD+ certification unlocked by restored watershed.`},{dimension:'Economic Return',current:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008)}M loss/yr`,projected:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*0.6)}M gain/yr`,change:'Net positive within 2 years',impact:'TRANSFORMATIONAL',detail:`ROI: ${Math.round((d.mercury_mgl*d.population*0.0008*factor*0.6*10)/(d.mercury_mgl*500*factor+1))} to 1 over 10 years.`}],totalEconomicImpact:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*0.6*10)}M net positive over 10 years`,peoplAtRisk:`${Math.round(d.population*factor*0.85).toLocaleString()} people directly benefit`,recommendation:`Investment GHS ${Math.round(d.mercury_mgl*500*factor)}M generates ${Math.round((d.mercury_mgl*d.population*0.0008*factor*0.6*10)/(d.mercury_mgl*500*factor+1))} to 1 return. ${Math.round(base_neuro.children_at_risk*factor*0.78)} children saved.`},
+    mining_banned:{name:'Enforcement Crackdown',icon:'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‹Å“Ãƒâ€šÃ‚Â®',description:`Eliminate ${d.illegal_sites} illegal sites in ${r} within 12 months`,summary:`Enforcement model: ${d.illegal_sites} sites eliminated, GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1*5)}M saved over 5 years, ${Math.round(base_neuro.children_at_risk*factor*0.7)} children protected.`,outcomes:[{dimension:'Sites Eliminated',current:`${d.illegal_sites} active`,projected:`${Math.max(Math.round(d.illegal_sites*(1-factor*0.95)),0)} remaining`,change:`${Math.round(factor*95)}% eliminated`,impact:'TRANSFORMATIONAL',detail:`${Math.round(d.illegal_sites*factor*0.4)} criminal prosecutions. GHS ${Math.round(d.illegal_sites*factor*0.9)}M equipment seized.`},{dimension:'Water Recovery',current:`Mercury ${d.mercury_mgl} mg/L`,projected:`${(d.mercury_mgl*(1-factor*0.7)).toFixed(4)} mg/L in 18 months`,change:`${Math.round(factor*70)}% improvement`,impact:'MAJOR IMPROVEMENT',detail:`${d.river} self-recovery begins 6 months after enforcement.`},{dimension:'Disease Risk',current:`${base_waterborne.probability_pct}%`,projected:`${Math.max(Math.round(base_waterborne.probability_pct*(1-factor*0.75)),1)}%`,change:`${Math.round(factor*75)}% reduction`,impact:'MAJOR IMPROVEMENT',detail:`${Math.round(base_neuro.children_at_risk*factor*0.7)} children protected.`},{dimension:'Economic Savings',current:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008)}M loss/yr`,projected:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1)}M saved/yr`,change:'Losses become savings',impact:'MAJOR IMPROVEMENT',detail:`Full cascade savings across water, health, agriculture.`},{dimension:'Rule of Law',current:'Widespread violations',projected:'Compliance culture established',change:'Systemic change',impact:'TRANSFORMATIONAL',detail:'Ghana EPA gains international credibility ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â attracts responsible investment.'},{dimension:'Agriculture',current:`${base_food.yield_reduction_pct}% yield loss`,projected:`${Math.max(Math.round(base_food.yield_reduction_pct*(1-factor*0.65)),0)}% loss`,change:`${Math.round(factor*65)}% recovery`,impact:'POSITIVE',detail:`Cocoa yields improve ${Math.round(factor*32)}% within 2 seasons.`}],totalEconomicImpact:`GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1*5)}M savings over 5 years`,peoplAtRisk:`${Math.round(d.population*factor*0.85).toLocaleString()} protected`,recommendation:`Cost GHS ${Math.round(d.illegal_sites*factor*0.4)}M. Return GHS ${Math.round(d.mercury_mgl*d.population*0.0008*factor*2.1*5)}M over 5 years. ROI ${Math.round((d.mercury_mgl*d.population*0.0008*factor*2.1*5)/(d.illegal_sites*factor*0.4+1))} to 1.`},
+    reforestation:{name:'Large-Scale Reforestation',icon:'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã¢â‚¬â„¢Ãƒâ€šÃ‚Â³',description:`Restore 50,000 hectares in ${r} over 5 years`,summary:`Reforestation model: deforestation reverses from ${d.deforestation_rate}% loss to ${(factor*1.8).toFixed(1)}% gain, resilience recovers from ${base_eco.resilience_index} to ${Math.min((base_eco.resilience_index*(1+factor*1.4)).toFixed(2),1.0)}, USD ${Math.round(factor*14)}M/yr carbon revenue.`,outcomes:[{dimension:'Forest Recovery',current:`${d.forest_cover_pct}% ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â loss ${d.deforestation_rate}%/yr`,projected:`${Math.min(Math.round(d.forest_cover_pct+factor*12),80)}% ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â gain ${(factor*1.8).toFixed(1)}%/yr`,change:'Decline fully reversed',impact:'TRANSFORMATIONAL',detail:`Resilience recovers from ${base_eco.resilience_index} to ${Math.min((base_eco.resilience_index*(1+factor*1.4)).toFixed(2),1.0)}.`},{dimension:'Carbon Revenue',current:'GHS 0',projected:`USD ${Math.round(factor*14)}M/yr`,change:'New sustainable income',impact:'TRANSFORMATIONAL',detail:`REDD+: 50,000ha ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${(factor*2.8).toFixed(1)} t CO2/ha/yr ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â USD ${Math.round(factor*10)}/t.`},{dimension:'Water Security',current:`${d.turbidity_ntu} NTU`,projected:`${Math.round(d.turbidity_ntu*(1-factor*0.6))} NTU`,change:`${Math.round(factor*60)}% improvement`,impact:'MAJOR IMPROVEMENT',detail:`Forest canopy reduces erosion runoff by ${Math.round(factor*60)}%.`},{dimension:'Employment',current:'Unemployment from mining',projected:`${Math.round(factor*8400)} permanent jobs`,change:'Economic diversification',impact:'MAJOR IMPROVEMENT',detail:`${Math.round(factor*2100)} direct + ${Math.round(factor*6300)} eco-tourism jobs.`},{dimension:'Pandemic Risk',current:`${predictPandemicEmergence(d).spillover_probability_12m}% spillover probability`,projected:`${Math.max(Math.round(predictPandemicEmergence(d).spillover_probability_12m*(1-factor*0.7)),1)}%`,change:`${Math.round(factor*70)}% reduction`,impact:'MAJOR IMPROVEMENT',detail:'Restored forest buffer reduces human-wildlife interface and pandemic emergence risk.'},{dimension:'Biodiversity',current:'Habitat fragmented',projected:`${Math.round(factor*34)}% habitat expansion`,change:'Corridors restored',impact:'POSITIVE',detail:`Eco-tourism: GHS ${Math.round(factor*4)}M annual visitor revenue.`}],totalEconomicImpact:`USD ${Math.round(factor*14*10)}M over 10 years`,peoplAtRisk:`${Math.round(factor*8400).toLocaleString()} people gain employment`,recommendation:`Investment GHS ${Math.round(factor*45)}M ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ return USD ${Math.round(factor*14*10)}M. ROI ${Math.round((factor*14*10*5.8)/(factor*45+1))} to 1. Plus ${Math.round(factor*8400)} jobs and permanent pandemic risk reduction.`},
   };
   const s=scenarios[scenario]||scenarios.mining_doubles;
   res.json({region:r,scenario:s.name,description:s.description,icon:s.icon,intensity:level,...s});
@@ -3658,21 +3676,21 @@ app.get('/', (req, res) => {
   res.json({
     status: 'QGIF Analysis Server v6.2',
     features: [
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Model Comparison: GEE Baseline + Random Forest + XGBoost + MLP + CNN',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Digital Lawyer ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Community Evidence Generator',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Tailings Dam Collapse Predictor',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Parametric Crop Insurance Engine',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Real-Time Air Quality Alert System',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Criminal Network Analysis',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Quantum Optimizer (QAOA + Quantum Walk)',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Scenario Simulator',
-      'ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Disease Risk Engine',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Model Comparison: GEE Baseline + Random Forest + XGBoost + MLP + CNN',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Digital Lawyer ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Community Evidence Generator',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Tailings Dam Collapse Predictor',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Parametric Crop Insurance Engine',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Real-Time Air Quality Alert System',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Criminal Network Analysis',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Quantum Optimizer (QAOA + Quantum Walk)',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Scenario Simulator',
+      'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Disease Risk Engine',
     ]
   });
 });
 
 // ============================================================
-// MONITORING SYSTEM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Automated 30-day environmental watch
+// MONITORING SYSTEM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Automated 30-day environmental watch
 // Tracks all 12 Ghana regions, flags new disturbances,
 // stores history, sends alerts
 // ============================================================
@@ -3686,13 +3704,13 @@ function loadMonitoringHistory() {
     if (fs.existsSync(MONITORING_FILE)) {
       return JSON.parse(fs.readFileSync(MONITORING_FILE, 'utf8'));
     }
-  } catch(e) { console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Could not load monitoring history:', e.message); }
+  } catch(e) { console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Could not load monitoring history:', e.message); }
   return { regions: {}, last_run: null, total_runs: 0 };
 }
 
 function saveMonitoringHistory(data) {
   try { fs.writeFileSync(MONITORING_FILE, JSON.stringify(data, null, 2)); }
-  catch(e) { console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Could not save monitoring history:', e.message); }
+  catch(e) { console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Could not save monitoring history:', e.message); }
 }
 
 function loadAlerts() {
@@ -3706,7 +3724,7 @@ function loadAlerts() {
 
 function saveAlerts(data) {
   try { fs.writeFileSync(ALERTS_FILE, JSON.stringify(data, null, 2)); }
-  catch(e) { console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Could not save alerts:', e.message); }
+  catch(e) { console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Could not save alerts:', e.message); }
 }
 
 // Run monitoring check for a single region
@@ -3749,16 +3767,16 @@ function generateAlert(regionName, previous, current) {
 
   if (gap_change >= 0.1 || mining_change >= 20) {
     severity = 'CRITICAL';
-    message = `CRITICAL ALERT ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${regionName}: Major new land disturbance detected. Degradation gap increased from ${previous.degradation_gap} to ${current.degradation_gap} (+${gap_change}). Mining score: ${previous.mining_score} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${current.mining_score}. IMMEDIATE field verification recommended.`;
+    message = `CRITICAL ALERT ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${regionName}: Major new land disturbance detected. Degradation gap increased from ${previous.degradation_gap} to ${current.degradation_gap} (+${gap_change}). Mining score: ${previous.mining_score} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${current.mining_score}. IMMEDIATE field verification recommended.`;
   } else if (gap_change >= 0.05 || mining_change >= 10) {
     severity = 'WARNING';
-    message = `WARNING ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${regionName}: New disturbance detected since last check. Degradation gap increased from ${previous.degradation_gap} to ${current.degradation_gap} (+${gap_change}). Mining score: ${previous.mining_score} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${current.mining_score}. EPA field visit recommended within 7 days.`;
+    message = `WARNING ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${regionName}: New disturbance detected since last check. Degradation gap increased from ${previous.degradation_gap} to ${current.degradation_gap} (+${gap_change}). Mining score: ${previous.mining_score} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${current.mining_score}. EPA field visit recommended within 7 days.`;
   } else if (gap_change >= 0.02) {
     severity = 'WATCH';
-    message = `WATCH ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${regionName}: Minor increase in land disturbance. Degradation gap: ${previous.degradation_gap} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${current.degradation_gap} (+${gap_change}). Monitor closely. Next check in 30 days.`;
+    message = `WATCH ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${regionName}: Minor increase in land disturbance. Degradation gap: ${previous.degradation_gap} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${current.degradation_gap} (+${gap_change}). Monitor closely. Next check in 30 days.`;
   } else if (gap_change <= -0.05) {
     severity = 'IMPROVEMENT';
-    message = `IMPROVEMENT ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${regionName}: Satellite signals show reduced disturbance. Degradation gap decreased from ${previous.degradation_gap} to ${current.degradation_gap} (${gap_change}). Possible enforcement success or seasonal vegetation recovery.`;
+    message = `IMPROVEMENT ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${regionName}: Satellite signals show reduced disturbance. Degradation gap decreased from ${previous.degradation_gap} to ${current.degradation_gap} (${gap_change}). Possible enforcement success or seasonal vegetation recovery.`;
   }
 
   if (!message) return null;
@@ -3777,23 +3795,23 @@ function generateAlert(regionName, previous, current) {
     current_mining_score: current.mining_score,
     satellite_date: current.satellite_date,
     coordinates: { lat: REGION_DATA[regionName]?.lat, lng: REGION_DATA[regionName]?.lng },
-    recommended_action: severity === 'CRITICAL' ? 'IMMEDIATE field verification ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â contact EPA enforcement unit' :
-                        severity === 'WARNING' ? 'EPA field visit within 7 days ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â verify satellite finding' :
+    recommended_action: severity === 'CRITICAL' ? 'IMMEDIATE field verification ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â contact EPA enforcement unit' :
+                        severity === 'WARNING' ? 'EPA field visit within 7 days ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â verify satellite finding' :
                         severity === 'WATCH' ? 'Schedule monitoring visit within 30 days' :
-                        'Document improvement ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â update enforcement records',
+                        'Document improvement ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â update enforcement records',
   };
 }
 
 // Run full monitoring check for all 12 regions
 async function runFullMonitoringCheck() {
   if (!EE_READY) {
-    console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Monitoring check skipped ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Earth Engine not ready');
+    console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Monitoring check skipped ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Earth Engine not ready');
     return { status: 'SKIPPED', reason: 'Earth Engine not connected' };
   }
 
-  console.log('\n  ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â');
-  console.log('  QGIF MONITORING SYSTEM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Starting check');
-  console.log('  ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â');
+  console.log('\n  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â');
+  console.log('  QGIF MONITORING SYSTEM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Starting check');
+  console.log('  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â');
 
   const history = loadMonitoringHistory();
   const alertsData = loadAlerts();
@@ -3817,13 +3835,13 @@ async function runFullMonitoringCheck() {
           newAlerts.push(alert);
           alertsData.alerts.unshift(alert); // newest first
           alertsData.total_alerts++;
-          console.log(`  ÃƒÂ¢Ã…Â¡Ã‚Â  ALERT: ${alert.severity} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${regionName}`);
+          console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  ALERT: ${alert.severity} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${regionName}`);
         } else {
-          console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ ${regionName}: No significant change (gap: ${result.degradation_gap})`);
+          console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ ${regionName}: No significant change (gap: ${result.degradation_gap})`);
         }
       }
     } else {
-      console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ ${regionName}: First reading stored (gap: ${result.degradation_gap})`);
+      console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ ${regionName}: First reading stored (gap: ${result.degradation_gap})`);
     }
 
     // Update history for this region
@@ -3849,7 +3867,7 @@ async function runFullMonitoringCheck() {
 
   // Send email alerts to subscribers
   if (newAlerts.length > 0) {
-    console.log(`  ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â§ Sending alerts to subscribers...`);
+    console.log(`  ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â§ Sending alerts to subscribers...`);
     await sendAlertsToSubscribers(newAlerts);
   }
 
@@ -3866,13 +3884,13 @@ async function runFullMonitoringCheck() {
     results,
   };
 
-  console.log(`\n  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Monitoring check complete: ${regions.length} regions checked, ${newAlerts.length} alerts generated`);
-  console.log('  ÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚ÂÃƒÂ¢Ã¢â‚¬Â¢Ã‚Â\n');
+  console.log(`\n  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Monitoring check complete: ${regions.length} regions checked, ${newAlerts.length} alerts generated`);
+  console.log('  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢Ãƒâ€šÃ‚Â\n');
 
   return summary;
 }
 
-// Schedule monitoring ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â check every 30 days automatically
+// Schedule monitoring ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â check every 30 days automatically
 function scheduleMonitoring() {
   const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -3882,27 +3900,27 @@ function scheduleMonitoring() {
     const lastRun = new Date(history.last_run);
     const now = new Date();
     const daysSinceLastRun = Math.floor((now - lastRun) / (1000 * 60 * 60 * 24));
-    console.log(`  ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¡ Monitoring: Last run ${daysSinceLastRun} days ago`);
+    console.log(`  ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â¡ Monitoring: Last run ${daysSinceLastRun} days ago`);
     if (daysSinceLastRun < 30) {
-      console.log(`  ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¡ Next monitoring check in ${30 - daysSinceLastRun} days`);
+      console.log(`  ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â¡ Next monitoring check in ${30 - daysSinceLastRun} days`);
     }
   }
 
   // Schedule automatic runs every 30 days
   setInterval(async () => {
-    console.log('\n  ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¡ Automatic 30-day monitoring check triggered...');
+    console.log('\n  ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â¡ Automatic 30-day monitoring check triggered...');
     await runFullMonitoringCheck();
   }, THIRTY_DAYS_MS);
 
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ 30-day monitoring scheduler active');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ 30-day monitoring scheduler active');
 }
 
-// ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ MONITORING API ENDPOINTS ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+// ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ MONITORING API ENDPOINTS ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
 
 // Run a full monitoring check now (manual trigger)
 app.post('/monitoring/run', async (req, res) => {
   const { secret } = req.body;
-  // Basic protection ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â require a trigger key
+  // Basic protection ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â require a trigger key
   if (secret !== 'qgif-monitor-2026') {
     return res.status(401).json({ error: 'Invalid monitoring key' });
   }
@@ -4054,7 +4072,7 @@ app.get('/monitoring/dashboard', (req, res) => {
   const recentWarnings = alerts.alerts.filter(a => a.severity === 'WARNING').slice(0, 10);
 
   res.json({
-    system_status: EE_READY ? 'ACTIVE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Earth Engine Connected' : 'DEGRADED ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Earth Engine Offline',
+    system_status: EE_READY ? 'ACTIVE ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Earth Engine Connected' : 'DEGRADED ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Earth Engine Offline',
     last_full_check: history.last_run ? history.last_run.split('T')[0] : 'Never',
     total_monitoring_runs: history.total_runs || 0,
     regions_monitored: regions.length,
@@ -4073,7 +4091,7 @@ app.get('/monitoring/dashboard', (req, res) => {
   });
 });
 
-// Monitoring scheduler ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DISABLED on startup to prevent blocking other requests
+// Monitoring scheduler ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â DISABLED on startup to prevent blocking other requests
 // Use POST /monitoring/run to trigger manually when needed
 // setTimeout(() => {
 //   if (EE_READY) scheduleMonitoring();
@@ -4088,14 +4106,14 @@ app.get('/monitoring/dashboard', (req, res) => {
 // }, 10000);
 
 // ============================================================
-// EMAIL ALERT SYSTEM ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Nodemailer + Gmail
+// EMAIL ALERT SYSTEM ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Nodemailer + Gmail
 // ============================================================
 
 const nodemailer = require('nodemailer');
 
 function createTransporter() {
   if (!process.env.GMAIL_USER || !process.env.GMAIL_PASS) {
-    console.log('  ÃƒÂ¢Ã…Â¡Ã‚Â  Email alerts disabled ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â GMAIL_USER or GMAIL_PASS not set');
+    console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Email alerts disabled ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â GMAIL_USER or GMAIL_PASS not set');
     return null;
   }
   return nodemailer.createTransport({
@@ -4108,7 +4126,7 @@ function createTransporter() {
 }
 
 function getSeverityEmoji(severity) {
-  return { CRITICAL: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â´', WARNING: 'ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â ', WATCH: 'ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â¡', IMPROVEMENT: 'ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â¢', INFO: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Âµ' }[severity] || 'ÃƒÂ¢Ã…Â¡Ã‚Âª';
+  return { CRITICAL: 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â´', WARNING: 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â ', WATCH: 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â¡', IMPROVEMENT: 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â¢', INFO: 'ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Âµ' }[severity] || 'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Âª';
 }
 
 async function sendAlertEmail(subscriber, alerts) {
@@ -4121,10 +4139,10 @@ async function sendAlertEmail(subscriber, alerts) {
   const improvementAlerts = alerts.filter(a => a.severity === 'IMPROVEMENT');
 
   const subject = criticalAlerts.length > 0
-    ? `ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â´ CRITICAL ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â QGIF Alert: New illegal mining detected in ${criticalAlerts[0].region}`
+    ? `ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â´ CRITICAL ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â QGIF Alert: New illegal mining detected in ${criticalAlerts[0].region}`
     : warningAlerts.length > 0
-    ? `ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â  WARNING ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â QGIF Alert: Environmental disturbance in ${warningAlerts[0].region}`
-    : `ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â¡ QGIF Monitoring Update ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${alerts.length} region(s) flagged`;
+    ? `ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â  WARNING ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â QGIF Alert: Environmental disturbance in ${warningAlerts[0].region}`
+    : `ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â¡ QGIF Monitoring Update ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${alerts.length} region(s) flagged`;
 
   const alertRows = alerts.map(a => `
     <tr>
@@ -4132,8 +4150,8 @@ async function sendAlertEmail(subscriber, alerts) {
         <strong style="color:${a.severity==='CRITICAL'?'#CC2222':a.severity==='WARNING'?'#CC6600':a.severity==='IMPROVEMENT'?'#00875A':'#333'}">${getSeverityEmoji(a.severity)} ${a.severity}</strong>
       </td>
       <td style="padding:10px;border-bottom:1px solid #eee;"><strong>${a.region}</strong></td>
-      <td style="padding:10px;border-bottom:1px solid #eee;">${a.previous_gap} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${a.current_gap} (${a.gap_change > 0 ? '+' : ''}${a.gap_change})</td>
-      <td style="padding:10px;border-bottom:1px solid #eee;">${a.previous_mining_score} ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${a.current_mining_score}</td>
+      <td style="padding:10px;border-bottom:1px solid #eee;">${a.previous_gap} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${a.current_gap} (${a.gap_change > 0 ? '+' : ''}${a.gap_change})</td>
+      <td style="padding:10px;border-bottom:1px solid #eee;">${a.previous_mining_score} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${a.current_mining_score}</td>
       <td style="padding:10px;border-bottom:1px solid #eee;font-size:12px;">${a.satellite_date}</td>
     </tr>
   `).join('');
@@ -4147,9 +4165,9 @@ async function sendAlertEmail(subscriber, alerts) {
 
     <!-- Header -->
     <div style="background:linear-gradient(135deg,#1A3A6B,#0099BB);padding:28px 32px;text-align:center;">
-      <div style="font-size:36px;margin-bottom:8px;">ÃƒÂ¢Ã…Â¡Ã¢â‚¬Âº</div>
+      <div style="font-size:36px;margin-bottom:8px;">ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡ÃƒÂ¢Ã¢â€šÂ¬Ã‚Âº</div>
       <h1 style="color:white;margin:0;font-size:22px;letter-spacing:1px;">QGIF MONITORING ALERT</h1>
-      <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;font-size:13px;">Quantum Geospatial Intelligence Framework ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Ghana</p>
+      <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;font-size:13px;">Quantum Geospatial Intelligence Framework ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Ghana</p>
     </div>
 
     <!-- Alert Summary -->
@@ -4161,12 +4179,12 @@ async function sendAlertEmail(subscriber, alerts) {
       </p>
       ${criticalAlerts.length > 0 ? `
       <div style="background:#FDE8E8;border:1px solid #CC2222;border-radius:8px;padding:12px 16px;margin-top:16px;">
-        <strong style="color:#CC2222;">ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â´ ${criticalAlerts.length} CRITICAL alert(s) require immediate attention</strong>
-        <p style="margin:6px 0 0;color:#CC2222;font-size:13px;">${criticalAlerts.map(a => a.region).join(', ')} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Significant new land disturbance detected. EPA field verification recommended immediately.</p>
+        <strong style="color:#CC2222;">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒâ€šÃ‚Â´ ${criticalAlerts.length} CRITICAL alert(s) require immediate attention</strong>
+        <p style="margin:6px 0 0;color:#CC2222;font-size:13px;">${criticalAlerts.map(a => a.region).join(', ')} ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Significant new land disturbance detected. EPA field verification recommended immediately.</p>
       </div>` : ''}
       ${warningAlerts.length > 0 ? `
       <div style="background:#FFF3E0;border:1px solid #CC6600;border-radius:8px;padding:12px 16px;margin-top:12px;">
-        <strong style="color:#CC6600;">ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â  ${warningAlerts.length} WARNING alert(s) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â EPA field visit recommended within 7 days</strong>
+        <strong style="color:#CC6600;">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¸Ãƒâ€šÃ‚Â  ${warningAlerts.length} WARNING alert(s) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â EPA field visit recommended within 7 days</strong>
       </div>` : ''}
     </div>
 
@@ -4194,7 +4212,7 @@ async function sendAlertEmail(subscriber, alerts) {
       <div style="background:#f8f9ff;border-left:4px solid ${a.severity==='CRITICAL'?'#CC2222':a.severity==='WARNING'?'#CC6600':a.severity==='IMPROVEMENT'?'#00875A':'#0099BB'};border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:12px;">
         <div style="font-weight:bold;color:#333;margin-bottom:6px;">${getSeverityEmoji(a.severity)} ${a.region}</div>
         <div style="font-size:13px;color:#555;line-height:1.6;margin-bottom:8px;">${a.message}</div>
-        <div style="font-size:12px;color:#0099BB;font-weight:bold;">ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ ${a.recommended_action}</div>
+        <div style="font-size:12px;color:#0099BB;font-weight:bold;">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ ${a.recommended_action}</div>
       </div>`).join('')}
     </div>
 
@@ -4211,7 +4229,7 @@ async function sendAlertEmail(subscriber, alerts) {
     <!-- CTA -->
     <div style="padding:20px 32px;text-align:center;background:white;">
       <a href="https://qgif.vercel.app" style="display:inline-block;background:linear-gradient(135deg,#1A3A6B,#0099BB);color:white;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;font-size:14px;">
-        View Full Analysis on QGIF ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢
+        View Full Analysis on QGIF ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢
       </a>
       <p style="margin:16px 0 0;font-size:11px;color:#999;">
         You are receiving this because you registered at qgif.vercel.app.<br>
@@ -4231,10 +4249,10 @@ async function sendAlertEmail(subscriber, alerts) {
       subject,
       html,
     });
-    console.log(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Alert email sent to ${subscriber.email}`);
+    console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Alert email sent to ${subscriber.email}`);
     return true;
   } catch (e) {
-    console.log(`  ÃƒÂ¢Ã…Â¡Ã‚Â  Failed to send email to ${subscriber.email}:`, e.message);
+    console.log(`  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â  Failed to send email to ${subscriber.email}:`, e.message);
     return false;
   }
 }
@@ -4252,7 +4270,7 @@ async function sendAlertsToSubscribers(newAlerts) {
 
   const activeSubscribers = subscribersData.subscribers.filter(s => s.active);
   if (activeSubscribers.length === 0) {
-    console.log('  ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¹ No active subscribers to notify');
+    console.log('  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¹ No active subscribers to notify');
     return;
   }
 
@@ -4288,8 +4306,8 @@ app.post('/monitoring/test-email', async (req, res) => {
   const testAlert = {
     severity: 'WARNING',
     region: 'Western Region',
-    message: 'TEST ALERT ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â This is a test of the QGIF monitoring alert system. In a real alert, this would contain satellite-detected environmental changes.',
-    recommended_action: 'No action needed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â this is a test',
+    message: 'TEST ALERT ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â This is a test of the QGIF monitoring alert system. In a real alert, this would contain satellite-detected environmental changes.',
+    recommended_action: 'No action needed ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â this is a test',
     previous_gap: 0.380,
     current_gap: 0.444,
     gap_change: 0.064,
@@ -4302,13 +4320,13 @@ app.post('/monitoring/test-email', async (req, res) => {
 
   try {
     const sent = await sendAlertEmail(testSubscriber, [testAlert]);
-    res.json({ status: sent ? 'SENT' : 'FAILED', message: sent ? `Test email sent to ${email}` : 'Failed to send ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â check Gmail credentials' });
+    res.json({ status: sent ? 'SENT' : 'FAILED', message: sent ? `Test email sent to ${email}` : 'Failed to send ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â check Gmail credentials' });
   } catch(e) {
     res.json({ status: 'ERROR', message: e.message });
   }
 });
 
-// ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ RAW BAND VALUES ENDPOINT (for CNN training ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â no spectral formulas) ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
+// ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ RAW BAND VALUES ENDPOINT (for CNN training ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â no spectral formulas) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬
 app.post('/raw-bands', async (req, res) => {
   const { lat, lng, name, radius = 1 } = req.body;
   if (!lat || !lng) return res.json({ error: 'lat and lng required' });
@@ -4481,7 +4499,7 @@ app.use('/quantum/hqcnn', hqCnnRoutes);
 app.use('/quantum/kernel', quantumKernelRoutes);
 
 // ============================================================
-// ALL QUANTUM MODELS Ã¢â‚¬â€ DIRECT COMPARISON ENDPOINT
+// ALL QUANTUM MODELS ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DIRECT COMPARISON ENDPOINT
 // ============================================================
 
 app.post('/quantum/models/predict', (req, res) => {
@@ -4571,7 +4589,7 @@ app.post('/quantum/models/predict', (req, res) => {
         'Classical simulation of quantum and hybrid quantum circuits',
 
       research_status:
-        'FUNCTIONAL PROTOTYPE Ã¢â‚¬â€ final metrics require verified dataset retraining and held-out evaluation'
+        'FUNCTIONAL PROTOTYPE ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â final metrics require verified dataset retraining and held-out evaluation'
     });
 
   }
@@ -4801,25 +4819,290 @@ app.post(
   }
 );
 
+
+// ============================================================
+// QGIF GHANA-WIDE AUTOMATIC MONITOR API
+// ============================================================
+
+function readQgifMonitorJson(filename, fallback) {
+  try {
+    const file = require("path").join(__dirname, filename);
+
+    if (!require("fs").existsSync(file)) {
+      return fallback;
+    }
+
+    return JSON.parse(
+      require("fs").readFileSync(file, "utf8")
+    );
+  } catch (error) {
+    console.error("Monitor JSON read error:", filename, error.message);
+    return fallback;
+  }
+}
+
+app.get("/monitoring/ghana-state", (req, res) => {
+  const state = readQgifMonitorJson(
+    "qgif_monitor_state.json",
+    {}
+  );
+
+  const history = readQgifMonitorJson(
+    "qgif_monitor_history.json",
+    []
+  );
+
+  const locationCache = readQgifMonitorJson(
+    "qgif_location_cache.json",
+    {}
+  );
+
+  // Latest historical record for every coordinate.
+  // This allows existing scans to expose their complete model results
+  // even if the older state file stored only summary fields.
+  const historyByCoordinate = new Map();
+
+  for (const record of Array.isArray(history) ? history : []) {
+    const lat = Number(record?.lat);
+    const lng = Number(record?.lng);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      continue;
+    }
+
+    const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+
+    if (!historyByCoordinate.has(key)) {
+      historyByCoordinate.set(key, record);
+    }
+  }
+
+  const cells = Object.entries(state).map(([key, value]) => {
+    const parts = key.split(",");
+
+    const lat = Number(value?.lat ?? parts[0]);
+    const lng = Number(value?.lng ?? parts[1]);
+
+    const historyKey =
+      Number.isFinite(lat) && Number.isFinite(lng)
+        ? `${lat.toFixed(5)},${lng.toFixed(5)}`
+        : key;
+
+    const historic =
+      historyByCoordinate.get(historyKey) || null;
+
+    const locationKeys = [
+      `${lat},${lng}`,
+      `${lat.toFixed(1)},${lng.toFixed(1)}`,
+      `${lat.toFixed(4)},${lng.toFixed(4)}`,
+      `${lat.toFixed(5)},${lng.toFixed(5)}`
+    ];
+
+    let cachedLocation = null;
+
+    for (const locationKey of locationKeys) {
+      if (locationCache?.[locationKey]) {
+        cachedLocation = locationCache[locationKey];
+        break;
+      }
+    }
+
+    const researchModels =
+      value?.research_models ||
+      historic?.research_models ||
+      null;
+
+    const transition =
+      value?.transition ||
+      historic?.transition ||
+      "BASELINE_ESTABLISHED";
+
+    return {
+      id: key,
+
+      site_id:
+        value?.site_id ||
+        historic?.site_id ||
+        null,
+
+      location:
+        value?.locality ||
+        historic?.locality ||
+        cachedLocation?.locality ||
+        value?.district ||
+        historic?.district ||
+        cachedLocation?.district ||
+        value?.location ||
+        historic?.location ||
+        "Ghana",
+
+      locality:
+        value?.locality ||
+        historic?.locality ||
+        cachedLocation?.locality ||
+        null,
+
+      district:
+        value?.district ||
+        historic?.district ||
+        cachedLocation?.district ||
+        null,
+
+      region:
+        value?.region ||
+        historic?.region ||
+        cachedLocation?.region ||
+        null,
+
+      country:
+        value?.country ||
+        historic?.country ||
+        cachedLocation?.country ||
+        "Ghana",
+
+      full_location:
+        value?.full_location ||
+        historic?.full_location ||
+        cachedLocation?.display_name ||
+        null,
+
+      lat,
+      lng,
+
+      radius_km:
+        value?.radius_km ??
+        historic?.radius_km ??
+        12,
+
+      satellite_date:
+        value?.satellite_date ||
+        historic?.satellite_date ||
+        null,
+
+      checked_at:
+        value?.checked_at ||
+        historic?.checked_at ||
+        null,
+
+      previous_prediction:
+        value?.previous_prediction ??
+        historic?.previous_prediction ??
+        null,
+
+      prediction:
+        value?.prediction ||
+        historic?.prediction ||
+        "UNCERTAIN",
+
+      mining_vote_pct:
+        Number(
+          value?.mining_vote_pct ??
+          historic?.mining_vote_pct ??
+          researchModels?.consensus?.mining_vote_pct ??
+          0
+        ),
+
+      transition,
+
+      research_models: researchModels
+    };
+  });
+
+  const mining =
+    cells.filter(c => c.prediction === "MINING");
+
+  const notMining =
+    cells.filter(c => c.prediction === "NOT_MINING");
+
+  const newestMining =
+    cells.filter(c => c.transition === "NEW_MINING");
+
+  const recovering =
+    cells.filter(
+      c => c.transition === "RECOVERING_OR_INACTIVE"
+    );
+
+  const latestSatelliteDate =
+    cells
+      .map(c => c.satellite_date)
+      .filter(Boolean)
+      .sort()
+      .reverse()[0] || null;
+
+  res.json({
+    ok: true,
+
+    total_ghana_cells: 501,
+    cells_scanned: cells.length,
+    cells_remaining:
+      Math.max(0,501-cells.length),
+
+    mining_cells: mining.length,
+    not_mining_cells: notMining.length,
+
+    new_mining_cells: newestMining.length,
+    recovering_cells: recovering.length,
+
+    latest_satellite_date:
+      latestSatelliteDate,
+
+    cells
+  });
+});
+app.get("/monitoring/ghana-alerts", (req, res) => {
+  const alerts = readQgifMonitorJson(
+    "qgif_monitor_alerts.json",
+    []
+  );
+
+  res.json({
+    ok: true,
+    count: alerts.length,
+    alerts
+  });
+});
+
+app.get("/monitoring/ghana-history", (req, res) => {
+  const history = readQgifMonitorJson(
+    "qgif_monitor_history.json",
+    []
+  );
+
+  const locationCache = readQgifMonitorJson(
+    "qgif_location_cache.json",
+    {}
+  );
+
+  res.json({
+    ok: true,
+    count: history.length,
+    history: history.slice(0, 500)
+  });
+});
+
 app.listen(PORT, () => {
   console.log('');
   console.log('  QGIF Intelligence Server v6.1');
   console.log(`  Running at http://localhost:${PORT}`);
   console.log('  ');
   console.log('  FEATURES ACTIVE:');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ GEE Baseline + Random Forest + XGBoost + MLP Comparison');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Digital Lawyer ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Evidence Generator');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Tailings Dam Collapse Predictor');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Parametric Crop Insurance');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Air Quality Alert System');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Criminal Network Intelligence');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ 30-Day Autonomous Monitoring System');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Satellite-Based Live Detection (BSI + IOR + MNDWI + Change Detection)');
-  console.log('  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Scenario Simulator');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ GEE Baseline + Random Forest + XGBoost + MLP Comparison');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Digital Lawyer ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Evidence Generator');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Tailings Dam Collapse Predictor');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Parametric Crop Insurance');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Air Quality Alert System');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Criminal Network Intelligence');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ 30-Day Autonomous Monitoring System');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Satellite-Based Live Detection (BSI + IOR + MNDWI + Change Detection)');
+  console.log('  ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ Scenario Simulator');
   console.log('  ');
   console.log('  Live satellite outputs are separated from reference/simulation data.');
   console.log('');
 });
+
+
+
+
 
 
 
