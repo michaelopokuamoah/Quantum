@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const cors = require('cors');
 const math = require('mathjs');
 const ee = require('@google/earthengine');
@@ -2504,129 +2504,736 @@ app.post('/digital-lawyer', (req, res) => {
 });
 
 // ============================================================
-// FEATURE 2: TAILINGS DAM COLLAPSE PREDICTOR
+// FEATURE 2: TERRAGUARD PIT INSTABILITY EARLY WARNING
+// ============================================================
+//
+// Remote-sensing screening based on:
+// - Sentinel-2 temporal surface change
+// - SRTM terrain slope and relief
+// - CHIRPS recent rainfall
+// - optional externally processed Sentinel-1 InSAR displacement
+//
+// IMPORTANT:
+// These are instability screening scores.
+// They are not guaranteed collapse probabilities or exact dates.
 // ============================================================
 
-app.post('/dam-risk', (req, res) => {
-  const { region, damName, damAge, heightMeters, tailingsVolumeMCubic, lastInspectionDays, rainfallLast30Days } = req.body;
-  const r = region || 'Western Region';
-  const d = REGION_DATA[r] || REGION_DATA['Western Region'];
+async function pitCollapseRiskHandler(req, res) {
 
-  const age = damAge || 15;
-  const height = heightMeters || 45;
-  const volume = tailingsVolumeMCubic || 12;
-  const daysSinceInspection = lastInspectionDays || 180;
-  const recentRainfall = rainfallLast30Days || d.rainfall_mm / 12;
-  const dam = damName || `Tailings Dam ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ${d.town}`;
+  try {
 
-  // Structural failure model based on ICOLD (International Commission on Large Dams)
-  // Key failure factors: age, height, rainfall, inspection frequency, seismic risk
+    const body = req.body || {};
 
-  // Age factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â failure rate increases with age (exponential)
-  const age_factor = 1 - Math.exp(-age / 25);
+    const lat = Number(body.lat);
+    const lng = Number(body.lng);
+    const radiusKm = Number(body.radius || 1.5);
 
-  // Height factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â taller dams have higher consequence
-  const height_factor = Math.min(height / 100, 1);
+    const pitName =
+      body.pitName ||
+      body.name ||
+      "Selected Mining Pit";
 
-  // Rainfall saturation factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â recent heavy rain increases pore pressure
-  const optimal_monthly_rainfall = d.rainfall_mm / 12;
-  const rainfall_factor = Math.min(recentRainfall / optimal_monthly_rainfall, 2) / 2;
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng)
+    ) {
+      return res.status(400).json({
+        ok: false,
+        error: "Valid latitude and longitude are required."
+      });
+    }
 
-  // Inspection gap factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â longer gaps = higher unknown risk
-  const inspection_factor = Math.min(daysSinceInspection / 365, 1);
+    if (!EE_READY) {
+      return res.status(503).json({
+        ok: false,
+        error: "Google Earth Engine is not connected."
+      });
+    }
 
-  // Volume consequence factor ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â more tailings = bigger disaster
-  const volume_factor = Math.min(volume / 20, 1);
+    const clamp = (value, min = 0, max = 1) =>
+      Math.max(
+        min,
+        Math.min(
+          max,
+          Number(value) || 0
+        )
+      );
 
-  // Combined failure probability (ICOLD statistical model)
-  const structural_failure_prob = (
-    age_factor * 0.25 +
-    height_factor * 0.20 +
-    rainfall_factor * 0.25 +
-    inspection_factor * 0.15 +
-    volume_factor * 0.15
-  ) * 100;
+    // ========================================================
+    // 1. EXISTING TERRAGUARD SENTINEL-2 PIPELINE
+    // ========================================================
 
-  // Time to critical condition
-  const days_to_critical = Math.max(7, Math.round(180 * (1 - structural_failure_prob / 100)));
+    const raw = await getLiveDetection(
+      lat,
+      lng,
+      radiusKm * 1000
+    );
 
-  // Downstream impact
-  const downstream_population = Math.round(d.population * 0.08 * (height / 50));
-  const flood_wave_speed_kmh = Math.round(height * 1.8);
-  const inundation_area_km2 = Math.round(volume * height * 0.4);
+    const interpreted = interpretDetection(
+      raw,
+      radiusKm
+    );
 
-  // Warning signals to monitor
-  const warning_signals = [];
-  if (rainfall_factor > 0.7)        warning_signals.push({ severity: 'CRITICAL', signal: 'Rainfall saturation approaching capacity ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â pore pressure building' });
-  if (age_factor > 0.6)             warning_signals.push({ severity: 'HIGH', signal: 'Dam age exceeds median failure threshold ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â structural assessment required' });
-  if (inspection_factor > 0.5)      warning_signals.push({ severity: 'HIGH', signal: 'Inspection gap exceeds safe monitoring interval' });
-  if (height_factor > 0.5)          warning_signals.push({ severity: 'MEDIUM', signal: 'Dam height in upper risk category ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â seepage monitoring critical' });
-  if (volume_factor > 0.7)          warning_signals.push({ severity: 'HIGH', signal: 'Tailings volume approaching design capacity' });
-  if (warning_signals.length === 0) warning_signals.push({ severity: 'LOW', signal: 'No critical warning signals detected ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â continue routine monitoring' });
+    // ========================================================
+    // 2. TERRAIN
+    // ========================================================
 
-  // Satellite monitoring indicators
-  const satellite_indicators = [
-    { indicator: 'Dam wall deformation', method: 'InSAR satellite radar ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â millimetre precision', status: structural_failure_prob > 60 ? 'ANOMALY DETECTED' : 'NORMAL', value: `${(structural_failure_prob * 0.02).toFixed(2)}mm/month settlement` },
-    { indicator: 'Seepage zones', method: 'Sentinel-2 moisture index analysis', status: rainfall_factor > 0.6 ? 'ELEVATED' : 'NORMAL', value: `Moisture anomaly: ${(rainfall_factor * 100).toFixed(0)}% above baseline` },
-    { indicator: 'Downstream water quality', method: 'IoT sensor network + spectral analysis', status: d.turbidity_ntu > 200 ? 'CONTAMINATED' : 'ACCEPTABLE', value: `Turbidity ${d.turbidity_ntu} NTU` },
-    { indicator: 'Vegetation stress around dam', method: 'NDVI change detection', status: structural_failure_prob > 50 ? 'STRESS DETECTED' : 'NORMAL', value: `NDVI: ${(0.45 - structural_failure_prob * 0.003).toFixed(2)}` },
-  ];
+    const point = ee.Geometry.Point([
+      lng,
+      lat
+    ]);
 
-  const risk_level = structural_failure_prob > 70 ? 'CRITICAL' :
-                     structural_failure_prob > 50 ? 'HIGH' :
-                     structural_failure_prob > 30 ? 'MEDIUM' : 'LOW';
+    const area = point.buffer(
+      radiusKm * 1000
+    );
 
-  res.json({
-    dam_name: dam,
-    region: r,
-    risk_level,
-    failure_probability_pct: Math.round(structural_failure_prob * 10) / 10,
-    days_to_critical_condition: days_to_critical,
-    algorithm: 'ICOLD Statistical Failure Model + Satellite Structural Monitoring',
+    const dem = ee.Image(
+      "USGS/SRTMGL1_003"
+    );
 
-    structural_factors: {
-      age_risk_factor: Math.round(age_factor * 100),
-      height_risk_factor: Math.round(height_factor * 100),
-      rainfall_saturation_factor: Math.round(rainfall_factor * 100),
-      inspection_gap_factor: Math.round(inspection_factor * 100),
-      volume_risk_factor: Math.round(volume_factor * 100),
-    },
+    const slope = ee.Terrain
+      .slope(dem)
+      .rename("slope");
 
-    downstream_impact: {
-      population_at_risk: downstream_population,
-      flood_wave_speed_kmh,
-      inundation_area_km2,
-      warning_time_minutes: Math.round((10 / flood_wave_speed_kmh) * 60),
-      comparable_disaster: 'Brumadinho, Brazil 2019 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 270 deaths, USD 7 billion damage',
-    },
+    // ========================================================
+    // 3. RAINFALL - LAST 30 DAYS
+    // ========================================================
 
-    warning_signals,
-    satellite_indicators,
+    const now = ee.Date(Date.now());
 
-    immediate_actions: risk_level === 'CRITICAL' ? [
-      'EVACUATE downstream communities within 5km ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â do not wait for confirmation',
-      'Emergency structural inspection within 24 hours by certified geotechnical engineer',
-      'Notify Ghana EPA Emergency Response Unit immediately',
-      'Install emergency piezometers to monitor pore water pressure',
-      'Reduce tailings discharge rate by 50% immediately',
-    ] : risk_level === 'HIGH' ? [
-      'Schedule emergency structural inspection within 7 days',
-      'Increase seepage monitoring frequency to daily readings',
-      'Prepare downstream evacuation plan and community notification system',
-      'Review and activate emergency spillway capacity',
-    ] : [
-      'Continue routine monthly monitoring',
-      'Schedule next inspection within 90 days',
-      'Maintain community early warning notification system',
-    ],
+    const start30 = now.advance(
+      -30,
+      "day"
+    );
 
-    monitoring_protocol: {
-      satellite_frequency: 'Every 5 days ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Sentinel-1 InSAR + Sentinel-2 optical',
-      iot_sensors_required: ['Piezometers', 'Seepage measurement weirs', 'Inclinometers', 'Settlement plates', 'Rain gauges'],
-      inspection_interval_days: Math.max(30, Math.round(90 * (1 - structural_failure_prob / 100))),
-    },
-  });
-});
+    const rainfall30Image = ee.ImageCollection(
+      "UCSB-CHG/CHIRPS/DAILY"
+    )
+      .filterBounds(area)
+      .filterDate(
+        start30,
+        now
+      )
+      .select(
+        "precipitation"
+      )
+      .sum()
+      .rename(
+        "rain30"
+      );
+
+    // ========================================================
+    // 4. EARTH ENGINE TERRAIN + RAINFALL STATS
+    // ========================================================
+
+    const earthStats = ee.Dictionary({
+
+      slope_mean:
+        slope.reduceRegion({
+          reducer: ee.Reducer.mean(),
+          geometry: area,
+          scale: 30,
+          maxPixels: 1e8
+        }).get("slope"),
+
+      slope_max:
+        slope.reduceRegion({
+          reducer: ee.Reducer.max(),
+          geometry: area,
+          scale: 30,
+          maxPixels: 1e8
+        }).get("slope"),
+
+      elev_min:
+        dem.reduceRegion({
+          reducer: ee.Reducer.min(),
+          geometry: area,
+          scale: 30,
+          maxPixels: 1e8
+        }).get("elevation"),
+
+      elev_max:
+        dem.reduceRegion({
+          reducer: ee.Reducer.max(),
+          geometry: area,
+          scale: 30,
+          maxPixels: 1e8
+        }).get("elevation"),
+
+      rainfall_30d:
+        rainfall30Image.reduceRegion({
+          reducer: ee.Reducer.mean(),
+          geometry: area,
+          scale: 5000,
+          maxPixels: 1e8
+        }).get("rain30")
+
+    });
+
+    const earth = await new Promise(
+      (resolve, reject) => {
+
+        ee.data.computeValue(
+          earthStats,
+          (result, error) => {
+
+            if (error) {
+              reject(
+                new Error(error)
+              );
+            }
+            else {
+              resolve(
+                result || {}
+              );
+            }
+
+          }
+        );
+
+      }
+    );
+
+    // ========================================================
+    // 5. OBSERVED SATELLITE VARIABLES
+    // ========================================================
+
+    const ndvi = Number(
+      raw.ndvi_mean || 0
+    );
+
+    const ndviChange = Number(
+      raw.ndvi_change_mean || 0
+    );
+
+    const bsi = Number(
+      raw.bsi_mean || 0
+    );
+
+    const bsiChange = Number(
+      raw.bsi_change_mean || 0
+    );
+
+    // raw.water_pct is fraction 0-1
+    const waterPct = Number(
+      raw.water_pct || 0
+    ) * 100;
+
+    const slopeMean = Number(
+      earth.slope_mean || 0
+    );
+
+    const slopeMax = Number(
+      earth.slope_max || 0
+    );
+
+    const elevationMin = Number(
+      earth.elev_min || 0
+    );
+
+    const elevationMax = Number(
+      earth.elev_max || 0
+    );
+
+    const elevationRange = Math.max(
+      0,
+      elevationMax - elevationMin
+    );
+
+    const rainfall30 = Number(
+      earth.rainfall_30d || 0
+    );
+
+    // ========================================================
+    // 6. OPTIONAL InSAR INPUT
+    //
+    // We only use InSAR when an actual processed displacement
+    // value is supplied.
+    // ========================================================
+
+    const suppliedInsar =
+      body.insar_mm_30d === undefined ||
+      body.insar_mm_30d === null ||
+      body.insar_mm_30d === ""
+        ? null
+        : Number(
+            body.insar_mm_30d
+          );
+
+    const hasInsar = Number.isFinite(
+      suppliedInsar
+    );
+
+    // ========================================================
+    // 7. NORMALISED INSTABILITY FACTORS
+    // ========================================================
+
+    const slopeRisk = clamp(
+      (slopeMax - 15) / 35
+    );
+
+    const reliefRisk = clamp(
+      elevationRange / 150
+    );
+
+    const rainfallRisk = clamp(
+      rainfall30 / 300
+    );
+
+    const exposedEarthRisk = clamp(
+      Math.max(
+        0,
+        bsiChange
+      ) / 0.20
+    );
+
+    const vegetationLossRisk = clamp(
+      Math.max(
+        0,
+        -ndviChange
+      ) / 0.25
+    );
+
+    const waterRisk = clamp(
+      waterPct / 20
+    );
+
+    const bareSurfaceRisk = clamp(
+      (bsi + 0.15) / 0.40
+    );
+
+    const insarRisk =
+      hasInsar
+        ? clamp(
+            Math.abs(
+              suppliedInsar
+            ) / 25
+          )
+        : 0;
+
+    // ========================================================
+    // 8. CURRENT INSTABILITY INDEX
+    // ========================================================
+
+    let instabilityIndex;
+
+    if (hasInsar) {
+
+      instabilityIndex =
+        slopeRisk * 0.22 +
+        reliefRisk * 0.08 +
+        rainfallRisk * 0.13 +
+        exposedEarthRisk * 0.12 +
+        vegetationLossRisk * 0.10 +
+        waterRisk * 0.08 +
+        bareSurfaceRisk * 0.07 +
+        insarRisk * 0.20;
+
+    }
+    else {
+
+      instabilityIndex =
+        slopeRisk * 0.28 +
+        reliefRisk * 0.10 +
+        rainfallRisk * 0.17 +
+        exposedEarthRisk * 0.16 +
+        vegetationLossRisk * 0.12 +
+        waterRisk * 0.09 +
+        bareSurfaceRisk * 0.08;
+
+    }
+
+    instabilityIndex = clamp(
+      instabilityIndex
+    );
+
+    // ========================================================
+    // 9. SHORT-TERM ACUTE FACTORS
+    // ========================================================
+
+    const acuteFactors = [
+      rainfallRisk,
+      exposedEarthRisk,
+      vegetationLossRisk
+    ];
+
+    if (hasInsar) {
+      acuteFactors.push(
+        insarRisk
+      );
+    }
+
+    const acuteRisk =
+      acuteFactors.reduce(
+        (sum, value) =>
+          sum + value,
+        0
+      ) /
+      acuteFactors.length;
+
+    // ========================================================
+    // 10. 7 / 30 / 90 DAY SCREENING HORIZONS
+    // ========================================================
+
+    const raw7 =
+      clamp(
+        instabilityIndex * 0.78 +
+        acuteRisk * 0.22
+      ) * 100;
+
+    const raw30 =
+      clamp(
+        instabilityIndex * 0.88 +
+        acuteRisk * 0.12
+      ) * 100;
+
+    const raw90 =
+      clamp(
+        instabilityIndex
+      ) * 100;
+
+    const risk7 = Math.round(
+      raw7 * 10
+    ) / 10;
+
+    const risk30 = Math.round(
+      Math.max(
+        raw7,
+        raw30
+      ) * 10
+    ) / 10;
+
+    const risk90 = Math.round(
+      Math.max(
+        raw7,
+        raw30,
+        raw90
+      ) * 10
+    ) / 10;
+
+    const level = score =>
+      score >= 70
+        ? "CRITICAL"
+        : score >= 50
+          ? "HIGH"
+          : score >= 30
+            ? "MODERATE"
+            : "LOW";
+
+    // ========================================================
+    // 11. DOMINANT DRIVERS
+    // ========================================================
+
+    const drivers = [
+
+      [
+        "Pit-wall slope",
+        slopeRisk
+      ],
+
+      [
+        "30-day rainfall",
+        rainfallRisk
+      ],
+
+      [
+        "Fresh exposed earth",
+        exposedEarthRisk
+      ],
+
+      [
+        "Vegetation loss",
+        vegetationLossRisk
+      ],
+
+      [
+        "Terrain relief",
+        reliefRisk
+      ],
+
+      [
+        "Surface water",
+        waterRisk
+      ],
+
+      [
+        "Bare surface",
+        bareSurfaceRisk
+      ]
+
+    ];
+
+    if (hasInsar) {
+
+      drivers.push([
+        "InSAR displacement",
+        insarRisk
+      ]);
+
+    }
+
+    const dominantFactors = drivers
+      .sort(
+        (a, b) =>
+          b[1] - a[1]
+      )
+      .slice(
+        0,
+        5
+      )
+      .map(
+        item => ({
+          factor:
+            item[0],
+
+          severity_pct:
+            Math.round(
+              item[1] * 100
+            )
+        })
+      );
+
+    // ========================================================
+    // 12. RECOMMENDATION
+    // ========================================================
+
+    const currentLevel = level(
+      risk7
+    );
+
+    let recommendation;
+
+    if (
+      currentLevel ===
+      "CRITICAL"
+    ) {
+
+      recommendation =
+        "Critical instability screening signal. Urgent inspection by a qualified geotechnical engineer is recommended. Restrict hazardous pit-wall access pending professional assessment.";
+
+    }
+    else if (
+      currentLevel ===
+      "HIGH"
+    ) {
+
+      recommendation =
+        "High instability screening signal. Arrange urgent field inspection and increase deformation, rainfall and pit-wall monitoring.";
+
+    }
+    else if (
+      currentLevel ===
+      "MODERATE"
+    ) {
+
+      recommendation =
+        "Moderate instability screening signal. Increase monitoring and inspect drainage, cracks, wall geometry and recent excavation changes.";
+
+    }
+    else {
+
+      recommendation =
+        "Low current satellite screening signal. Continue routine monitoring because satellite observations cannot rule out local geotechnical failure.";
+
+    }
+
+    // ========================================================
+    // 13. RESPONSE
+    // ========================================================
+
+    return res.json({
+
+      ok: true,
+
+      module:
+        "TerraGuard AI Pit Instability Early Warning",
+
+      location: {
+
+        name:
+          pitName,
+
+        lat:
+          lat,
+
+        lng:
+          lng,
+
+        radius_km:
+          radiusKm
+      },
+
+      forecast_windows: {
+
+        days_7: {
+
+          instability_risk_score_pct:
+            risk7,
+
+          level:
+            level(
+              risk7
+            )
+        },
+
+        days_30: {
+
+          instability_risk_score_pct:
+            risk30,
+
+          level:
+            level(
+              risk30
+            )
+        },
+
+        days_90: {
+
+          instability_risk_score_pct:
+            risk90,
+
+          level:
+            level(
+              risk90
+            )
+        }
+
+      },
+
+      current_instability_index_pct:
+        Math.round(
+          instabilityIndex *
+          1000
+        ) / 10,
+
+      satellite_observations: {
+
+        ndvi_mean:
+          Math.round(
+            ndvi *
+            1000
+          ) / 1000,
+
+        ndvi_change:
+          Math.round(
+            ndviChange *
+            1000
+          ) / 1000,
+
+        bsi_mean:
+          Math.round(
+            bsi *
+            1000
+          ) / 1000,
+
+        bsi_change:
+          Math.round(
+            bsiChange *
+            1000
+          ) / 1000,
+
+        water_coverage_pct:
+          Math.round(
+            waterPct *
+            10
+          ) / 10,
+
+        slope_mean_deg:
+          Math.round(
+            slopeMean *
+            10
+          ) / 10,
+
+        slope_max_deg:
+          Math.round(
+            slopeMax *
+            10
+          ) / 10,
+
+        elevation_range_m:
+          Math.round(
+            elevationRange
+          ),
+
+        rainfall_30d_mm:
+          Math.round(
+            rainfall30 *
+            10
+          ) / 10,
+
+        insar_displacement_30d_mm:
+          hasInsar
+            ? suppliedInsar
+            : null
+
+      },
+
+      dominant_factors:
+        dominantFactors,
+
+      source_data: [
+        "Sentinel-2",
+        "SRTM DEM",
+        "CHIRPS rainfall",
+        ...(
+          hasInsar
+            ? [
+                "Processed Sentinel-1 InSAR"
+              ]
+            : []
+        )
+      ],
+
+      mining_context:
+        interpreted?.mining_detection ||
+        null,
+
+      recommendation:
+        recommendation,
+
+      warning:
+        "This is an early-warning instability screening score, not a guaranteed collapse probability or exact failure date.",
+
+      safety_note:
+        "Do not use this output alone for mine-entry, evacuation or life-safety decisions. High-risk results require field confirmation by qualified geotechnical professionals.",
+
+      timestamp:
+        new Date()
+          .toISOString()
+
+    });
+
+  }
+  catch (error) {
+
+    console.error(
+      "Pit instability error:",
+      error
+    );
+
+    return res
+      .status(500)
+      .json({
+        ok: false,
+        error:
+          error.message
+      });
+
+  }
+
+}
+
+app.post(
+  "/pit-collapse-risk",
+  pitCollapseRiskHandler
+);
+
+// Keep old route working temporarily
+app.post(
+  "/dam-risk",
+  pitCollapseRiskHandler
+);
+
 
 // ============================================================
 // FEATURE 3: PARAMETRIC CROP INSURANCE
@@ -5080,6 +5687,102 @@ app.get("/monitoring/ghana-history", (req, res) => {
   });
 });
 
+
+
+// ============================================================
+// TERRAGUARD_PRODUCTION_MONITOR_START
+// Stage-1 automatic monitoring.
+// Starts autoMonitor.js beside this API process so both processes
+// share the same runtime state directory.
+// ============================================================
+
+function startTerraGuardProductionMonitor() {
+
+  if (
+    process.env.TERRAGUARD_AUTO_MONITOR === "false"
+  ) {
+    console.log(
+      "[TerraGuard Monitor] Disabled by TERRAGUARD_AUTO_MONITOR=false"
+    );
+    return;
+  }
+
+  try {
+
+    const { fork } = require("child_process");
+    const path = require("path");
+
+    const monitorPath =
+      path.join(
+        __dirname,
+        "autoMonitor.js"
+      );
+
+    const child = fork(
+      monitorPath,
+      [],
+      {
+        cwd: __dirname,
+
+        env: {
+          ...process.env,
+
+          // Monitor talks to the API running in the same
+          // Render service.
+          TERRAGUARD_BACKEND:
+            process.env.TERRAGUARD_INTERNAL_BACKEND ||
+            `http://127.0.0.1:${process.env.PORT || 5000}`
+        },
+
+        stdio: [
+          "ignore",
+          "inherit",
+          "inherit",
+          "ipc"
+        ]
+      }
+    );
+
+    console.log(
+      `[TerraGuard Monitor] Started PID ${child.pid}`
+    );
+
+    child.on(
+      "exit",
+      (code, signal) => {
+
+        console.error(
+          `[TerraGuard Monitor] exited code=${code} signal=${signal}`
+        );
+
+      }
+    );
+
+    child.on(
+      "error",
+      error => {
+
+        console.error(
+          "[TerraGuard Monitor] child error:",
+          error.message
+        );
+
+      }
+    );
+
+  }
+  catch (error) {
+
+    console.error(
+      "[TerraGuard Monitor] could not start:",
+      error.message
+    );
+
+  }
+
+}
+
+
 app.listen(PORT, () => {
   console.log('');
   console.log('  QGIF Intelligence Server v6.1');
@@ -5110,4 +5813,12 @@ app.listen(PORT, () => {
 
 
 
+
+
+
+// Start the autonomous monitor only after the API has had time
+// to bind to its port.
+setTimeout(() => {
+  startTerraGuardProductionMonitor();
+}, 15000);
 

@@ -650,7 +650,7 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
               <Tooltip direction="top" className="qgif-tooltip"><b style={{color:getRiskColor(data.risk)}}>{name}</b><br/>Risk: <b>{data.risk}</b> Ãƒâ€šÃ‚Â· Sites: <b>{data.sites}</b><br/>Mercury: <b>{data.mercury} mg/L</b><br/><span style={{color:CYAN,fontSize:10}}>Click for full analysis</span></Tooltip>
             </Marker>
           ))}
-          {showTowns&&GHANA_TOWNS.map(t=>(<Marker key={t.name} position={[t.lat,t.lng]} icon={makeTownIcon(t.type,t.name)} eventHandlers={{click:()=>onCoordClick(t.lat,t.lng,t.name)}}><Tooltip direction="top" className="qgif-tooltip"><b>{t.name}</b><br/>Pop: {t.pop.toLocaleString()}<br/>{t.region}</Tooltip></Marker>))}
+          {/* Town labels supplied by basemap - no hardcoded duplicate labels */}
           {false&&showHotspots&&MINING_HOTSPOTS.map((h,i)=>(<Marker key={i} position={[h.lat,h.lng]} icon={makeHotspotIcon(h.severity)} eventHandlers={{click:()=>onCoordClick(h.lat,h.lng,h.name)}}><Tooltip direction="top" className="qgif-hotspot"><b style={{color:RED}}>{h.name}</b><br/>Severity: {h.severity}/10<br/>{h.desc}</Tooltip></Marker>))}
 
                     {/* GHANA AUTOMATIC MINING HOTSPOTS */}
@@ -1259,1271 +1259,461 @@ function LawyerTab({lawyerData,lawyerLoading,runLawyer}){
 }
 
 function DamTab({damData,damLoading,runDam}){
-  const [form,setForm]=useState({region:"Western Region",damName:"",damAge:15,heightMeters:45,tailingsVolumeMCubic:12,lastInspectionDays:180,rainfallLast30Days:150});
-  const update=(k,v)=>setForm(f=>({...f,[k]:v}));
+
+  const [form,setForm]=useState({
+    pitName:"Tarkwa Mining Pit",
+    lat:5.31,
+    lng:-1.99,
+    radius:1.5,
+    insar_mm_30d:""
+  });
+
+  const update=(key,value)=>
+    setForm(prev=>({
+      ...prev,
+      [key]:value
+    }));
+
+  const riskColor=(level)=>
+    level==="CRITICAL"
+      ? RED
+      : level==="HIGH"
+        ? AMBER
+        : level==="MODERATE"
+          ? "#F6C945"
+          : GREEN;
+
   return(
-    <div style={{width:"100%",height:"100%",overflowY:"scroll",padding:20,background:BG}}>
-      <div style={{fontFamily:FH,fontSize:20,marginBottom:6,color:TEXT,fontWeight:"normal"}}>Dam Collapse Risk Predictor</div>
-      <p style={{fontFamily:FB,fontSize:13,color:MUTED,lineHeight:1.7,marginBottom:16}}>ICOLD statistical failure model. Predicts collapse 90 days before failure.</p>
+
+    <div style={{
+      width:"100%",
+      height:"100%",
+      overflowY:"auto",
+      padding:20,
+      background:BG
+    }}>
+
+      <div style={{
+        fontFamily:FH,
+        fontSize:22,
+        color:TEXT,
+        marginBottom:5
+      }}>
+        Pit Instability Early Warning
+      </div>
+
+      <div style={{
+        fontFamily:FB,
+        fontSize:12,
+        color:MUTED,
+        lineHeight:1.7,
+        marginBottom:16
+      }}>
+        TerraGuard AI screens mining pits using Sentinel-2
+        surface change, terrain slope, rainfall and optional
+        processed Sentinel-1 InSAR displacement.
+      </div>
+
       <Card>
-        <div style={{marginBottom:10}}>
-          <Label text="REGION"/>
-          <select value={form.region} onChange={e=>update("region",e.target.value)} style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,fontFamily:FB}}>
-            {REGIONS.map(r=><option key={r.name} value={r.name}>{r.name}</option>)}
-          </select>
+
+        <div style={{
+          display:"grid",
+          gridTemplateColumns:
+            "repeat(auto-fit,minmax(180px,1fr))",
+          gap:10
+        }}>
+
+          <div>
+            <Label text="PIT / LOCATION"/>
+            <input
+              type="text"
+              value={form.pitName}
+              onChange={e=>
+                update(
+                  "pitName",
+                  e.target.value
+                )
+              }
+              style={{
+                width:"100%",
+                background:P2,
+                border:`1px solid ${BORDER}`,
+                borderRadius:7,
+                padding:"9px 10px",
+                color:TEXT
+              }}
+            />
+          </div>
+
+          <div>
+            <Label text="LATITUDE"/>
+            <input
+              type="number"
+              step="0.0001"
+              value={form.lat}
+              onChange={e=>
+                update(
+                  "lat",
+                  Number(
+                    e.target.value
+                  )
+                )
+              }
+              style={{
+                width:"100%",
+                background:P2,
+                border:`1px solid ${BORDER}`,
+                borderRadius:7,
+                padding:"9px 10px",
+                color:TEXT
+              }}
+            />
+          </div>
+
+          <div>
+            <Label text="LONGITUDE"/>
+            <input
+              type="number"
+              step="0.0001"
+              value={form.lng}
+              onChange={e=>
+                update(
+                  "lng",
+                  Number(
+                    e.target.value
+                  )
+                )
+              }
+              style={{
+                width:"100%",
+                background:P2,
+                border:`1px solid ${BORDER}`,
+                borderRadius:7,
+                padding:"9px 10px",
+                color:TEXT
+              }}
+            />
+          </div>
+
+          <div>
+            <Label text="RADIUS KM"/>
+            <input
+              type="number"
+              step="0.1"
+              value={form.radius}
+              onChange={e=>
+                update(
+                  "radius",
+                  Number(
+                    e.target.value
+                  )
+                )
+              }
+              style={{
+                width:"100%",
+                background:P2,
+                border:`1px solid ${BORDER}`,
+                borderRadius:7,
+                padding:"9px 10px",
+                color:TEXT
+              }}
+            />
+          </div>
+
+          <div>
+            <Label text="INSAR 30-DAY DISPLACEMENT MM - OPTIONAL"/>
+            <input
+              type="number"
+              step="0.1"
+              value={form.insar_mm_30d}
+              placeholder="Leave blank if unavailable"
+              onChange={e=>
+                update(
+                  "insar_mm_30d",
+                  e.target.value
+                )
+              }
+              style={{
+                width:"100%",
+                background:P2,
+                border:`1px solid ${BORDER}`,
+                borderRadius:7,
+                padding:"9px 10px",
+                color:TEXT
+              }}
+            />
+          </div>
+
         </div>
-        <div style={{marginBottom:10}}>
-          <Label text="DAM NAME"/>
-          <input value={form.damName} onChange={e=>update("damName",e.target.value)} placeholder="e.g. Bogoso Tailings Dam" style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,outline:"none",fontFamily:FB}}/>
-        </div>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
-          {[["Dam Age (years)","damAge"],["Height (metres)","heightMeters"],["Tailings Volume (MmÃƒâ€šÃ‚Â³)","tailingsVolumeMCubic"],["Inspection Gap (days)","lastInspectionDays"],["Rainfall (mm/30d)","rainfallLast30Days"]].map(([label,key])=>(
-            <div key={key}>
-              <Label text={label.toUpperCase()}/>
-              <input type="number" value={form[key]} onChange={e=>update(key,Number(e.target.value))} style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,outline:"none",fontFamily:FB}}/>
-            </div>
-          ))}
-        </div>
-        <button onClick={()=>runDam(form)} disabled={damLoading} style={{width:"100%",padding:"12px",borderRadius:8,border:"none",background:`linear-gradient(135deg,${AMBER},#CC6600)`,color:"white",fontSize:14,fontFamily:FB,fontWeight:600,cursor:"pointer",opacity:damLoading?.7:1}}>
-          {damLoading?"Analysing...":"Run Collapse Risk Analysis"}
+
+        <button
+          onClick={()=>
+            runDam(form)
+          }
+          disabled={damLoading}
+          style={{
+            width:"100%",
+            marginTop:14,
+            padding:"12px",
+            border:"none",
+            borderRadius:8,
+            background:
+              `linear-gradient(135deg,${RED},#9F1D1D)`,
+            color:"#fff",
+            fontWeight:700,
+            cursor:"pointer",
+            opacity:
+              damLoading
+                ? .65
+                : 1
+          }}
+        >
+          {
+            damLoading
+              ? "Analysing satellite, terrain and rainfall..."
+              : "Run Pit Instability Forecast"
+          }
         </button>
+
       </Card>
-      {damLoading&&<Spinner label="Running ICOLD structural failure model..."/>}
-      {!damLoading&&damData&&!damData._error&&(
-        <div>
-          <Card color={(SEV_C[damData.risk_level]||BORDER)+"44"}>
-            <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}>
-              <div>
-                <Label text={`FAILURE RISK ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${(damData.dam_name||"").toUpperCase()}`}/>
-                <div style={{fontFamily:FH,fontSize:52,color:SEV_C[damData.risk_level]||AMBER,lineHeight:1,fontWeight:"normal"}}>{damData.failure_probability_pct}%</div>
-              </div>
-              <div style={{textAlign:"right"}}>
-                <Tag label={damData.risk_level} color={SEV_C[damData.risk_level]} bg={SEV_BG[damData.risk_level]}/>
-                <div style={{fontFamily:FM,fontSize:11,color:RED,marginTop:10,fontWeight:600}}>{damData.days_to_critical_condition} days to critical</div>
-              </div>
+
+      {
+        damLoading &&
+        <Spinner
+          label="Running TerraGuard pit-instability screening..."
+        />
+      }
+
+      {
+        !damLoading &&
+        damData?._error &&
+        (
+          <Card color={RED+"44"}>
+            <div style={{
+              color:RED
+            }}>
+              {damData._error}
             </div>
           </Card>
-          <Card>
-            <Label text="STRUCTURAL FACTORS"/>
-            {damData.structural_factors&&Object.entries(damData.structural_factors).map(([k,v])=>(
-              <div key={k} style={{marginBottom:10}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
-                  <span style={{fontFamily:FB,fontSize:12,color:TEXT}}>{k.replace(/_/g," ")}</span>
-                  <span style={{fontFamily:FB,fontSize:14,fontWeight:700,color:v>70?RED:v>40?AMBER:GREEN}}>{v}</span>
-                </div>
-                <div style={{height:5,background:"rgba(255,255,255,.04)",borderRadius:3,overflow:"hidden"}}>
-                  <div style={{height:"100%",width:`${v}%`,background:v>70?RED:v>40?AMBER:GREEN}}/>
-                </div>
-              </div>
-            ))}
-          </Card>
-          <Card color={RED+"33"}>
-            <Label text="DOWNSTREAM IMPACT" color={RED}/>
-            <MetricGrid items={[["POPULATION AT RISK",damData.downstream_impact?.population_at_risk?.toLocaleString(),RED],["FLOOD SPEED",`${damData.downstream_impact?.flood_wave_speed_kmh} km/h`,AMBER],["WARNING TIME",`${damData.downstream_impact?.warning_time_minutes} min`,RED]]}/>
-            <InfoBox label="COMPARABLE DISASTER" value={damData.downstream_impact?.comparable_disaster} color={RED}/>
-          </Card>
-          <Card>
-            <Label text="WARNING SIGNALS"/>
-            {(damData.warning_signals||[]).map((w,i)=>(
-              <div key={i} style={{display:"flex",gap:8,padding:"8px 12px",background:P2,borderRadius:7,marginBottom:6}}>
-                <Tag label={w.severity} color={SEV_C[w.severity]||AMBER}/>
-                <span style={{fontFamily:FB,fontSize:12,color:TEXT,lineHeight:1.6}}>{w.signal}</span>
-              </div>
-            ))}
-          </Card>
-          <Card>
-            <Label text="SATELLITE MONITORING"/>
-            {(damData.satellite_indicators||[]).map((s,i)=>(
-              <div key={i} style={{background:P2,borderRadius:7,padding:"10px 12px",marginBottom:8}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
-                  <span style={{fontFamily:FB,fontSize:13,color:TEXT}}>{s.indicator}</span>
-                  <Tag label={s.status} color={s.status.includes("DETECTED")||s.status.includes("CONTAMINATED")?RED:s.status==="ELEVATED"?AMBER:GREEN}/>
-                </div>
-                <div style={{fontFamily:FM,fontSize:10,color:MUTED,marginBottom:2}}>{s.method}</div>
-                <div style={{fontFamily:FB,fontSize:11,color:CYAN}}>{s.value}</div>
-              </div>
-            ))}
-          </Card>
-          <Card color={damData.risk_level==="CRITICAL"?RED+"33":GREEN+"22"}>
-            <Label text="IMMEDIATE ACTIONS" color={damData.risk_level==="CRITICAL"?RED:GREEN}/>
-            <BulletList items={damData.immediate_actions} color={damData.risk_level==="CRITICAL"?RED:GREEN} icon={damData.risk_level==="CRITICAL"?"!":"ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“"}/>
-          </Card>
-        </div>
-      )}
-    </div>
-  );
-}
+        )
+      }
 
-function InsuranceTab({insuranceData,insuranceLoading,runInsurance}){
-  const [form,setForm]=useState({region:"Western Region",cropType:"cocoa",farmSizeHectares:2});
-  const update=(k,v)=>setForm(f=>({...f,[k]:v}));
-  return(
-    <div style={{width:"100%",height:"100%",overflowY:"scroll",padding:20,background:BG}}>
-      <div style={{fontFamily:FH,fontSize:20,marginBottom:6,color:TEXT,fontWeight:"normal"}}>Parametric Crop Insurance Engine</div>
-      <p style={{fontFamily:FB,fontSize:13,color:MUTED,lineHeight:1.7,marginBottom:16}}>Satellite-triggered insurance for Ghanaian farmers. No paperwork. Payout via mobile money within 48 hours.</p>
-      <Card>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:14}}>
-          <div>
-            <Label text="REGION"/>
-            <select value={form.region} onChange={e=>update("region",e.target.value)} style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,fontFamily:FB}}>
-              {REGIONS.map(r=><option key={r.name} value={r.name}>{r.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <Label text="CROP TYPE"/>
-            <select value={form.cropType} onChange={e=>update("cropType",e.target.value)} style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,fontFamily:FB}}>
-              {["cocoa","maize","cassava","yam","rice"].map(c=><option key={c} value={c}>{c.charAt(0).toUpperCase()+c.slice(1)}</option>)}
-            </select>
-          </div>
-          <div>
-            <Label text="FARM SIZE (HA)"/>
-            <input type="number" min={0.5} step={0.5} value={form.farmSizeHectares} onChange={e=>update("farmSizeHectares",Number(e.target.value))} style={{width:"100%",background:P2,border:`1px solid ${BORDER}`,borderRadius:7,padding:"8px 11px",color:TEXT,fontSize:13,outline:"none",fontFamily:FB}}/>
-          </div>
-        </div>
-        <button onClick={()=>runInsurance(form)} disabled={insuranceLoading} style={{width:"100%",padding:"12px",borderRadius:8,border:"none",background:`linear-gradient(135deg,${GREEN},#009944)`,color:"white",fontSize:14,fontFamily:FB,fontWeight:600,cursor:"pointer",opacity:insuranceLoading?.7:1}}>
-          {insuranceLoading?"Calculating...":"Calculate Insurance & Yield"}
-        </button>
-      </Card>
-      {insuranceLoading&&<Spinner label="Running satellite yield model..."/>}
-      {!insuranceLoading&&insuranceData&&!insuranceData._error&&(
-        <div>
-          <Card color={GREEN+"33"}>
-            <Label text={`POLICY ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${insuranceData.crop_type?.toUpperCase()} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${insuranceData.farm_size_ha} HA`}/>
-            <div style={{fontFamily:FM,fontSize:10,color:CYAN,marginBottom:12}}>Policy ID: {insuranceData.policy_id}</div>
-            <MetricGrid items={[["YIELD LOSS",`${insuranceData.yield_assessment?.yield_loss_pct}%`,RED],["EXPECTED YIELD",`${insuranceData.yield_assessment?.expected_yield_this_season_kg?.toLocaleString()} kg`,GREEN],["NORMAL YIELD",`${insuranceData.yield_assessment?.normal_yield_kg_ha} kg/ha`,CYAN]]}/>
-          </Card>
-          <Card>
-            <Label text="FINANCIAL ASSESSMENT"/>
-            <MetricGrid items={[["NORMAL REVENUE",`GHS ${insuranceData.financial_assessment?.normal_revenue_ghs?.toLocaleString()}`,CYAN],["REVENUE LOSS",`GHS ${insuranceData.financial_assessment?.revenue_loss_ghs?.toLocaleString()}`,RED],["INSURANCE PAYOUT",`GHS ${insuranceData.financial_assessment?.insurance_payout_ghs?.toLocaleString()}`,GREEN]]}/>
-            <div style={{background:`${insuranceData.payout_conditions?.payout_will_occur?GREEN:AMBER}0a`,border:`1px solid ${insuranceData.payout_conditions?.payout_will_occur?GREEN:AMBER}22`,borderRadius:8,padding:"11px 13px"}}>
-              <Label text="PAYOUT STATUS" color={insuranceData.payout_conditions?.payout_will_occur?GREEN:AMBER}/>
-              <div style={{fontFamily:FB,fontSize:13,color:TEXT}}>{insuranceData.payout_conditions?.payout_will_occur?"ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ PAYOUT WILL OCCUR ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â "+insuranceData.payout_conditions?.payout_timeline:"No payout ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â yield loss below threshold"}</div>
-            </div>
-          </Card>
-          <Card>
-            <Label text="SATELLITE TRIGGERS"/>
-            {(insuranceData.satellite_triggers||[]).map((t,i)=>(
-              <div key={i} style={{background:P2,borderRadius:8,padding:"11px 13px",marginBottom:10}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
-                  <span style={{fontFamily:FB,fontSize:13,fontWeight:600,color:TEXT}}>{t.trigger}</span>
-                  <Tag label={t.current_status} color={t.current_status==="TRIGGERED"?RED:t.current_status==="NOT TRIGGERED"?GREEN:AMBER}/>
-                </div>
-                <div style={{fontFamily:FM,fontSize:10,color:MUTED,marginBottom:3}}>{t.satellite}</div>
-                <div style={{fontFamily:FB,fontSize:12,color:CYAN}}>{t.current_value}</div>
-              </div>
-            ))}
-          </Card>
-          <Card color={GREEN+"22"}>
-            <Label text="AGRONOMIC ADVICE" color={GREEN}/>
-            <InfoBox label="SOIL SAFETY" value={insuranceData.agronomic_advice?.soil_safety}/>
-            <InfoBox label="IRRIGATION" value={insuranceData.agronomic_advice?.irrigation_safety}/>
-            <InfoBox label="PLANTING CALENDAR" value={insuranceData.agronomic_advice?.planting_calendar}/>
-          </Card>
-        </div>
-      )}
-    </div>
-  );
-}
+      {
+        !damLoading &&
+        damData &&
+        !damData._error &&
+        damData.forecast_windows &&
+        (
 
-function AirTab({airData,airLoading,runAir}){
-  const [region,setRegion]=useState("Western Region");
-  const aqiColor=aqi=>aqi>150?RED:aqi>100?AMBER:aqi>50?"#F5C842":GREEN;
-  return(
-    <div style={{width:"100%",height:"100%",overflowY:"scroll",padding:20,background:BG}}>
-      <div style={{fontFamily:FH,fontSize:20,marginBottom:6,color:TEXT,fontWeight:"normal"}}>Real-Time Air Quality Alert System</div>
-      <p style={{fontFamily:FB,fontSize:13,color:MUTED,lineHeight:1.7,marginBottom:16}}>Mercury vapour, PM2.5, SO2 calculated from environmental data. SMS alerts in English and Twi.</p>
-      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>
-        {REGIONS.map(r=>(<button key={r.name} onClick={()=>setRegion(r.name)} style={{padding:"5px 12px",borderRadius:6,border:`1px solid ${region===r.name?CYAN:BORDER2}`,background:region===r.name?`${CYAN}10`:"transparent",color:region===r.name?CYAN:MUTED,cursor:"pointer",fontSize:12,fontFamily:FB}}>{r.name}</button>))}
-      </div>
-      <button onClick={()=>runAir(region)} disabled={airLoading} style={{width:"100%",padding:"12px",borderRadius:8,border:"none",background:`linear-gradient(135deg,${CYAN},#0099BB)`,color:BG,fontSize:14,fontFamily:FB,fontWeight:600,cursor:"pointer",marginBottom:20,opacity:airLoading?.7:1}}>
-        {airLoading?"Calculating...":"Run Air Quality Analysis"}
-      </button>
-      {airLoading&&<Spinner label="Calculating pollutants and generating alerts..."/>}
-      {!airLoading&&airData&&!airData._error&&(
-        <div>
-          <Card color={aqiColor(airData.aqi)+"44"}>
-            <div style={{display:"flex",justifyContent:"space-between",marginBottom:12}}>
-              <div>
-                <Label text={`AQI ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${(airData.region||"").toUpperCase()}`}/>
-                <div style={{fontFamily:FH,fontSize:52,color:aqiColor(airData.aqi),lineHeight:1,fontWeight:"normal"}}>{airData.aqi}</div>
-                <div style={{fontFamily:FB,fontSize:14,color:aqiColor(airData.aqi),marginTop:4,fontWeight:600}}>{airData.aqi_category}</div>
-              </div>
-              <div style={{textAlign:"right"}}>
-                <Tag label={airData.alert_level?.split("ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â")[0].trim()} color={aqiColor(airData.aqi)}/>
-                <div style={{fontFamily:FM,fontSize:10,color:MUTED,marginTop:8}}>Affected: {airData.affected_population?.toLocaleString()}</div>
-              </div>
-            </div>
-            <MetricGrid items={[["MERCURY VAPOUR",`${airData.pollutants?.mercury_vapour_ng_m3} ng/mÃƒâ€šÃ‚Â³`,RED,`${airData.pollutants?.mercury_times_over_who_limit}x WHO`],["PM2.5",`${airData.pollutants?.pm25_ugm3} ÃƒÅ½Ã‚Â¼g/mÃƒâ€šÃ‚Â³`,AMBER,`${airData.pollutants?.pm25_times_over_who_limit}x WHO`],["SO2",`${airData.pollutants?.so2_ugm3} ÃƒÅ½Ã‚Â¼g/mÃƒâ€šÃ‚Â³`,AMBER,"Industrial"]]}/>
-          </Card>
-          {(airData.health_impacts||[]).map((h,i)=>(
-            <Card key={i} color={RED+"33"}>
-              <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
-                <div style={{fontFamily:FH,fontSize:15,color:TEXT}}>{h.pollutant}</div>
-                <Tag label={`${h.times_over}x WHO`} color={RED}/>
-              </div>
-              <InfoBox label="HEALTH EFFECT" value={h.health_effect} color={RED}/>
-              <InfoBox label="MOST VULNERABLE" value={h.most_vulnerable} color={AMBER}/>
-              <InfoBox label="ACTION" value={h.recommendation} color={GREEN}/>
-            </Card>
-          ))}
-          <Card color={CYAN+"22"}>
-            <Label text="SMS ALERT ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ENGLISH"/>
-            <div style={{fontFamily:FM,fontSize:11,color:TEXT,background:P2,borderRadius:7,padding:"12px 14px",lineHeight:1.8,whiteSpace:"pre-line"}}>{airData.sms_alerts?.english}</div>
-          </Card>
-          <Card color={CYAN+"22"}>
-            <Label text="SMS ALERT ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â TWI"/>
-            <div style={{fontFamily:FM,fontSize:11,color:TEXT,background:P2,borderRadius:7,padding:"12px 14px",lineHeight:1.8,whiteSpace:"pre-line"}}>{airData.sms_alerts?.twi}</div>
-          </Card>
-          <Card>
-            <Label text="24-HOUR FORECAST"/>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8}}>
-              {(airData.forecast_24h||[]).map((f,i)=>(
-                <div key={i} style={{background:P2,borderRadius:8,padding:"10px 12px",textAlign:"center"}}>
-                  <div style={{fontFamily:FM,fontSize:9,color:MUTED,marginBottom:4}}>{f.time}</div>
-                  <div style={{fontFamily:FB,fontSize:18,fontWeight:700,color:aqiColor(f.predicted_aqi)}}>{f.predicted_aqi}</div>
-                  <div style={{fontFamily:FM,fontSize:9,color:aqiColor(f.predicted_aqi),marginTop:2}}>{f.category}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-      )}
-    </div>
-  );
-}
+          <>
 
-function CriminalTab({criminalData,criminalLoading,runCriminal}){
-  const [region,setRegion]=useState("Western Region");
-  return(
-    <div style={{width:"100%",height:"100%",overflowY:"scroll",padding:20,background:BG}}>
-      <div style={{fontFamily:FH,fontSize:20,marginBottom:6,color:TEXT,fontWeight:"normal"}}>Criminal Network Analysis</div>
-      <p style={{fontFamily:FB,fontSize:13,color:MUTED,lineHeight:1.7,marginBottom:16}}>Quantum graph analysis maps illegal mining criminal networks. From site operators to financiers to international gold traders.</p>
-      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:16}}>
-        {REGIONS.map(r=>(<button key={r.name} onClick={()=>setRegion(r.name)} style={{padding:"5px 12px",borderRadius:6,border:`1px solid ${region===r.name?CYAN:BORDER2}`,background:region===r.name?`${CYAN}10`:"transparent",color:region===r.name?CYAN:MUTED,cursor:"pointer",fontSize:12,fontFamily:FB}}>{r.name}</button>))}
-      </div>
-      <button onClick={()=>runCriminal(region)} disabled={criminalLoading} style={{width:"100%",padding:"12px",borderRadius:8,border:"none",background:`linear-gradient(135deg,${PURPLE},#6600BB)`,color:"white",fontSize:14,fontFamily:FB,fontWeight:600,cursor:"pointer",marginBottom:20,opacity:criminalLoading?.7:1}}>
-        {criminalLoading?"Mapping network...":"Run Criminal Network Analysis"}
-      </button>
-      {criminalLoading&&<Spinner label="Running quantum graph analysis..."/>}
-      {!criminalLoading&&criminalData&&!criminalData._error&&(
-        <div>
-          <Card color={PURPLE+"44"}>
-            <Label text={`CRIMINAL NETWORK ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ${(criminalData.region||"").toUpperCase()}`}/>
-            <MetricGrid items={[["OPERATORS",criminalData.network_summary?.total_operators_estimated,RED],["GOLD/MONTH",`${criminalData.network_summary?.gold_extracted_kg_per_month} kg`,AMBER],["REVENUE",`GHS ${criminalData.network_summary?.criminal_revenue_ghs_per_month?.toLocaleString()}/mo`,RED]]}/>
-            <InfoBox label="QUANTUM ADVANTAGE" value={criminalData.quantum_advantage} color={CYAN}/>
-          </Card>
-          <Card>
-            <Label text="NETWORK HIERARCHY"/>
-            {(criminalData.network_layers||[]).map((layer,i)=>(
-              <div key={i} style={{background:P2,borderRadius:8,padding:"12px 14px",marginBottom:10,borderLeft:`3px solid ${[RED,AMBER,CYAN,PURPLE][i]||CYAN}`}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
-                  <div style={{fontFamily:FB,fontSize:13,fontWeight:600,color:[RED,AMBER,CYAN,PURPLE][i]||CYAN}}>Level {layer.level} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {layer.role}</div>
-                  <Tag label={`${layer.estimated_count} identified`} color={[RED,AMBER,CYAN,PURPLE][i]||CYAN}/>
-                </div>
-                <div style={{fontFamily:FB,fontSize:12,color:MUTED,marginBottom:4}}>{layer.location}</div>
-                <div style={{fontFamily:FM,fontSize:10,color:AMBER}}>Legal: {layer.legal_exposure}</div>
-              </div>
-            ))}
-          </Card>
-          <Card>
-            <Label text="GOLD SUPPLY CHAIN"/>
-            {(criminalData.supply_chain||[]).map((step,i)=>(
-              <div key={i} style={{display:"flex",gap:12,padding:"9px 12px",background:P2,borderRadius:7,marginBottom:6}}>
-                <div style={{width:24,height:24,borderRadius:"50%",flexShrink:0,background:`${CYAN}20`,border:`1px solid ${CYAN}44`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:FM,fontSize:11,color:CYAN,fontWeight:700}}>{i+1}</div>
-                <div style={{flex:1}}>
-                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
-                    <span style={{fontFamily:FB,fontSize:13,color:TEXT,fontWeight:600}}>{step.stage}</span>
-                    <Tag label={step.confidence} color={parseFloat(step.confidence)>80?GREEN:parseFloat(step.confidence)>60?AMBER:MUTED}/>
-                  </div>
-                  <div style={{fontFamily:FB,fontSize:12,color:MUTED}}>{step.location}</div>
-                </div>
-              </div>
-            ))}
-          </Card>
-          <Card color={RED+"33"}>
-            <Label text="INTERPOL TRIGGERS" color={RED}/>
-            <BulletList items={criminalData.interpol_triggers} color={RED} icon="!"/>
-          </Card>
-          <Card>
-            <Label text="ENFORCEMENT PRIORITIES"/>
-            {(criminalData.enforcement_priorities||[]).map((p,i)=>(
-              <div key={i} style={{background:P2,borderRadius:8,padding:"11px 13px",marginBottom:8}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
-                  <span style={{fontFamily:FB,fontSize:13,color:TEXT}}>#{p.priority} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {p.action}</span>
-                  <Tag label={p.evidence_strength} color={p.evidence_strength==="VERY STRONG"?GREEN:p.evidence_strength==="STRONG"?CYAN:AMBER}/>
-                </div>
-                <div style={{fontFamily:FM,fontSize:10,color:MUTED}}>{p.recommended_agency}</div>
-              </div>
-            ))}
-          </Card>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ TIMELINE TAB ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
-function TimelineTab({timelineData,timelineLoading,runTimeline,activeRegion}){
-  const API="https://qgif-backen.onrender.com";
-  const [selectedRegion,setSelectedRegion]=useState(activeRegion||"Western Region");
-  const ss={fontFamily:FB};
-  const sm={fontFamily:FB};
-
-  const handleRun=()=>{
-    const rd=REGION_COORDS[selectedRegion];
-    if(rd) runTimeline(rd.lat,rd.lng,selectedRegion);
-  };
-
-  const maxMining=timelineData?.results?.filter(r=>r.status==="OK").reduce((m,r)=>Math.max(m,r.mining_score),1)||100;
-  const maxGap=timelineData?.results?.filter(r=>r.status==="OK").reduce((m,r)=>Math.max(m,r.degradation_gap),.1)||1;
-
-  return(
-    <div className="tab-content" style={{background:BG}}>
-      <div className="tab-inner" style={{margin:"0 auto"}}>
-
-        <div style={{marginBottom:20}}>
-          <div style={{...ss,fontSize:18,fontWeight:600,color:TEXT,marginBottom:4,letterSpacing:"-.02em"}}>Historical Satellite Timeline</div>
-          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Year-by-year environmental change Ãƒâ€šÃ‚Â· 2020 to present Ãƒâ€šÃ‚Â· Sentinel-2</div>
-        </div>
-
-        {/* Controls */}
-        <div className="card" style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:20}}>
-          <select value={selectedRegion} onChange={e=>setSelectedRegion(e.target.value)} className="select" style={{flex:1,minWidth:180}}>
-            {Object.keys(REGION_COORDS).map(r=><option key={r} value={r}>{r}</option>)}
-          </select>
-          <button className="btn-primary btn" onClick={handleRun} disabled={timelineLoading} style={{flexShrink:0}}>
-            {timelineLoading?"Analysing years...":"Run Historical Analysis"}
-          </button>
-          {timelineData&&<div style={{...sm,fontSize:10,color:MUTED,flexShrink:0}}>Last: {timelineData.location}</div>}
-        </div>
-
-        {timelineLoading&&(
-          <div style={{textAlign:"center",padding:"60px 20px"}}>
-            <Spinner label="Querying satellite archive for 6 years of data ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â this takes 2-3 minutes"/>
-          </div>
-        )}
-
-        {!timelineLoading&&timelineData&&!timelineData._error&&(
-          <div style={{animation:"fadein .3s ease"}}>
-
-            {/* Trend summary */}
-            {timelineData.trend&&(
-              <div className={"card "+(timelineData.trend.direction==="DEGRADING"?"card-critical":"card-low")} style={{marginBottom:20}}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:10,marginBottom:12}}>
-                  <div>
-                    <div style={{...sm,fontSize:9,color:MUTED,marginBottom:4}}>TREND SUMMARY Ãƒâ€šÃ‚Â· {timelineData.trend.years_covered}</div>
-                    <div style={{...ss,fontSize:16,fontWeight:600,color:timelineData.trend.direction==="DEGRADING"?RED:GREEN}}>
-                      {timelineData.trend.direction}
-                    </div>
-                  </div>
-                  <div style={{display:"grid",gridTemplateColumns:"repeat(4,auto)",gap:"8px 20px",textAlign:"center"}}>
-                    {[
-                      ["NDVI Change",timelineData.trend.ndvi_change,timelineData.trend.ndvi_change<0?RED:GREEN],
-                      ["Forest Change",`${timelineData.trend.forest_cover_change}%`,timelineData.trend.forest_cover_change<0?RED:GREEN],
-                      ["Mining Shift",`+${timelineData.trend.mining_score_change}`,timelineData.trend.mining_score_change>10?RED:GREEN],
-                      ["Degradation",`+${timelineData.trend.degradation_change}`,timelineData.trend.degradation_change>0.1?RED:GREEN],
-                    ].map(([l,v,c])=>(
-                      <div key={l}>
-                        <div style={{...sm,fontSize:8,color:MUTED}}>{l}</div>
-                        <div style={{...sm,fontSize:14,fontWeight:500,color:c}}>{v}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div style={{...ss,fontSize:13,color:TEXT2,lineHeight:1.6}}>{timelineData.trend.assessment}</div>
-              </div>
-            )}
-
-            {/* Year-by-year chart */}
-            <div className="card" style={{marginBottom:16}}>
-              <div className="section-label">Mining Activity Score by Year</div>
-              <div style={{display:"flex",alignItems:"flex-end",gap:8,height:120,padding:"8px 0"}}>
-                {timelineData.results.map(r=>{
-                  const h=r.status==="OK"?Math.max(4,Math.round((r.mining_score/maxMining)*100)):4;
-                  const col=r.mining_score>70?RED:r.mining_score>40?AMBER:GREEN;
-                  return(
-                    <div key={r.year} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
-                      <div style={{...sm,fontSize:9,color:col}}>{r.status==="OK"?r.mining_score:"ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</div>
-                      <div style={{width:"100%",height:`${h}px`,background:r.status==="OK"?col:"rgba(255,255,255,.05)",borderRadius:"3px 3px 0 0",minHeight:4,transition:"height .5s ease"}}/>
-                      <div style={{...sm,fontSize:9,color:MUTED}}>{r.year}</div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* NDVI chart */}
-            <div className="card" style={{marginBottom:16}}>
-              <div className="section-label">Vegetation Health (NDVI) by Year</div>
-              <div style={{display:"flex",alignItems:"flex-end",gap:8,height:100,padding:"8px 0"}}>
-                {timelineData.results.map(r=>{
-                  const h=r.status==="OK"?Math.max(4,Math.round((r.ndvi_mean/0.8)*100)):4;
-                  const col=r.ndvi_mean>0.5?GREEN:r.ndvi_mean>0.3?AMBER:RED;
-                  return(
-                    <div key={r.year} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4}}>
-                      <div style={{...sm,fontSize:9,color:col}}>{r.status==="OK"?r.ndvi_mean:"ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</div>
-                      <div style={{width:"100%",height:`${h}px`,background:r.status==="OK"?col:"rgba(255,255,255,.05)",borderRadius:"3px 3px 0 0",minHeight:4}}/>
-                      <div style={{...sm,fontSize:9,color:MUTED}}>{r.year}</div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Detail table */}
-            <div className="card">
-              <div className="section-label">Year-by-Year Data</div>
-              <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
-                <thead>
-                  <tr style={{borderBottom:`1px solid ${BORDER}`}}>
-                    {["Year","Sat. Date","NDVI","Degradation Gap","Forest Cover","Mining Score","Signal"].map(h=>(
-                      <th key={h} style={{...sm,fontSize:9,color:MUTED,padding:"6px 8px",textAlign:"left",letterSpacing:".06em",textTransform:"uppercase"}}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {timelineData.results.map(r=>(
-                    <tr key={r.year} style={{borderBottom:`1px solid ${BORDER2}`}}>
-                      <td style={{...sm,fontSize:12,color:TEXT,padding:"8px",fontWeight:500}}>{r.year}</td>
-                      <td style={{...sm,fontSize:11,color:MUTED,padding:"8px"}}>{r.satellite_date||"ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</td>
-                      <td style={{...sm,fontSize:12,color:r.status==="OK"?(r.ndvi_mean>0.5?GREEN:r.ndvi_mean>0.3?AMBER:RED):MUTED,padding:"8px"}}>{r.status==="OK"?r.ndvi_mean:"N/A"}</td>
-                      <td style={{...sm,fontSize:12,color:r.status==="OK"?(r.degradation_gap>0.3?RED:r.degradation_gap>0.15?AMBER:GREEN):MUTED,padding:"8px"}}>{r.status==="OK"?r.degradation_gap:"N/A"}</td>
-                      <td style={{...ss,fontSize:12,color:TEXT2,padding:"8px"}}>{r.status==="OK"?`${r.forest_cover_pct}%`:"N/A"}</td>
-                      <td style={{...sm,fontSize:12,color:r.status==="OK"?(r.mining_score>70?RED:r.mining_score>40?AMBER:GREEN):MUTED,padding:"8px",fontWeight:500}}>{r.status==="OK"?`${r.mining_score}/100`:"N/A"}</td>
-                      <td style={{padding:"8px"}}>{r.status==="OK"?<Tag label={r.degradation_gap>0.25?"ALERT":"CLEAR"} color={r.degradation_gap>0.25?RED:GREEN}/>:<span style={{...sm,fontSize:9,color:MUTED}}>NO DATA</span>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <div style={{...sm,fontSize:9,color:MUTED,marginTop:12,lineHeight:1.7,paddingTop:10,borderTop:`1px solid ${BORDER}`}}>
-                Data source: ESA Sentinel-2 MSI (Surface Reflectance) via Google Earth Engine Ãƒâ€šÃ‚Â· 5km radius Ãƒâ€šÃ‚Â· Water bodies excluded Ãƒâ€šÃ‚Â· Best cloud-free image per year
-              </div>
-            </div>
-
-          </div>
-        )}
-
-        {!timelineLoading&&!timelineData&&(
-          <div style={{textAlign:"center",padding:"80px 20px"}}>
-            <div style={{width:48,height:48,borderRadius:8,background:`${CYAN}12`,border:`1px solid ${CYAN}22`,display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px",fontSize:20}}></div>
-            <div style={{...ss,fontSize:15,fontWeight:600,color:TEXT,marginBottom:6}}>Historical Analysis</div>
-            <div style={{...ss,fontSize:13,color:MUTED,lineHeight:1.6,maxWidth:400,margin:"0 auto"}}>
-              Select a region and run the analysis to see how vegetation, forest cover, and mining activity have changed year by year from 2020 to present.
-            </div>
-          </div>
-        )}
-
-        <div style={{height:40}}/>
-      </div>
-    </div>
-  );
-}
-
-
-function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoading,loadDash,ghanaMonitorCells=[]}){
-  const [email,setEmail]=useState("");
-  const [orgName,setOrgName]=useState("");
-  const [regStatus,setRegStatus]=useState(null);
-  const [regLoading,setRegLoading]=useState(false);
-  const [testEmailStatus,setTestEmailStatus]=useState(null);
-  const [testEmailLoading,setTestEmailLoading]=useState(false);
-  const API="https://qgif-backen.onrender.com";
-
-  const sendTestEmail=async()=>{
-    if(!email){alert("Enter your email first");return;}
-    setTestEmailLoading(true);setTestEmailStatus(null);
-    try{const r=await fetch(API+"/monitoring/test-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,secret:"qgif-monitor-2026"})});const d=await r.json();setTestEmailStatus(d);}
-    catch(e){setTestEmailStatus({status:"ERROR",message:e.message});}
-    finally{setTestEmailLoading(false);}
-  };
-  const registerAlert=async()=>{
-    if(!email)return;
-    setRegLoading(true);setRegStatus(null);
-    try{const r=await fetch(API+"/monitoring/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,organisation:orgName,regions:["all"],severity_threshold:"WARNING",name:orgName})});const d=await r.json();setRegStatus(d);}
-    catch(e){setRegStatus({error:e.message});}
-    finally{setRegLoading(false);}
-  };
-  const SEV_COL={CRITICAL:RED,WARNING:AMBER,WATCH:"#F5C842",IMPROVEMENT:GREEN,INFO:CYAN};
-  const SC={CRITICAL:"alert-critical",WARNING:"alert-warning",WATCH:"alert-watch",IMPROVEMENT:"alert-improvement"};
-  const ss={fontFamily:FB};
-  const sm={fontFamily:FM};
-  // Give every automatic monitoring cell a human-readable place.
-  const getAutomaticMonitorPlace=(cell)=>{
-
-    // Prefer real reverse-geocoded monitoring data.
-    if(cell?.locality){
-      return [
-        cell.locality,
-        cell.district,
-        cell.region
-      ].filter(Boolean).join(", ");
-    }
-
-    if(cell?.district){
-      return [
-        cell.district,
-        cell.region
-      ].filter(Boolean).join(", ");
-    }
-
-    if(cell?.region){
-      return cell.region;
-    }
-
-    if(cell?.full_location){
-      return cell.full_location;
-    }
-
-    // Prefer real reverse-geocoded monitoring data.
-    if(cell?.locality){
-      return [
-        cell.locality,
-        cell.district,
-        cell.region
-      ].filter(Boolean).join(", ");
-    }
-
-    if(cell?.district){
-      return [
-        cell.district,
-        cell.region
-      ].filter(Boolean).join(", ");
-    }
-
-    if(cell?.region){
-      return cell.region;
-    }
-
-    if(cell?.full_location){
-      return cell.full_location;
-    }
-    const lat=Number(cell?.lat);
-    const lng=Number(cell?.lng);
-
-    if(!Number.isFinite(lat)||!Number.isFinite(lng)){
-      return cell?.location||"Unknown Ghana location";
-    }
-
-    let nearest=null;
-    let nearestDistance=Infinity;
-
-    if(Array.isArray(GHANA_TOWNS)){
-      GHANA_TOWNS.forEach(town=>{
-        const tLat=Number(town?.lat);
-        const tLng=Number(town?.lng);
-
-        if(!Number.isFinite(tLat)||!Number.isFinite(tLng)){
-          return;
-        }
-
-        const d=
-          Math.sqrt(
-            Math.pow(lat-tLat,2)+
-            Math.pow(lng-tLng,2)
-          );
-
-        if(d<nearestDistance){
-          nearestDistance=d;
-          nearest=town;
-        }
-      });
-    }
-
-    if(nearest?.name){
-      return nearest.name;
-    }
-
-    return `${lat.toFixed(4)}Ãƒâ€šÃ‚Â°N, ${Math.abs(lng).toFixed(4)}Ãƒâ€šÃ‚Â°${lng<0?"W":"E"}`;
-  };
-
-
-  return(
-    <div className="tab-content" style={{background:BG}}>
-      <div className="tab-inner" style={{margin:"0 auto"}}>
-
-        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:20,flexWrap:"wrap",gap:10}}>
-          <div>
-            <div style={{...ss,fontSize:20,color:TEXT,fontWeight:600,marginBottom:4}}>Environmental Monitoring System</div>
-            <div style={{...sm,fontSize:10,color:MUTED,letterSpacing:".06em",textTransform:"uppercase"}}>Automatic Sentinel-2 surveillance across 501 Ghana monitoring cells</div>
-          </div>
-          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-            <button className="qgif-btn-secondary" onClick={loadDash}>Refresh</button>
-            <button className="qgif-btn-primary" onClick={runMonitor} disabled={monitorLoading}>{monitorLoading?"Running...":"Run Check Now"}</button>
-          </div>
-        </div>
-
-        <div className="qgif-card" style={{marginBottom:16}}>
-          <div className="section-label">How It Works</div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10}}>
-            {[["Every 10 Minutes","Processes the next batch of 20 Ghana monitoring cells"],["Checks Sentinel-2","Uses the latest available Earth Engine Sentinel-2 acquisition"],["Detects Change","Compares newer imagery with each cell's previous satellite state"],["Generates Alerts","NEW_MINING only when a newer image changes from NOT_MINING to MINING"]].map(([t,d])=>(
-              <div key={t} style={{background:BG,borderRadius:7,padding:"10px 12px"}}>
-                <div style={{...ss,fontSize:12,fontWeight:600,color:CYAN,marginBottom:4}}>{t}</div>
-                <div style={{...ss,fontSize:11,color:MUTED,lineHeight:1.5}}>{d}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {dashLoading&&<Spinner label="Loading dashboard..."/>}
-        {!dashLoading&&dashData&&(
-          <div>
-            {/* GHANA-WIDE AUTOMATIC DETECTION */}
-            <div className="qgif-card" style={{
-              marginBottom:18,
-              borderColor:"rgba(0,200,160,.35)",
-              background:"linear-gradient(135deg,rgba(0,200,160,.06),rgba(0,120,255,.04))"
+            <div style={{
+              display:"grid",
+              gridTemplateColumns:
+                "repeat(3,minmax(0,1fr))",
+              gap:10,
+              marginBottom:12
             }}>
 
-              <div style={{
-                display:"flex",
-                justifyContent:"space-between",
-                alignItems:"center",
-                gap:12,
-                flexWrap:"wrap",
-                marginBottom:14
-              }}>
-
-                <div>
-                  <div style={{
-                    ...ss,
-                    fontSize:16,
-                    fontWeight:700,
-                    color:TEXT
-                  }}>
-                    Ghana-Wide Automatic Detection
-                  </div>
-
-                  <div style={{
-                    ...sm,
-                    fontSize:9,
-                    color:GREEN,
-                    marginTop:4,
-                    letterSpacing:".08em"
-                  }}>
-                    LIVE SCHEDULED SENTINEL-2 MONITOR
-                  </div>
-                </div>
-
-                <div style={{
-                  display:"flex",
-                  alignItems:"center",
-                  gap:7,
-                  color:GREEN,
-                  ...sm,
-                  fontSize:10
-                }}>
-                  <span style={{
-                    width:8,
-                    height:8,
-                    borderRadius:"50%",
-                    background:GREEN,
-                    boxShadow:`0 0 10px ${GREEN}`
-                  }}/>
-                  ACTIVE
-                </div>
-              </div>
-
-              <div className="stat-grid" style={{marginBottom:14}}>
-
-                {[
+              {
+                [
                   [
-                    "Cells Scanned",
-                    `${dashData.cells_scanned||0} / ${dashData.total_ghana_cells||501}`,
-                    CYAN
+                    "7 DAYS",
+                    damData.forecast_windows.days_7
                   ],
                   [
-                    "Remaining",
-                    dashData.cells_remaining??501,
-                    PURPLE
+                    "30 DAYS",
+                    damData.forecast_windows.days_30
                   ],
                   [
-                    "MINING",
-                    dashData.mining_cells||0,
-                    RED
-                  ],
-                  [
-                    "NOT MINING",
-                    dashData.not_mining_cells||0,
-                    GREEN
-                  ],
-                  [
-                    "New Mining",
-                    dashData.new_mining_alerts||0,
-                    AMBER
-                  ],
-                  [
-                    "Recovering",
-                    dashData.recovering_cells||0,
-                    CYAN
+                    "90 DAYS",
+                    damData.forecast_windows.days_90
                   ]
-                ].map(([l,v,c])=>(
-                  <div key={l} className="stat-box">
-                    <div className="stat-label">{l}</div>
-                    <div className="stat-value" style={{
-                      color:c,
-                      fontSize:18
-                    }}>
-                      {v}
-                    </div>
-                  </div>
-                ))}
+                ].map(
+                  ([label,data]) => (
 
-              </div>
+                    <Card
+                      key={label}
+                      color={
+                        riskColor(
+                          data.level
+                        )+"44"
+                      }
+                    >
+
+                      <Label text={label}/>
+
+                      <div style={{
+                        fontFamily:FH,
+                        fontSize:34,
+                        color:
+                          riskColor(
+                            data.level
+                          )
+                      }}>
+                        {
+                          data.instability_risk_score_pct
+                        }%
+                      </div>
+
+                      <div style={{
+                        color:
+                          riskColor(
+                            data.level
+                          ),
+                        fontWeight:700,
+                        marginTop:4
+                      }}>
+                        {data.level}
+                      </div>
+
+                    </Card>
+
+                  )
+                )
+              }
+
+            </div>
+
+            <Card>
+
+              <Label text="SATELLITE + TERRAIN OBSERVATIONS"/>
 
               <div style={{
                 display:"grid",
-                gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",
+                gridTemplateColumns:
+                  "repeat(auto-fit,minmax(150px,1fr))",
                 gap:8
               }}>
 
-                <div style={{
-                  background:BG,
-                  border:`1px solid ${BORDER}`,
-                  borderRadius:7,
-                  padding:"10px 12px"
-                }}>
-                  <div style={{...sm,fontSize:9,color:MUTED}}>
-                    LATEST SENTINEL-2 IMAGE
-                  </div>
+                {
+                  Object.entries(
+                    damData.satellite_observations || {}
+                  ).map(
+                    ([key,value]) => (
 
-                  <div style={{
-                    ...ss,
-                    fontSize:14,
-                    color:CYAN,
-                    marginTop:5,
-                    fontWeight:600
-                  }}>
-                    {dashData.latest_satellite_date||"Waiting for imagery"}
-                  </div>
-                </div>
-
-                <div style={{
-                  background:BG,
-                  border:`1px solid ${BORDER}`,
-                  borderRadius:7,
-                  padding:"10px 12px"
-                }}>
-                  <div style={{...sm,fontSize:9,color:MUTED}}>
-                    AUTOMATIC ALERTS
-                  </div>
-
-                  <div style={{
-                    ...ss,
-                    fontSize:14,
-                    color:AMBER,
-                    marginTop:5,
-                    fontWeight:600
-                  }}>
-                    {dashData.automatic_alerts||0}
-                  </div>
-                </div>
-
-                <div style={{
-                  background:BG,
-                  border:`1px solid ${BORDER}`,
-                  borderRadius:7,
-                  padding:"10px 12px"
-                }}>
-                  <div style={{...sm,fontSize:9,color:MUTED}}>
-                    SCAN MODE
-                  </div>
-
-                  <div style={{
-                    ...ss,
-                    fontSize:13,
-                    color:GREEN,
-                    marginTop:5,
-                    fontWeight:600
-                  }}>
-                    20 cells / 10 min
-                  </div>
-                </div>
-
-                <div style={{
-                  background:BG,
-                  border:`1px solid ${BORDER}`,
-                  borderRadius:7,
-                  padding:"10px 12px"
-                }}>
-                  <div style={{...sm,fontSize:9,color:MUTED}}>
-                    COUNTRY COVERAGE
-                  </div>
-
-                  <div style={{
-                    ...ss,
-                    fontSize:13,
-                    color:TEXT,
-                    marginTop:5,
-                    fontWeight:600
-                  }}>
-                    Ghana Grid ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 501 Cells
-                  </div>
-                </div>
-
-              </div>
-
-              <div style={{
-                ...sm,
-                fontSize:9,
-                color:MUTED,
-                marginTop:12,
-                lineHeight:1.6
-              }}>
-                MINING indicates a surface-disturbance classification by the model consensus.
-                NEW_MINING is generated only after a newer Sentinel-2 acquisition changes a cell
-                from NOT_MINING to MINING.
-              </div>
-
-            </div>
-            {/* AUTOMATIC DETECTION RESULTS */}
-            <div className="qgif-card" style={{
-              marginBottom:18,
-              borderColor:"rgba(0,160,220,.28)"
-            }}>
-
-              <div style={{
-                display:"flex",
-                justifyContent:"space-between",
-                alignItems:"center",
-                gap:10,
-                flexWrap:"wrap",
-                marginBottom:12
-              }}>
-
-                <div>
-                  <div style={{
-                    ...ss,
-                    fontSize:15,
-                    fontWeight:700,
-                    color:TEXT
-                  }}>
-                    Automatic Detection Results
-                  </div>
-
-                  <div style={{
-                    ...sm,
-                    fontSize:9,
-                    color:MUTED,
-                    marginTop:4
-                  }}>
-                    INDIVIDUAL MODEL VOTES + CONSENSUS
-                  </div>
-                </div>
-
-                <div style={{
-                  ...sm,
-                  fontSize:10,
-                  color:CYAN
-                }}>
-                  {ghanaMonitorCells.length} locations analysed
-                </div>
-              </div>
-
-              {ghanaMonitorCells.length===0&&(
-                <div style={{
-                  ...ss,
-                  fontSize:12,
-                  color:MUTED,
-                  padding:"15px 0"
-                }}>
-                  Waiting for automatic monitoring results...
-                </div>
-              )}
-
-              <div style={{
-                display:"grid",
-                gap:10
-              }}>
-
-                {[...ghanaMonitorCells]
-                  .sort((a,b)=>{
-                    if(a.transition==="NEW_MINING")return -1;
-                    if(b.transition==="NEW_MINING")return 1;
-
-                    if(a.prediction==="MINING"&&b.prediction!=="MINING")return -1;
-                    if(b.prediction==="MINING"&&a.prediction!=="MINING")return 1;
-
-                    return Number(b.mining_vote_pct||0)-Number(a.mining_vote_pct||0);
-                  })
-                  .slice(0,30)
-                  .map((cell,index)=>{
-
-                    const isMining=
-                      cell.prediction==="MINING";
-
-                    const isNew=
-                      cell.transition==="NEW_MINING";
-
-                    const isRecovering=
-                      cell.transition==="RECOVERING_OR_INACTIVE";
-
-                    const models=
-                      Object.entries(
-                        cell?.research_models?.models||{}
-                      );
-
-                    const miningModels=
-                      models.filter(
-                        ([,m])=>
-                          String(
-                            m?.prediction||
-                            m?.label||
-                            ""
-                          ).toUpperCase()==="MINING"
-                      ).length;
-
-                    return(
                       <div
-                        key={cell.id||index}
+                        key={key}
                         style={{
-                          background:BG,
-                          border:`1px solid ${
-                            isNew
-                              ?AMBER+"88"
-                              :isMining
-                                ?RED+"66"
-                                :isRecovering
-                                  ?CYAN+"66"
-                                  :BORDER
-                          }`,
-                          borderRadius:9,
-                          padding:"12px 14px"
+                          background:P2,
+                          borderRadius:7,
+                          padding:"9px 10px"
                         }}
                       >
 
                         <div style={{
-                          display:"flex",
-                          justifyContent:"space-between",
-                          alignItems:"flex-start",
-                          gap:12,
-                          flexWrap:"wrap"
+                          color:MUTED,
+                          fontSize:9,
+                          textTransform:"uppercase"
                         }}>
-
-                          <div style={{minWidth:220}}>
-
-                            <div style={{
-                              ...ss,
-                              fontSize:14,
-                              color:TEXT,
-                              fontWeight:700
-                            }}>
-                              {getAutomaticMonitorPlace(cell)}
-                            </div>
-
-                            <div style={{
-                              ...sm,
-                              fontSize:9,
-                              color:MUTED,
-                              marginTop:4
-                            }}>
-                              {Number(cell.lat).toFixed(4)}, {Number(cell.lng).toFixed(4)}
-                              {"  Ãƒâ€šÃ‚Â·  "}
-                              Sentinel-2 {cell.satellite_date||"unknown"}
-                            </div>
-
-                          </div>
-
-                          <div style={{
-                            display:"flex",
-                            gap:7,
-                            flexWrap:"wrap",
-                            alignItems:"center"
-                          }}>
-
-                            <Tag
-                              label={
-                                isNew
-                                  ?"NEW MINING"
-                                  :isRecovering
-                                    ?"RECOVERING"
-                                    :cell.prediction
-                              }
-                              color={
-                                isNew
-                                  ?AMBER
-                                  :isMining
-                                    ?RED
-                                    :isRecovering
-                                      ?CYAN
-                                      :GREEN
-                              }
-                            />
-
-                            <div style={{
-                              ...sm,
-                              fontSize:11,
-                              color:isMining?RED:GREEN,
-                              fontWeight:700
-                            }}>
-                              {Number(cell.mining_vote_pct||0)}% MINING VOTE
-                            </div>
-
-                          </div>
+                          {
+                            key.replaceAll(
+                              "_",
+                              " "
+                            )
+                          }
                         </div>
 
                         <div style={{
-                          marginTop:10,
-                          paddingTop:10,
-                          borderTop:`1px solid ${BORDER2}`
+                          color:TEXT,
+                          marginTop:3,
+                          fontSize:14
                         }}>
-
-                          <div style={{
-                            ...sm,
-                            fontSize:9,
-                            color:MUTED,
-                            marginBottom:7,
-                            letterSpacing:".06em"
-                          }}>
-                            MODEL CONSENSUS
-                            {models.length>0
-                              ?` Ãƒâ€šÃ‚Â· ${miningModels} OF ${models.length} AVAILABLE MODELS VOTED MINING`
-                              :""
-                            }
-                          </div>
-
-                          {models.length===0?(
-                            <div style={{
-                              ...ss,
-                              fontSize:11,
-                              color:MUTED
-                            }}>
-                              Detailed model outputs were not stored for this older observation.
-                            </div>
-                          ):(
-                            <div style={{
-                              display:"grid",
-                              gridTemplateColumns:
-                                "repeat(auto-fit,minmax(145px,1fr))",
-                              gap:6
-                            }}>
-
-                              {models.map(([modelName,result])=>{
-
-                                const prediction=
-                                  String(
-                                    result?.prediction||
-                                    result?.label||
-                                    "UNKNOWN"
-                                  ).toUpperCase();
-
-                                const pct =
-                                  result?.mining_probability_pct ??
-                                  result?.mining_probability ??
-                                  result?.probability_pct ??
-                                  null;
-
-                                const decisionScore =
-                                  result?.decision_score ?? null;
-
-                                const unavailable =
-                                  result?.status === "NOT_AVAILABLE";
-
-                                return(
-                                  <div
-                                    key={modelName}
-                                    style={{
-                                      background:P2,
-                                      border:`1px solid ${BORDER}`,
-                                      borderRadius:6,
-                                      padding:"8px 9px"
-                                    }}
-                                  >
-
-                                    <div style={{
-                                      ...sm,
-                                      fontSize:9,
-                                      color:MUTED,
-                                      textTransform:"uppercase"
-                                    }}>
-                                      {modelName.replaceAll("_"," ")}
-                                    </div>
-
-                                    <div style={{
-                                      display:"flex",
-                                      justifyContent:"space-between",
-                                      alignItems:"center",
-                                      gap:5,
-                                      marginTop:5
-                                    }}>
-
-                                      <span style={{
-                                        ...ss,
-                                        fontSize:10,
-                                        fontWeight:700,
-                                        color:
-                                          unavailable
-                                            ?MUTED
-                                            :prediction==="MINING"
-                                              ?RED
-                                              :prediction==="NOT_MINING"
-                                                ?GREEN
-                                                :AMBER
-                                      }}>
-                                        {
-                                          unavailable
-                                            ?"NOT AVAILABLE"
-                                            :prediction
-                                        }
-                                      </span>
-
-                                      {!unavailable && pct!==null && pct!==undefined && (
-                                        <span style={{
-                                          ...sm,
-                                          fontSize:10,
-                                          color:CYAN
-                                        }}>
-                                          {
-                                            Number(pct)<=1
-                                              ?`${(Number(pct)*100).toFixed(2)}%`
-                                              :`${Number(pct).toFixed(2)}%`
-                                          }
-                                        </span>
-                                      )}
-
-                                      {!unavailable && pct==null && decisionScore!=null && (
-                                        <span style={{
-                                          ...sm,
-                                          fontSize:10,
-                                          color:CYAN
-                                        }}>
-                                          Score {Number(decisionScore).toFixed(4)}
-                                        </span>
-                                      )}
-
-                                    </div>
-
-                                    {unavailable && result?.message && (
-                                      <div style={{
-                                        ...ss,
-                                        fontSize:9,
-                                        color:MUTED,
-                                        marginTop:5,
-                                        lineHeight:1.4
-                                      }}>
-                                        {result.message}
-                                      </div>
-                                    )}
-
-                                  </div>
-                                );
-                              })}
-
-                            </div>
-                          )}
-
+                          {
+                            value === null
+                              ? "Not available"
+                              : String(value)
+                          }
                         </div>
 
                       </div>
-                    );
-                  })}
+
+                    )
+                  )
+                }
 
               </div>
 
-              {ghanaMonitorCells.length>30&&(
-                <div style={{
-                  ...sm,
-                  fontSize:9,
-                  color:MUTED,
-                  textAlign:"center",
-                  marginTop:10
-                }}>
-                  Showing 30 highest-priority locations from {ghanaMonitorCells.length} scanned cells.
-                </div>
-              )}
+            </Card>
 
-            </div>
-            <div className="section-label">System Status</div>
-            <div className="stat-grid" style={{marginBottom:16}}>
-              {[["Status",dashData.system_status?.includes("ACTIVE")?"Active":"Offline",dashData.system_status?.includes("ACTIVE")?GREEN:RED],["Last Check",dashData.last_full_check||"Never",CYAN],["Total Runs",dashData.total_monitoring_runs||0,PURPLE],["Alerts",dashData.total_alerts_ever||0,AMBER],["Critical",dashData.active_critical_alerts||0,RED],["Warnings",dashData.active_warning_alerts||0,AMBER]].map(([l,v,c])=>(
-                <div key={l} className="stat-box">
-                  <div className="stat-label">{l}</div>
-                  <div className="stat-value" style={{color:c,fontSize:typeof v==="string"&&v.length>6?12:18}}>{v}</div>
-                </div>
-              ))}
-            </div>
+            <Card>
 
-            <div className="section-label">Region Status</div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:6,marginBottom:16}}>
-              {(dashData.regions||[]).map(r=>(
-                <div key={r.region} className="qgif-card" style={{padding:"10px 12px",borderColor:r.latest_threat_level==="CRITICAL"?"rgba(204,34,34,.4)":r.latest_threat_level==="HIGH"?"rgba(204,102,0,.3)":undefined}}>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-                    <div style={{...ss,fontSize:11,fontWeight:600,color:TEXT}}>{(r.region||"").replace(" Region","")}</div>
-                    {r.latest_threat_level&&<Tag label={r.latest_threat_level} color={SEV_C[r.latest_threat_level]||MUTED}/>}
-                  </div>
-                  {r.latest_gap!=null?(<div style={{display:"flex",gap:12}}>
-                    <div><div style={{...sm,fontSize:8,color:MUTED}}>GAP</div><div style={{...ss,fontSize:14,fontWeight:700,color:r.latest_gap>0.3?RED:r.latest_gap>0.15?AMBER:GREEN}}>{r.latest_gap}</div></div>
-                    <div><div style={{...sm,fontSize:8,color:MUTED}}>MINING</div><div style={{...ss,fontSize:14,fontWeight:700,color:r.latest_mining_score>60?RED:r.latest_mining_score>30?AMBER:GREEN}}>{r.latest_mining_score}</div></div>
-                    <div><div style={{...sm,fontSize:8,color:MUTED}}>DATE</div><div style={{...ss,fontSize:10,color:MUTED}}>{r.last_checked||"ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</div></div>
-                  </div>):<div style={{...ss,fontSize:11,color:MUTED}}>No data yet</div>}
-                </div>
-              ))}
-            </div>
+              <Label text="DOMINANT INSTABILITY DRIVERS"/>
 
-            {((dashData.recent_critical_alerts||[]).length+(dashData.recent_warnings||[]).length)>0&&(
-              <div style={{marginBottom:16}}>
-                <div className="section-label">Recent Alerts</div>
-                {[...(dashData.recent_critical_alerts||[]),...(dashData.recent_warnings||[])].map((alert,i)=>(
-                  <div key={i} className={"qgif-card "+(SC[alert.severity]||"")} style={{padding:"10px 14px",marginBottom:6}}>
-                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
-                      <Tag label={alert.severity} color={SEV_COL[alert.severity]||CYAN}/>
-                      <span style={{...sm,fontSize:9,color:MUTED}}>{alert.date}</span>
+              {
+                (
+                  damData.dominant_factors ||
+                  []
+                ).map(
+                  (item,index) => (
+
+                    <div
+                      key={index}
+                      style={{
+                        display:"flex",
+                        justifyContent:"space-between",
+                        padding:"8px 0",
+                        borderBottom:
+                          `1px solid ${BORDER}`
+                      }}
+                    >
+
+                      <span style={{
+                        color:TEXT
+                      }}>
+                        {item.factor}
+                      </span>
+
+                      <span style={{
+                        color:AMBER,
+                        fontWeight:700
+                      }}>
+                        {item.severity_pct}%
+                      </span>
+
                     </div>
-                    <div style={{...ss,fontSize:12,color:TEXT,lineHeight:1.6,marginBottom:4}}>{alert.message}</div>
-                    <div style={{...ss,fontSize:11,color:CYAN,fontWeight:600}}>Action: {alert.recommended_action}</div>
-                  </div>
-                ))}
+
+                  )
+                )
+              }
+
+            </Card>
+
+            <Card color={AMBER+"33"}>
+
+              <Label text="TERRAGUARD RECOMMENDATION"/>
+
+              <div style={{
+                lineHeight:1.7,
+                color:TEXT,
+                fontSize:13
+              }}>
+                {damData.recommendation}
               </div>
-            )}
-          </div>
-        )}
 
-        {monitorLoading&&<Spinner label="Running satellite checks for all 12 regions ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â please wait 3 to 5 minutes"/>}
-        {!monitorLoading&&monitorData&&!monitorData._error&&(
-          <div className="qgif-card" style={{marginBottom:16,borderColor:"rgba(0,135,90,.3)"}}>
-            <div className="section-label" style={{color:GREEN}}>Check Complete ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {monitorData.checked_at?.split('T')[0]}</div>
-            <div className="stat-grid">
-              {[["Checked",monitorData.regions_checked,CYAN],["OK",monitorData.regions_ok,GREEN],["Alerts",monitorData.new_alerts,monitorData.new_alerts>0?AMBER:GREEN],["Critical",monitorData.critical_alerts,monitorData.critical_alerts>0?RED:GREEN]].map(([l,v,c])=>(
-                <div key={l} className="stat-box"><div className="stat-label">{l}</div><div className="stat-value" style={{color:c}}>{v}</div></div>
-              ))}
+            </Card>
+
+            <div style={{
+              color:MUTED,
+              fontSize:10,
+              lineHeight:1.6,
+              padding:"8px 3px 30px"
+            }}>
+              {damData.safety_note}
             </div>
-            {monitorData.alerts?.length>0?(<div style={{marginTop:12}}>
-              <div className="section-label">New Alerts</div>
-              {monitorData.alerts.map((alert,i)=>(
-                <div key={i} className={"qgif-card "+(SC[alert.severity]||"")} style={{padding:"10px 12px",marginBottom:6}}>
-                  <Tag label={alert.severity} color={SEV_COL[alert.severity]||CYAN}/>
-                  <div style={{...ss,fontSize:12,color:TEXT,marginTop:6,lineHeight:1.6}}>{alert.message}</div>
-                  <div style={{...ss,fontSize:11,color:CYAN,marginTop:4,fontWeight:600}}>Action: {alert.recommended_action}</div>
-                </div>
-              ))}
-            </div>):<div style={{...ss,fontSize:12,color:GREEN,marginTop:8}}>No significant changes detected since the last check.</div>}
-          </div>
-        )}
 
-        <div className="qgif-card" style={{borderColor:"rgba(91,33,182,.3)"}}>
-          <div className="section-label">Register for Monitoring Alerts</div>
-          <div style={{...ss,fontSize:12,color:TEXT2,marginBottom:12,lineHeight:1.7}}>Receive automatic email alerts when TerraGuard AI detects new environmental disturbances. Alerts are sent within hours of each monthly satellite check.</div>
-          <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:10}}>
-            <input className="qgif-input" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address"/>
-            <input className="qgif-input" value={orgName} onChange={e=>setOrgName(e.target.value)} placeholder="Organisation name (optional)"/>
-            <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-              <button className="qgif-btn-primary" onClick={registerAlert} disabled={regLoading||!email} style={{flex:1}}>{regLoading?"Registering...":"Register for Alerts"}</button>
-              <button className="qgif-btn-secondary" onClick={sendTestEmail} disabled={testEmailLoading||!email} style={{flex:1}}>{testEmailLoading?"Sending...":"Send Test Email"}</button>
-            </div>
-          </div>
-          {regStatus&&!regStatus.error&&<div style={{...ss,fontSize:12,color:GREEN,marginBottom:4}}>Registration confirmed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {regStatus.message}</div>}
-          {regStatus?.error&&<div style={{...ss,fontSize:12,color:AMBER,marginBottom:4}}>Error: {regStatus.error}</div>}
-          {testEmailStatus&&<div style={{...ss,fontSize:12,color:testEmailStatus.status==="SENT"?GREEN:AMBER,marginBottom:4}}>{testEmailStatus.status==="SENT"?"Test email sent successfully ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â check your inbox.":"Error: "+testEmailStatus.message}</div>}
-          <div style={{...sm,fontSize:9,color:MUTED,marginTop:8,lineHeight:1.7}}>Alert levels: Watch (minor increase) Ãƒâ€šÃ‚Â· Warning (significant increase, field visit recommended) Ãƒâ€šÃ‚Â· Critical (major disturbance, immediate action required)</div>
-        </div>
+          </>
 
-        <div style={{height:80}}/>
-      </div>
+        )
+      }
+
     </div>
+
   );
+
 }
 
-// ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ DECISION SUPPORT TAB ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬
-// Combines: Disease Risk, Risk Matrix, Scenario Simulator, Air Quality, Crop Insurance, Dam Risk
+
 function DecisionSupportTab({
   activeRegion,setActiveRegion,
   diseaseData,diseaseLoading,runDisease,
@@ -2543,7 +1733,7 @@ function DecisionSupportTab({
     {key:"scenario",label:"Scenario Simulator",desc:"What-if policy analysis"},
     {key:"air",label:"Air Quality",desc:"Mercury vapour & PM2.5"},
     {key:"crop",label:"Crop Insurance",desc:"Parametric satellite insurance"},
-    {key:"dam",label:"Dam Risk",desc:"Tailings dam collapse predictor"},
+    {key:"dam",label:"Pit Collapse",desc:"7 / 30 / 90 day instability early warning"},
   ];
 
   return(
@@ -4559,7 +3749,7 @@ export default function App(){
   const runScenario=useCallback(async()=>{setScLoading(true);setScData(null);try{const d=await post("/scenario",{region:scRegion,scenario:scScenario,intensity:scIntensity});setScData(d);}catch(e){setScData({_error:e.message});}finally{setScLoading(false);}},[post,scRegion,scScenario,scIntensity]);
   const runDisease=useCallback(async(reg)=>{setDiseaseLoading(true);setDiseaseData(null);try{const d=await post("/disease-intelligence",{region:reg||"Western Region"});setDiseaseData(d);}catch(e){setDiseaseData({_error:e.message});}finally{setDiseaseLoading(false);}},[post]);
   const runLawyer=useCallback(async(form)=>{setLawyerLoading(true);setLawyerData(null);try{const d=await post("/digital-lawyer",form);setLawyerData(d);}catch(e){setLawyerData({_error:e.message});}finally{setLawyerLoading(false);}},[post]);
-  const runDam=useCallback(async(form)=>{setDamLoading(true);setDamData(null);try{const d=await post("/dam-risk",form);setDamData(d);}catch(e){setDamData({_error:e.message});}finally{setDamLoading(false);}},[post]);
+  const runDam=useCallback(async(form)=>{setDamLoading(true);setDamData(null);try{const d=await post("/pit-collapse-risk",form);setDamData(d);}catch(e){setDamData({_error:e.message});}finally{setDamLoading(false);}},[post]);
   const runInsurance=useCallback(async(form)=>{setInsuranceLoading(true);setInsuranceData(null);try{const d=await post("/crop-insurance",form);setInsuranceData(d);}catch(e){setInsuranceData({_error:e.message});}finally{setInsuranceLoading(false);}},[post]);
   const runAir=useCallback(async(reg)=>{setAirLoading(true);setAirData(null);try{const d=await post("/air-quality",{region:reg});setAirData(d);}catch(e){setAirData({_error:e.message});}finally{setAirLoading(false);}},[post]);
   const runCriminal=useCallback(async(reg)=>{setCriminalLoading(true);setCriminalData(null);try{const d=await post("/criminal-network",{region:reg});setCriminalData(d);}catch(e){setCriminalData({_error:e.message});}finally{setCriminalLoading(false);}},[post]);

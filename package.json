@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node --max-old-space-size=400 server.js",
     "test": "node --check server.js",
-    "train:comparison": "python train_model_comparison.py"
+    "train:comparison": "python train_model_comparison.py",
+    "monitor": "node autoMonitor.js"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +18,8 @@
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "mathjs": "^15.2.0",
-    "nodemailer": "^8.0.11"
+    "nodemailer": "^8.0.11",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }

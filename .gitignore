@@ -18,3 +18,9 @@ firebase-service-key.json
 gee-key.json
 
 *.bak
+
+qgif_monitor_state.json
+qgif_monitor_history.json
+qgif_monitor_alerts.json
+qgif_monitor_cursor.json
+qgif_location_cache.json
