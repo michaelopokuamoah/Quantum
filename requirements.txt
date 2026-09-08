@@ -1,7 +1,5 @@
-﻿joblib
+joblib
 numpy
 pandas
 scikit-learn
 xgboost
-torch
-pillow

@@ -7,9 +7,22 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-import torch
-import torch.nn as nn
-from PIL import Image
+import os
+
+# CNN/PyTorch is intentionally disabled by default on constrained
+# production instances. Set TERRAGUARD_ENABLE_CNN_RUNTIME=1 to enable it.
+CNN_RUNTIME_ENABLED = (
+    os.getenv("TERRAGUARD_ENABLE_CNN_RUNTIME", "0") == "1"
+)
+
+if CNN_RUNTIME_ENABLED:
+    import torch
+    import torch.nn as nn
+    from PIL import Image
+else:
+    torch = None
+    nn = None
+    Image = None
 
 
 # ============================================================
@@ -29,7 +42,7 @@ FEATURES = [
 
 N_QUBITS = 4
 STATE_DIM = 2 ** N_QUBITS
-DEVICE = torch.device("cpu")
+DEVICE = torch.device("cpu") if CNN_RUNTIME_ENABLED else "cpu"
 
 
 # ============================================================
@@ -50,6 +63,19 @@ rf_model = joblib.load(
 xgb_model = joblib.load(
     MODELS / "final_xgboost.joblib"
 )
+
+
+qrf_bundle = joblib.load(
+    MODELS / "final_quantum_feature_random_forest.joblib"
+)
+qrf_model = qrf_bundle["model"]
+qrf_pre = qrf_bundle["preprocessing"]
+
+qfxgb_bundle = joblib.load(
+    MODELS / "final_quantum_feature_xgboost.joblib"
+)
+qfxgb_model = qfxgb_bundle["model"]
+qfxgb_pre = qfxgb_bundle["preprocessing"]
 
 vqc_pre = joblib.load(
     MODELS / "final_vqc_preprocessing.joblib"
@@ -97,85 +123,87 @@ hqcnn_theta = np.load(
 # CNN
 # ============================================================
 
-class SmallCNN(nn.Module):
+cnn_model = None
 
-    def __init__(self):
-        super().__init__()
+if CNN_RUNTIME_ENABLED:
+    class SmallCNN(nn.Module):
 
-        self.features = nn.Sequential(
-            nn.Conv2d(
-                3,
-                8,
-                3,
-                padding=1
-            ),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
+        def __init__(self):
+            super().__init__()
 
-            nn.Conv2d(
-                8,
-                16,
-                3,
-                padding=1
-            ),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
+            self.features = nn.Sequential(
+                nn.Conv2d(
+                    3,
+                    8,
+                    3,
+                    padding=1
+                ),
+                nn.ReLU(),
+                nn.MaxPool2d(2),
 
-            nn.Conv2d(
-                16,
-                32,
-                3,
-                padding=1
-            ),
-            nn.ReLU(),
+                nn.Conv2d(
+                    8,
+                    16,
+                    3,
+                    padding=1
+                ),
+                nn.ReLU(),
+                nn.MaxPool2d(2),
 
-            nn.AdaptiveAvgPool2d(
-                (1, 1)
-            ),
-        )
+                nn.Conv2d(
+                    16,
+                    32,
+                    3,
+                    padding=1
+                ),
+                nn.ReLU(),
 
-        self.fc = nn.Linear(
-            32,
-            1
-        )
-
-    def extract_features(
-        self,
-        x
-    ):
-        return self.features(
-            x
-        ).flatten(1)
-
-    def forward(
-        self,
-        x
-    ):
-        return self.fc(
-            self.extract_features(
-                x
+                nn.AdaptiveAvgPool2d(
+                    (1, 1)
+                ),
             )
-        ).squeeze(1)
+
+            self.fc = nn.Linear(
+                32,
+                1
+            )
+
+        def extract_features(
+            self,
+            x
+        ):
+            return self.features(
+                x
+            ).flatten(1)
+
+        def forward(
+            self,
+            x
+        ):
+            return self.fc(
+                self.extract_features(
+                    x
+                )
+            ).squeeze(1)
 
 
-cnn_model = SmallCNN().to(
-    DEVICE
-)
+    cnn_model = SmallCNN().to(
+        DEVICE
+    )
 
-cnn_checkpoint = torch.load(
-    MODELS / "final_cnn.pt",
-    map_location=DEVICE,
-    weights_only=False
-)
+    cnn_checkpoint = torch.load(
+        MODELS / "final_cnn.pt",
+        map_location=DEVICE,
+        weights_only=False
+    )
 
-cnn_model.load_state_dict(
-    cnn_checkpoint[
-        "state_dict"
-    ]
-)
+    cnn_model.load_state_dict(
+        cnn_checkpoint[
+            "state_dict"
+        ]
+    )
 
-cnn_model.eval()
-
+    cnn_model.eval()
 
 # ============================================================
 # QUANTUM STATE-VECTOR FUNCTIONS
@@ -800,6 +828,82 @@ def predict_spectral(
     )
 
 
+    # ---------------- QUANTUM-FEATURE RANDOM FOREST ----------------
+
+    qrf_q4 = project_quantum(
+        x,
+        qrf_pre
+    )
+
+    qrf_state = quantum_feature_state(
+        qrf_q4
+    )
+
+    qrf_prob = qrf_model.predict_proba(
+        qrf_state
+    )[0, 1]
+
+    results[
+        "quantum_feature_random_forest"
+    ] = model_result(
+        "Quantum-Feature Random Forest",
+        qrf_prob
+    )
+
+    results[
+        "quantum_feature_random_forest"
+    ]["architecture"] = (
+        "5 spectral features -> train-only PCA/scaling -> "
+        "4-qubit RY+CNOT feature map -> 16-D state-vector -> Random Forest"
+    )
+
+    results[
+        "quantum_feature_random_forest"
+    ]["execution"] = "classical state-vector simulation"
+
+    results[
+        "quantum_feature_random_forest"
+    ]["physical_quantum_hardware"] = False
+
+
+    # ---------------- QUANTUM-FEATURE XGBOOST ----------------
+
+    qfxgb_q4 = project_quantum(
+        x,
+        qfxgb_pre
+    )
+
+    qfxgb_state = quantum_feature_state(
+        qfxgb_q4
+    )
+
+    qfxgb_prob = qfxgb_model.predict_proba(
+        qfxgb_state
+    )[0, 1]
+
+    results[
+        "quantum_feature_xgboost"
+    ] = model_result(
+        "Quantum-Feature XGBoost",
+        qfxgb_prob
+    )
+
+    results[
+        "quantum_feature_xgboost"
+    ]["architecture"] = (
+        "5 spectral features -> train-only PCA/scaling -> "
+        "4-qubit RY+CNOT feature map -> 16-D state-vector -> XGBoost"
+    )
+
+    results[
+        "quantum_feature_xgboost"
+    ]["execution"] = "classical state-vector simulation"
+
+    results[
+        "quantum_feature_xgboost"
+    ]["physical_quantum_hardware"] = False
+
+
     # ---------------- VQC ----------------
 
     q4 = project_quantum(
@@ -943,6 +1047,37 @@ def predict_spectral(
 def predict_image(
     image_value
 ):
+
+    # Normal map-click analysis contains spectral features but no
+    # image tile. CNN models are therefore not applicable.
+    if image_value is None or (
+        isinstance(image_value, str)
+        and not image_value.strip()
+    ):
+        return {
+            "cnn": {
+                "status": "NOT_AVAILABLE",
+                "message": "No tile_image supplied."
+            },
+            "hybrid_quantum_cnn": {
+                "status": "NOT_AVAILABLE",
+                "message": "No tile_image supplied."
+            }
+        }
+
+    # On constrained production environments we intentionally avoid
+    # importing/loading PyTorch unless explicitly enabled.
+    if not CNN_RUNTIME_ENABLED:
+        return {
+            "cnn": {
+                "status": "NOT_AVAILABLE",
+                "message": "CNN runtime disabled on this deployment."
+            },
+            "hybrid_quantum_cnn": {
+                "status": "NOT_AVAILABLE",
+                "message": "CNN runtime disabled on this deployment."
+            }
+        }
 
     tensor = decode_image(
         image_value
