@@ -2601,26 +2601,49 @@ async function pitCollapseRiskHandler(req, res) {
 
     const now = ee.Date(Date.now());
 
-    const start30 = now.advance(
-      -30,
-      "day"
-    );
-
-    const rainfall30Image = ee.ImageCollection(
+    // CHIRPS may lag behind the current calendar date.
+    // Find the latest available rainfall observation first,
+    // then calculate the preceding 30-day rainfall total.
+    const chirpsRecent = ee.ImageCollection(
       "UCSB-CHG/CHIRPS/DAILY"
     )
       .filterBounds(area)
       .filterDate(
-        start30,
+        now.advance(-730, "day"),
         now
       )
-      .select(
-        "precipitation"
-      )
-      .sum()
-      .rename(
-        "rain30"
+      .select("precipitation")
+      .sort("system:time_start", false);
+
+    const latestRainImage =
+      ee.Image(chirpsRecent.first());
+
+    const latestRainDate =
+      ee.Date(
+        latestRainImage.get("system:time_start")
       );
+
+    const rainWindowEnd =
+      latestRainDate.advance(1, "day");
+
+    const rainWindowStart =
+      rainWindowEnd.advance(-30, "day");
+
+    const rainfallWindow =
+      ee.ImageCollection(
+        "UCSB-CHG/CHIRPS/DAILY"
+      )
+        .filterBounds(area)
+        .filterDate(
+          rainWindowStart,
+          rainWindowEnd
+        )
+        .select("precipitation");
+
+    const rainfall30Image =
+      rainfallWindow
+        .sum()
+        .rename("rain30");
 
     // ========================================================
     // 4. EARTH ENGINE TERRAIN + RAINFALL STATS
@@ -2666,7 +2689,7 @@ async function pitCollapseRiskHandler(req, res) {
           geometry: area,
           scale: 5000,
           maxPixels: 1e8
-        }).get("rain30")
+        }).get("rain30", null)
 
     });
 
