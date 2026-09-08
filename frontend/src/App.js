@@ -3535,7 +3535,960 @@ function QuantumMLTab({liveDetect}){
 }
 
 
-export default function App(){
+function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoading,loadDash,ghanaMonitorCells=[]}){
+  const [email,setEmail]=useState("");
+  const [orgName,setOrgName]=useState("");
+  const [regStatus,setRegStatus]=useState(null);
+  const [regLoading,setRegLoading]=useState(false);
+  const [testEmailStatus,setTestEmailStatus]=useState(null);
+  const [testEmailLoading,setTestEmailLoading]=useState(false);
+  const API="https://qgif-backen.onrender.com";
+
+  const sendTestEmail=async()=>{
+    if(!email){alert("Enter your email first");return;}
+    setTestEmailLoading(true);setTestEmailStatus(null);
+    try{const r=await fetch(API+"/monitoring/test-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,secret:"qgif-monitor-2026"})});const d=await r.json();setTestEmailStatus(d);}
+    catch(e){setTestEmailStatus({status:"ERROR",message:e.message});}
+    finally{setTestEmailLoading(false);}
+  };
+  const registerAlert=async()=>{
+    if(!email)return;
+    setRegLoading(true);setRegStatus(null);
+    try{const r=await fetch(API+"/monitoring/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,organisation:orgName,regions:["all"],severity_threshold:"WARNING",name:orgName})});const d=await r.json();setRegStatus(d);}
+    catch(e){setRegStatus({error:e.message});}
+    finally{setRegLoading(false);}
+  };
+  const SEV_COL={CRITICAL:RED,WARNING:AMBER,WATCH:"#F5C842",IMPROVEMENT:GREEN,INFO:CYAN};
+  const SC={CRITICAL:"alert-critical",WARNING:"alert-warning",WATCH:"alert-watch",IMPROVEMENT:"alert-improvement"};
+  const ss={fontFamily:FB};
+  const sm={fontFamily:FM};
+  // Give every automatic monitoring cell a human-readable place.
+  const getAutomaticMonitorPlace=(cell)=>{
+
+    // Prefer real reverse-geocoded monitoring data.
+    if(cell?.locality){
+      return [
+        cell.locality,
+        cell.district,
+        cell.region
+      ].filter(Boolean).join(", ");
+    }
+
+    if(cell?.district){
+      return [
+        cell.district,
+        cell.region
+      ].filter(Boolean).join(", ");
+    }
+
+    if(cell?.region){
+      return cell.region;
+    }
+
+    if(cell?.full_location){
+      return cell.full_location;
+    }
+
+    // Prefer real reverse-geocoded monitoring data.
+    if(cell?.locality){
+      return [
+        cell.locality,
+        cell.district,
+        cell.region
+      ].filter(Boolean).join(", ");
+    }
+
+    if(cell?.district){
+      return [
+        cell.district,
+        cell.region
+      ].filter(Boolean).join(", ");
+    }
+
+    if(cell?.region){
+      return cell.region;
+    }
+
+    if(cell?.full_location){
+      return cell.full_location;
+    }
+    const lat=Number(cell?.lat);
+    const lng=Number(cell?.lng);
+
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)){
+      return cell?.location||"Unknown Ghana location";
+    }
+
+    let nearest=null;
+    let nearestDistance=Infinity;
+
+    if(Array.isArray(GHANA_TOWNS)){
+      GHANA_TOWNS.forEach(town=>{
+        const tLat=Number(town?.lat);
+        const tLng=Number(town?.lng);
+
+        if(!Number.isFinite(tLat)||!Number.isFinite(tLng)){
+          return;
+        }
+
+        const d=
+          Math.sqrt(
+            Math.pow(lat-tLat,2)+
+            Math.pow(lng-tLng,2)
+          );
+
+        if(d<nearestDistance){
+          nearestDistance=d;
+          nearest=town;
+        }
+      });
+    }
+
+    if(nearest?.name){
+      return nearest.name;
+    }
+
+    return `${lat.toFixed(4)}Ãƒâ€šÃ‚Â°N, ${Math.abs(lng).toFixed(4)}Ãƒâ€šÃ‚Â°${lng<0?"W":"E"}`;
+  };
+
+
+  return(
+    <div className="tab-content" style={{background:BG}}>
+      <div className="tab-inner" style={{margin:"0 auto"}}>
+
+        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:20,flexWrap:"wrap",gap:10}}>
+          <div>
+            <div style={{...ss,fontSize:20,color:TEXT,fontWeight:600,marginBottom:4}}>Environmental Monitoring System</div>
+            <div style={{...sm,fontSize:10,color:MUTED,letterSpacing:".06em",textTransform:"uppercase"}}>Automatic Sentinel-2 surveillance across 501 Ghana monitoring cells</div>
+          </div>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+            <button className="qgif-btn-secondary" onClick={loadDash}>Refresh</button>
+            <button className="qgif-btn-primary" onClick={runMonitor} disabled={monitorLoading}>{monitorLoading?"Running...":"Run Check Now"}</button>
+          </div>
+        </div>
+
+        <div className="qgif-card" style={{marginBottom:16}}>
+          <div className="section-label">How It Works</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10}}>
+            {[["Every 10 Minutes","Processes the next batch of 20 Ghana monitoring cells"],["Checks Sentinel-2","Uses the latest available Earth Engine Sentinel-2 acquisition"],["Detects Change","Compares newer imagery with each cell's previous satellite state"],["Generates Alerts","NEW_MINING only when a newer image changes from NOT_MINING to MINING"]].map(([t,d])=>(
+              <div key={t} style={{background:BG,borderRadius:7,padding:"10px 12px"}}>
+                <div style={{...ss,fontSize:12,fontWeight:600,color:CYAN,marginBottom:4}}>{t}</div>
+                <div style={{...ss,fontSize:11,color:MUTED,lineHeight:1.5}}>{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {dashLoading&&<Spinner label="Loading dashboard..."/>}
+        {!dashLoading&&dashData&&(
+          <div>
+            {/* GHANA-WIDE AUTOMATIC DETECTION */}
+            <div className="qgif-card" style={{
+              marginBottom:18,
+              borderColor:"rgba(0,200,160,.35)",
+              background:"linear-gradient(135deg,rgba(0,200,160,.06),rgba(0,120,255,.04))"
+            }}>
+
+              <div style={{
+                display:"flex",
+                justifyContent:"space-between",
+                alignItems:"center",
+                gap:12,
+                flexWrap:"wrap",
+                marginBottom:14
+              }}>
+
+                <div>
+                  <div style={{
+                    ...ss,
+                    fontSize:16,
+                    fontWeight:700,
+                    color:TEXT
+                  }}>
+                    Ghana-Wide Automatic Detection
+                  </div>
+
+                  <div style={{
+                    ...sm,
+                    fontSize:9,
+                    color:GREEN,
+                    marginTop:4,
+                    letterSpacing:".08em"
+                  }}>
+                    LIVE SCHEDULED SENTINEL-2 MONITOR
+                  </div>
+                </div>
+
+                <div style={{
+                  display:"flex",
+                  alignItems:"center",
+                  gap:7,
+                  color:GREEN,
+                  ...sm,
+                  fontSize:10
+                }}>
+                  <span style={{
+                    width:8,
+                    height:8,
+                    borderRadius:"50%",
+                    background:GREEN,
+                    boxShadow:`0 0 10px ${GREEN}`
+                  }}/>
+                  ACTIVE
+                </div>
+              </div>
+
+              <div className="stat-grid" style={{marginBottom:14}}>
+
+                {[
+                  [
+                    "Cells Scanned",
+                    `${dashData.cells_scanned||0} / ${dashData.total_ghana_cells||501}`,
+                    CYAN
+                  ],
+                  [
+                    "Remaining",
+                    dashData.cells_remaining??501,
+                    PURPLE
+                  ],
+                  [
+                    "MINING",
+                    dashData.mining_cells||0,
+                    RED
+                  ],
+                  [
+                    "NOT MINING",
+                    dashData.not_mining_cells||0,
+                    GREEN
+                  ],
+                  [
+                    "New Mining",
+                    dashData.new_mining_alerts||0,
+                    AMBER
+                  ],
+                  [
+                    "Recovering",
+                    dashData.recovering_cells||0,
+                    CYAN
+                  ]
+                ].map(([l,v,c])=>(
+                  <div key={l} className="stat-box">
+                    <div className="stat-label">{l}</div>
+                    <div className="stat-value" style={{
+                      color:c,
+                      fontSize:18
+                    }}>
+                      {v}
+                    </div>
+                  </div>
+                ))}
+
+              </div>
+
+              <div style={{
+                display:"grid",
+                gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",
+                gap:8
+              }}>
+
+                <div style={{
+                  background:BG,
+                  border:`1px solid ${BORDER}`,
+                  borderRadius:7,
+                  padding:"10px 12px"
+                }}>
+                  <div style={{...sm,fontSize:9,color:MUTED}}>
+                    LATEST SENTINEL-2 IMAGE
+                  </div>
+
+                  <div style={{
+                    ...ss,
+                    fontSize:14,
+                    color:CYAN,
+                    marginTop:5,
+                    fontWeight:600
+                  }}>
+                    {dashData.latest_satellite_date||"Waiting for imagery"}
+                  </div>
+                </div>
+
+                <div style={{
+                  background:BG,
+                  border:`1px solid ${BORDER}`,
+                  borderRadius:7,
+                  padding:"10px 12px"
+                }}>
+                  <div style={{...sm,fontSize:9,color:MUTED}}>
+                    AUTOMATIC ALERTS
+                  </div>
+
+                  <div style={{
+                    ...ss,
+                    fontSize:14,
+                    color:AMBER,
+                    marginTop:5,
+                    fontWeight:600
+                  }}>
+                    {dashData.automatic_alerts||0}
+                  </div>
+                </div>
+
+                <div style={{
+                  background:BG,
+                  border:`1px solid ${BORDER}`,
+                  borderRadius:7,
+                  padding:"10px 12px"
+                }}>
+                  <div style={{...sm,fontSize:9,color:MUTED}}>
+                    SCAN MODE
+                  </div>
+
+                  <div style={{
+                    ...ss,
+                    fontSize:13,
+                    color:GREEN,
+                    marginTop:5,
+                    fontWeight:600
+                  }}>
+                    20 cells / 10 min
+                  </div>
+                </div>
+
+                <div style={{
+                  background:BG,
+                  border:`1px solid ${BORDER}`,
+                  borderRadius:7,
+                  padding:"10px 12px"
+                }}>
+                  <div style={{...sm,fontSize:9,color:MUTED}}>
+                    COUNTRY COVERAGE
+                  </div>
+
+                  <div style={{
+                    ...ss,
+                    fontSize:13,
+                    color:TEXT,
+                    marginTop:5,
+                    fontWeight:600
+                  }}>
+                    Ghana Grid ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 501 Cells
+                  </div>
+                </div>
+
+              </div>
+
+              <div style={{
+                ...sm,
+                fontSize:9,
+                color:MUTED,
+                marginTop:12,
+                lineHeight:1.6
+              }}>
+                MINING indicates a surface-disturbance classification by the model consensus.
+                NEW_MINING is generated only after a newer Sentinel-2 acquisition changes a cell
+                from NOT_MINING to MINING.
+              </div>
+
+            </div>
+            {/* AUTOMATIC DETECTION RESULTS */}
+            <div className="qgif-card" style={{
+              marginBottom:18,
+              borderColor:"rgba(0,160,220,.28)"
+            }}>
+
+              <div style={{
+                display:"flex",
+                justifyContent:"space-between",
+                alignItems:"center",
+                gap:10,
+                flexWrap:"wrap",
+                marginBottom:12
+              }}>
+
+                <div>
+                  <div style={{
+                    ...ss,
+                    fontSize:15,
+                    fontWeight:700,
+                    color:TEXT
+                  }}>
+                    Automatic Detection Results
+                  </div>
+
+                  <div style={{
+                    ...sm,
+                    fontSize:9,
+                    color:MUTED,
+                    marginTop:4
+                  }}>
+                    INDIVIDUAL MODEL VOTES + CONSENSUS
+                  </div>
+                </div>
+
+                <div style={{
+                  ...sm,
+                  fontSize:10,
+                  color:CYAN
+                }}>
+                  {ghanaMonitorCells.length} locations analysed
+                </div>
+              </div>
+
+              {ghanaMonitorCells.length===0&&(
+                <div style={{
+                  ...ss,
+                  fontSize:12,
+                  color:MUTED,
+                  padding:"15px 0"
+                }}>
+                  Waiting for automatic monitoring results...
+                </div>
+              )}
+
+              <div style={{
+                display:"grid",
+                gap:10
+              }}>
+
+                {[...ghanaMonitorCells]
+                  .sort((a,b)=>{
+                    if(a.transition==="NEW_MINING")return -1;
+                    if(b.transition==="NEW_MINING")return 1;
+
+                    if(a.prediction==="MINING"&&b.prediction!=="MINING")return -1;
+                    if(b.prediction==="MINING"&&a.prediction!=="MINING")return 1;
+
+                    return Number(b.mining_vote_pct||0)-Number(a.mining_vote_pct||0);
+                  })
+                  .slice(0,30)
+                  .map((cell,index)=>{
+
+                    const isMining=
+                      cell.prediction==="MINING";
+
+                    const isNew=
+                      cell.transition==="NEW_MINING";
+
+                    const isRecovering=
+                      cell.transition==="RECOVERING_OR_INACTIVE";
+
+                    const models=
+                      Object.entries(
+                        cell?.research_models?.models||{}
+                      );
+
+                    const miningModels=
+                      models.filter(
+                        ([,m])=>
+                          String(
+                            m?.prediction||
+                            m?.label||
+                            ""
+                          ).toUpperCase()==="MINING"
+                      ).length;
+
+                    return(
+                      <div
+                        key={cell.id||index}
+                        style={{
+                          background:BG,
+                          border:`1px solid ${
+                            isNew
+                              ?AMBER+"88"
+                              :isMining
+                                ?RED+"66"
+                                :isRecovering
+                                  ?CYAN+"66"
+                                  :BORDER
+                          }`,
+                          borderRadius:9,
+                          padding:"12px 14px"
+                        }}
+                      >
+
+                        <div style={{
+                          display:"flex",
+                          justifyContent:"space-between",
+                          alignItems:"flex-start",
+                          gap:12,
+                          flexWrap:"wrap"
+                        }}>
+
+                          <div style={{minWidth:220}}>
+
+                            <div style={{
+                              ...ss,
+                              fontSize:14,
+                              color:TEXT,
+                              fontWeight:700
+                            }}>
+                              {getAutomaticMonitorPlace(cell)}
+                            </div>
+
+                            <div style={{
+                              ...sm,
+                              fontSize:9,
+                              color:MUTED,
+                              marginTop:4
+                            }}>
+                              {Number(cell.lat).toFixed(4)}, {Number(cell.lng).toFixed(4)}
+                              {"  Ãƒâ€šÃ‚Â·  "}
+                              Sentinel-2 {cell.satellite_date||"unknown"}
+                            </div>
+
+                          </div>
+
+                          <div style={{
+                            display:"flex",
+                            gap:7,
+                            flexWrap:"wrap",
+                            alignItems:"center"
+                          }}>
+
+                            <Tag
+                              label={
+                                isNew
+                                  ?"NEW MINING"
+                                  :isRecovering
+                                    ?"RECOVERING"
+                                    :cell.prediction
+                              }
+                              color={
+                                isNew
+                                  ?AMBER
+                                  :isMining
+                                    ?RED
+                                    :isRecovering
+                                      ?CYAN
+                                      :GREEN
+                              }
+                            />
+
+                            <div style={{
+                              ...sm,
+                              fontSize:11,
+                              color:isMining?RED:GREEN,
+                              fontWeight:700
+                            }}>
+                              {Number(cell.mining_vote_pct||0)}% MINING VOTE
+                            </div>
+
+                          </div>
+                        </div>
+
+                        <div style={{
+                          marginTop:10,
+                          paddingTop:10,
+                          borderTop:`1px solid ${BORDER2}`
+                        }}>
+
+                          <div style={{
+                            ...sm,
+                            fontSize:9,
+                            color:MUTED,
+                            marginBottom:7,
+                            letterSpacing:".06em"
+                          }}>
+                            MODEL CONSENSUS
+                            {models.length>0
+                              ?` Ãƒâ€šÃ‚Â· ${miningModels} OF ${models.length} AVAILABLE MODELS VOTED MINING`
+                              :""
+                            }
+                          </div>
+
+                          {models.length===0?(
+                            <div style={{
+                              ...ss,
+                              fontSize:11,
+                              color:MUTED
+                            }}>
+                              Detailed model outputs were not stored for this older observation.
+                            </div>
+                          ):(
+                            <div style={{
+                              display:"grid",
+                              gridTemplateColumns:
+                                "repeat(auto-fit,minmax(145px,1fr))",
+                              gap:6
+                            }}>
+
+                              {models.map(([modelName,result])=>{
+
+                                const prediction=
+                                  String(
+                                    result?.prediction||
+                                    result?.label||
+                                    "UNKNOWN"
+                                  ).toUpperCase();
+
+                                const pct =
+                                  result?.mining_probability_pct ??
+                                  result?.mining_probability ??
+                                  result?.probability_pct ??
+                                  null;
+
+                                const decisionScore =
+                                  result?.decision_score ?? null;
+
+                                const unavailable =
+                                  result?.status === "NOT_AVAILABLE";
+
+                                return(
+                                  <div
+                                    key={modelName}
+                                    style={{
+                                      background:P2,
+                                      border:`1px solid ${BORDER}`,
+                                      borderRadius:6,
+                                      padding:"8px 9px"
+                                    }}
+                                  >
+
+                                    <div style={{
+                                      ...sm,
+                                      fontSize:9,
+                                      color:MUTED,
+                                      textTransform:"uppercase"
+                                    }}>
+                                      {modelName.replaceAll("_"," ")}
+                                    </div>
+
+                                    <div style={{
+                                      display:"flex",
+                                      justifyContent:"space-between",
+                                      alignItems:"center",
+                                      gap:5,
+                                      marginTop:5
+                                    }}>
+
+                                      <span style={{
+                                        ...ss,
+                                        fontSize:10,
+                                        fontWeight:700,
+                                        color:
+                                          unavailable
+                                            ?MUTED
+                                            :prediction==="MINING"
+                                              ?RED
+                                              :prediction==="NOT_MINING"
+                                                ?GREEN
+                                                :AMBER
+                                      }}>
+                                        {
+                                          unavailable
+                                            ?"NOT AVAILABLE"
+                                            :prediction
+                                        }
+                                      </span>
+
+                                      {!unavailable && pct!==null && pct!==undefined && (
+                                        <span style={{
+                                          ...sm,
+                                          fontSize:10,
+                                          color:CYAN
+                                        }}>
+                                          {
+                                            Number(pct)<=1
+                                              ?`${(Number(pct)*100).toFixed(2)}%`
+                                              :`${Number(pct).toFixed(2)}%`
+                                          }
+                                        </span>
+                                      )}
+
+                                      {!unavailable && pct==null && decisionScore!=null && (
+                                        <span style={{
+                                          ...sm,
+                                          fontSize:10,
+                                          color:CYAN
+                                        }}>
+                                          Score {Number(decisionScore).toFixed(4)}
+                                        </span>
+                                      )}
+
+                                    </div>
+
+                                    {unavailable && result?.message && (
+                                      <div style={{
+                                        ...ss,
+                                        fontSize:9,
+                                        color:MUTED,
+                                        marginTop:5,
+                                        lineHeight:1.4
+                                      }}>
+                                        {result.message}
+                                      </div>
+                                    )}
+
+                                  </div>
+                                );
+                              })}
+
+                            </div>
+                          )}
+
+                        </div>
+
+                      </div>
+                    );
+                  })}
+
+              </div>
+
+              {ghanaMonitorCells.length>30&&(
+                <div style={{
+                  ...sm,
+                  fontSize:9,
+                  color:MUTED,
+                  textAlign:"center",
+                  marginTop:10
+                }}>
+                  Showing 30 highest-priority locations from {ghanaMonitorCells.length} scanned cells.
+                </div>
+              )}
+
+            </div>
+            <div className="section-label">System Status</div>
+            <div className="stat-grid" style={{marginBottom:16}}>
+              {[["Status",dashData.system_status?.includes("ACTIVE")?"Active":"Offline",dashData.system_status?.includes("ACTIVE")?GREEN:RED],["Last Check",dashData.last_full_check||"Never",CYAN],["Total Runs",dashData.total_monitoring_runs||0,PURPLE],["Alerts",dashData.total_alerts_ever||0,AMBER],["Critical",dashData.active_critical_alerts||0,RED],["Warnings",dashData.active_warning_alerts||0,AMBER]].map(([l,v,c])=>(
+                <div key={l} className="stat-box">
+                  <div className="stat-label">{l}</div>
+                  <div className="stat-value" style={{color:c,fontSize:typeof v==="string"&&v.length>6?12:18}}>{v}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="section-label">Region Status</div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(175px,1fr))",gap:6,marginBottom:16}}>
+              {(dashData.regions||[]).map(r=>(
+                <div key={r.region} className="qgif-card" style={{padding:"10px 12px",borderColor:r.latest_threat_level==="CRITICAL"?"rgba(204,34,34,.4)":r.latest_threat_level==="HIGH"?"rgba(204,102,0,.3)":undefined}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                    <div style={{...ss,fontSize:11,fontWeight:600,color:TEXT}}>{(r.region||"").replace(" Region","")}</div>
+                    {r.latest_threat_level&&<Tag label={r.latest_threat_level} color={SEV_C[r.latest_threat_level]||MUTED}/>}
+                  </div>
+                  {r.latest_gap!=null?(<div style={{display:"flex",gap:12}}>
+                    <div><div style={{...sm,fontSize:8,color:MUTED}}>GAP</div><div style={{...ss,fontSize:14,fontWeight:700,color:r.latest_gap>0.3?RED:r.latest_gap>0.15?AMBER:GREEN}}>{r.latest_gap}</div></div>
+                    <div><div style={{...sm,fontSize:8,color:MUTED}}>MINING</div><div style={{...ss,fontSize:14,fontWeight:700,color:r.latest_mining_score>60?RED:r.latest_mining_score>30?AMBER:GREEN}}>{r.latest_mining_score}</div></div>
+                    <div><div style={{...sm,fontSize:8,color:MUTED}}>DATE</div><div style={{...ss,fontSize:10,color:MUTED}}>{r.last_checked||"ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</div></div>
+                  </div>):<div style={{...ss,fontSize:11,color:MUTED}}>No data yet</div>}
+                </div>
+              ))}
+            </div>
+
+            {((dashData.recent_critical_alerts||[]).length+(dashData.recent_warnings||[]).length)>0&&(
+              <div style={{marginBottom:16}}>
+                <div className="section-label">Recent Alerts</div>
+                {[...(dashData.recent_critical_alerts||[]),...(dashData.recent_warnings||[])].map((alert,i)=>(
+                  <div key={i} className={"qgif-card "+(SC[alert.severity]||"")} style={{padding:"10px 14px",marginBottom:6}}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                      <Tag label={alert.severity} color={SEV_COL[alert.severity]||CYAN}/>
+                      <span style={{...sm,fontSize:9,color:MUTED}}>{alert.date}</span>
+                    </div>
+                    <div style={{...ss,fontSize:12,color:TEXT,lineHeight:1.6,marginBottom:4}}>{alert.message}</div>
+                    <div style={{...ss,fontSize:11,color:CYAN,fontWeight:600}}>Action: {alert.recommended_action}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {monitorLoading&&<Spinner label="Running satellite checks for all 12 regions ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â please wait 3 to 5 minutes"/>}
+        {!monitorLoading&&monitorData&&!monitorData._error&&(
+          <div className="qgif-card" style={{marginBottom:16,borderColor:"rgba(0,135,90,.3)"}}>
+            <div className="section-label" style={{color:GREEN}}>Check Complete ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {monitorData.checked_at?.split('T')[0]}</div>
+            <div className="stat-grid">
+              {[["Checked",monitorData.regions_checked,CYAN],["OK",monitorData.regions_ok,GREEN],["Alerts",monitorData.new_alerts,monitorData.new_alerts>0?AMBER:GREEN],["Critical",monitorData.critical_alerts,monitorData.critical_alerts>0?RED:GREEN]].map(([l,v,c])=>(
+                <div key={l} className="stat-box"><div className="stat-label">{l}</div><div className="stat-value" style={{color:c}}>{v}</div></div>
+              ))}
+            </div>
+            {monitorData.alerts?.length>0?(<div style={{marginTop:12}}>
+              <div className="section-label">New Alerts</div>
+              {monitorData.alerts.map((alert,i)=>(
+                <div key={i} className={"qgif-card "+(SC[alert.severity]||"")} style={{padding:"10px 12px",marginBottom:6}}>
+                  <Tag label={alert.severity} color={SEV_COL[alert.severity]||CYAN}/>
+                  <div style={{...ss,fontSize:12,color:TEXT,marginTop:6,lineHeight:1.6}}>{alert.message}</div>
+                  <div style={{...ss,fontSize:11,color:CYAN,marginTop:4,fontWeight:600}}>Action: {alert.recommended_action}</div>
+                </div>
+              ))}
+            </div>):<div style={{...ss,fontSize:12,color:GREEN,marginTop:8}}>No significant changes detected since the last check.</div>}
+          </div>
+        )}
+
+        <div className="qgif-card" style={{borderColor:"rgba(91,33,182,.3)"}}>
+          <div className="section-label">Register for Monitoring Alerts</div>
+          <div style={{...ss,fontSize:12,color:TEXT2,marginBottom:12,lineHeight:1.7}}>Receive automatic email alerts when TerraGuard AI detects new environmental disturbances. Alerts are sent within hours of each monthly satellite check.</div>
+          <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:10}}>
+            <input className="qgif-input" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address"/>
+            <input className="qgif-input" value={orgName} onChange={e=>setOrgName(e.target.value)} placeholder="Organisation name (optional)"/>
+            <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+              <button className="qgif-btn-primary" onClick={registerAlert} disabled={regLoading||!email} style={{flex:1}}>{regLoading?"Registering...":"Register for Alerts"}</button>
+              <button className="qgif-btn-secondary" onClick={sendTestEmail} disabled={testEmailLoading||!email} style={{flex:1}}>{testEmailLoading?"Sending...":"Send Test Email"}</button>
+            </div>
+          </div>
+          {regStatus&&!regStatus.error&&<div style={{...ss,fontSize:12,color:GREEN,marginBottom:4}}>Registration confirmed ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {regStatus.message}</div>}
+          {regStatus?.error&&<div style={{...ss,fontSize:12,color:AMBER,marginBottom:4}}>Error: {regStatus.error}</div>}
+          {testEmailStatus&&<div style={{...ss,fontSize:12,color:testEmailStatus.status==="SENT"?GREEN:AMBER,marginBottom:4}}>{testEmailStatus.status==="SENT"?"Test email sent successfully ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â check your inbox.":"Error: "+testEmailStatus.message}</div>}
+          <div style={{...sm,fontSize:9,color:MUTED,marginTop:8,lineHeight:1.7}}>Alert levels: Watch (minor increase) Ãƒâ€šÃ‚Â· Warning (significant increase, field visit recommended) Ãƒâ€šÃ‚Â· Critical (major disturbance, immediate action required)</div>
+        </div>
+
+        <div style={{height:80}}/>
+      </div>
+    </div>
+  );
+}
+
+
+function LiveResearchModelPanel({liveDetect}){
+  const research = liveDetect?.final_research_models;
+  const models = research?.models || {};
+  const consensus = research?.consensus;
+
+  if(!research) return null;
+
+  const rows = Object.values(models);
+
+  const prettyName = (m) =>
+    m?.model ||
+    "Research Model";
+
+  const probability = (m) => {
+    if(typeof m?.mining_probability_pct === "number"){
+      return m.mining_probability_pct.toFixed(2) + "%";
+    }
+    if(typeof m?.score === "number" && m?.score_type === "probability"){
+      return (m.score * 100).toFixed(2) + "%";
+    }
+    return null;
+  };
+
+  const statusColor = (prediction) =>
+    prediction === "MINING"
+      ? "#ef4444"
+      : prediction === "NOT_MINING"
+        ? "#10b981"
+        : "#94a3b8";
+
+  return (
+    <div style={{
+      marginTop:10,
+      padding:10,
+      border:"1px solid rgba(148,163,184,.22)",
+      borderRadius:8,
+      background:"rgba(15,23,42,.55)"
+    }}>
+
+      <div style={{
+        fontSize:11,
+        fontWeight:700,
+        marginBottom:8,
+        letterSpacing:".05em"
+      }}>
+        LIVE MODEL CONSENSUS
+      </div>
+
+      {consensus && (
+        <div style={{
+          padding:"9px 10px",
+          marginBottom:9,
+          borderRadius:7,
+          border:`1px solid ${statusColor(consensus.prediction)}55`
+        }}>
+          <div style={{fontSize:12,fontWeight:700}}>
+            Consensus: {consensus.prediction}
+          </div>
+
+          <div style={{fontSize:11,opacity:.85,marginTop:3}}>
+            {consensus.mining_vote_pct}% of {consensus.models_available} available models voted MINING
+          </div>
+        </div>
+      )}
+
+      <div style={{
+        display:"grid",
+        gridTemplateColumns:"1fr",
+        gap:6
+      }}>
+        {rows.map((m,i)=>{
+
+          if(m?.status === "NOT_AVAILABLE"){
+            return (
+              <div key={i} style={{
+                padding:"8px 9px",
+                border:"1px solid rgba(148,163,184,.18)",
+                borderRadius:6
+              }}>
+                <div style={{fontSize:11,fontWeight:600}}>
+                  {prettyName(m)}
+                </div>
+                <div style={{fontSize:10,opacity:.65,marginTop:2}}>
+                  NOT AVAILABLE ? {m.message || "Required input unavailable"}
+                </div>
+              </div>
+            );
+          }
+
+          const pct = probability(m);
+
+          return (
+            <div key={i} style={{
+              display:"flex",
+              justifyContent:"space-between",
+              alignItems:"center",
+              gap:8,
+              padding:"8px 9px",
+              border:"1px solid rgba(148,163,184,.18)",
+              borderRadius:6
+            }}>
+              <div>
+                <div style={{fontSize:11,fontWeight:600}}>
+                  {prettyName(m)}
+                </div>
+
+                {m?.score_type === "svm_decision_function" && (
+                  <div style={{fontSize:9,opacity:.6}}>
+                    Decision score: {Number(m.decision_score).toFixed(3)}
+                  </div>
+                )}
+              </div>
+
+              <div style={{textAlign:"right"}}>
+                <div style={{
+                  fontSize:11,
+                  fontWeight:700,
+                  color:statusColor(m?.prediction)
+                }}>
+                  {m?.prediction || "N/A"}
+                </div>
+
+                {pct && (
+                  <div style={{fontSize:10,opacity:.75}}>
+                    {pct} mining
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {research?.research_execution && (
+        <div style={{
+          fontSize:9,
+          opacity:.55,
+          marginTop:8,
+          lineHeight:1.5
+        }}>
+          Quantum execution: {research.research_execution.quantum_simulation}.
+          No physical quantum hardware or quantum speedup claimed.
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+
+function App(){
   const [role,setRole]=useState(ROLES[0]);
   const [layer,setLayer]=useState(LAYERS[0]);
   const [region,setRegion]=useState(null);
@@ -5060,6 +6013,7 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
         {!liveDetectLoading&&liveDetect&&!liveDetect._error&&(
           <div style={{padding:"10px 12px",borderBottom:`1px solid ${BORDER}`}}>
 <div style={{fontFamily:FM,fontSize:9,color:PURPLE,marginBottom:8,letterSpacing:".06em"}}>LIVE DETECTION - {liveDetect.imagery?.current_image_date} - {liveDetect.location}</div>
+            <LiveResearchModelPanel liveDetect={liveDetect}/>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:8}}>
               {[["Mining Score",liveDetect.mining_detection?.score,"/100",liveDetect.mining_detection?.score>70?RED:liveDetect.mining_detection?.score>40?AMBER:GREEN],["Mercury Proxy",liveDetect.water_contamination?.mercury_proxy_mgl,"mg/L",liveDetect.water_contamination?.mercury_proxy_mgl>0.01?RED:GREEN],["Outbreak Risk",liveDetect.health_risk?.outbreak_probability_30days_pct,"%",liveDetect.health_risk?.outbreak_probability_30days_pct>50?RED:AMBER]].map(([label,val,unit,col])=>(
                 <div key={label} style={{background:P2,borderRadius:6,padding:"7px 8px",textAlign:"center"}}>
@@ -5138,33 +6092,4 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
   );
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+export default App;
