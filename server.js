@@ -1773,17 +1773,75 @@ app.post('/detect-live', async (req, res) => {
 
     const si = interpreted.satellite_indices || {};
 
-    const finalResearchModels = await runFinalResearchModels({
-      ndvi: Number(si.ndvi_mean || 0),
-      bsi: Number(si.bsi_mean || 0),
-      mndwi: Number(si.mndwi_mean || 0),
-      iron_oxide: Number(si.iron_oxide_ratio || 0),
-      deg_gap: Number(
-        (si.ndvi_mean || 0) -
-        (si.ndvi_p10 || 0)
-      )
-    });
+    // TERRAGUARD PRODUCTION MEMORY GUARD
+    // Normal satellite detection stays inside Node/Earth Engine.
+    // The heavy Python research bridge remains available in research-specific routes.
+    const productionLightweight =
+      process.env.TERRAGUARD_PRODUCTION_LIGHTWEIGHT === "1";
 
+    const lightweightComparison =
+      interpreted.model_comparison ||
+      runSupervisorModelComparison(si);
+
+    const lightweightML =
+      interpreted.ml_prediction ||
+      predictMining(si);
+
+    const miningScore = Number(
+      interpreted?.mining_detection?.score || 0
+    );
+
+    let lightweightPrediction = String(
+      lightweightComparison?.consensus?.prediction ||
+      lightweightML?.prediction ||
+      (miningScore >= 50 ? "MINING" : "NOT_MINING")
+    ).toUpperCase();
+
+    if (["1","TRUE","YES"].includes(lightweightPrediction)) {
+      lightweightPrediction = "MINING";
+    }
+
+    if (["0","FALSE","NO"].includes(lightweightPrediction)) {
+      lightweightPrediction = "NOT_MINING";
+    }
+
+    if (!["MINING","NOT_MINING"].includes(lightweightPrediction)) {
+      lightweightPrediction =
+        miningScore >= 50 ? "MINING" : "NOT_MINING";
+    }
+
+    const lightweightVote = Number(
+      lightweightComparison?.consensus?.mining_vote_pct ??
+      lightweightML?.mining_probability_pct ??
+      (lightweightPrediction === "MINING" ? 100 : 0)
+    );
+
+    const finalResearchModels = productionLightweight
+      ? {
+          mode: "LIGHTWEIGHT_PRODUCTION",
+          consensus: {
+            ...(lightweightComparison?.consensus || {}),
+            prediction: lightweightPrediction,
+            mining_vote_pct: lightweightVote
+          },
+          models:
+            lightweightComparison?.models || {
+              lightweight_ml: lightweightML
+            },
+          python_bridge_loaded: false,
+          note:
+            "Heavy research Python models skipped for production satellite detection."
+        }
+      : await runFinalResearchModels({
+          ndvi: Number(si.ndvi_mean || 0),
+          bsi: Number(si.bsi_mean || 0),
+          mndwi: Number(si.mndwi_mean || 0),
+          iron_oxide: Number(si.iron_oxide_ratio || 0),
+          deg_gap: Number(
+            (si.ndvi_mean || 0) -
+            (si.ndvi_p10 || 0)
+          )
+        });
     const output = {
       ...interpreted,
 
