@@ -1,6 +1,6 @@
-/* eslint-disable */
+﻿/* eslint-disable */
 import { useState, useEffect, useCallback, useRef } from "react";
-import { MapContainer, TileLayer, Marker, Tooltip, Popup, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, CircleMarker, Tooltip, Popup, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { saveCNNTile, getCNNTiles, getTileStats } from "./firebase";
 import "./qgif-theme.css";
@@ -547,6 +547,64 @@ function FlyToHandler({center}){
   return null;
 }
 
+
+function terraMiningColor(cell){
+  const prediction = String(cell?.prediction || "").toUpperCase();
+  const transition = String(cell?.transition || "").toUpperCase();
+  const streak = Number(cell?.recovery_streak || 0);
+
+  if (prediction === "MINING") {
+    return "#ef4444";
+  }
+
+  const recovering =
+    transition.includes("RECOVERING") ||
+    (
+      String(cell?.previous_prediction || "").toUpperCase() === "MINING" &&
+      prediction === "NOT_MINING"
+    );
+
+  if (recovering) {
+    if (streak >= 3) return "#facc15";
+    if (streak === 2) return "#f59e0b";
+    return "#f97316";
+  }
+
+  return null;
+}
+
+function terraMiningTitle(cell){
+  const prediction = String(cell?.prediction || "").toUpperCase();
+  const transition = String(cell?.transition || "").toUpperCase();
+  const streak = Number(cell?.recovery_streak || 0);
+
+  if (prediction === "MINING") {
+    if (
+      transition.includes("STALE") ||
+      transition.includes("AGING")
+    ) {
+      return "MINING HOTSPOT ? STALE OBSERVATION";
+    }
+
+    if (transition === "NEW_MINING") {
+      return "NEW MINING-LIKE DISTURBANCE";
+    }
+
+    return "MINING HOTSPOT";
+  }
+
+  if (
+    transition.includes("RECOVERING") ||
+    String(cell?.previous_prediction || "").toUpperCase() === "MINING"
+  ) {
+    if (streak >= 3) return "RECOVERING MINING AREA";
+    if (streak === 2) return "MINING ACTIVITY DECLINING";
+    return "POSSIBLE MINING INACTIVITY";
+  }
+
+  return "MONITORED LOCATION";
+}
+
 function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSearchQuery,mapCenter,setMapCenter,showHotspots,setShowHotspots,showTowns,setShowTowns,clickedCoord,satLoading,satData,newMiningDetections=[],ghanaMonitorCells=[]}){
   const [hovered,setHovered]=useState(null);
 
@@ -642,8 +700,192 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
       <div style={{position:"absolute",top:42,left:0,right:0,bottom:36}}>
         <MapContainer center={[7.9465,-1.0232]} zoom={7} minZoom={6} maxZoom={19} style={{width:"100%",height:"100%"}} zoomControl={true} ref={mapRef}>
           <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Ãƒâ€šÃ‚Â© Esri, Maxar" maxZoom={19}/>
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" attribution="" maxZoom={19} opacity={0.8}/>
-          <ClickHandler onMapClick={(lat,lng)=>onCoordClick(lat,lng,null)}/>
+          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" attribution="" maxZoom={19} opacity={0.8}/>
+
+          {/* =====================================================
+              TERRAGUARD AI - AUTOMATIC MINING HOTSPOTS
+              Genuine automatic Sentinel-2 mining detections only
+          ====================================================== */}
+          {showHotspots &&
+           (layer?.key === "mining" || layer?.key === "all") &&
+           automaticMiningAlerts
+            .filter(d =>
+              Number.isFinite(Number(d?.lat)) &&
+              Number.isFinite(Number(d?.lng))
+            )
+            .map((d,i)=>{
+
+              const lat = Number(d.lat);
+              const lng = Number(d.lng);
+
+              const rawConfidence = Number(
+                d?.consensus?.confidence ??
+                d?.confidence ??
+                d?.mining_probability ??
+                d?.score ??
+                0
+              );
+
+              const confidencePct =
+                rawConfidence > 0 && rawConfidence <= 1
+                  ? rawConfidence * 100
+                  : rawConfidence;
+
+              const hotspotRadius =
+                Math.max(
+                  10,
+                  Math.min(
+                    24,
+                    10 + ((confidencePct || 0) / 10)
+                  )
+                );
+
+              const prediction =
+                d?.consensus?.prediction ||
+                d?.prediction ||
+                "MINING";
+
+              const satelliteDate =
+                d?.satellite_date ||
+                d?.date ||
+                latestSatelliteDate;
+
+              return (
+                <React.Fragment
+                  key={`terraguard-hotspot-${d?.id || d?.cell_id || i}`}
+                >
+
+                  {/* Outer red glow */}
+                  <CircleMarker
+                    center={[lat,lng]}
+                    radius={hotspotRadius + 10}
+                    pathOptions={{
+                      color:"#ff0000",
+                      fillColor:"#ff0000",
+                      fillOpacity:0.12,
+                      opacity:0.30,
+                      weight:1
+                    }}
+                  />
+
+                  {/* Main mining hotspot */}
+                  <CircleMarker
+                    center={[lat,lng]}
+                    radius={hotspotRadius}
+                    pathOptions={{
+                      color:"#ff2020",
+                      fillColor:"#ff0000",
+                      fillOpacity:0.78,
+                      opacity:1,
+                      weight:3
+                    }}
+                    eventHandlers={{
+                      click:()=>{
+                        setMapCenter([lat,lng,14]);
+
+                        if(onCoordClick){
+                          onCoordClick(
+                            lat,
+                            lng,
+                            d?.location || "Mining Hotspot"
+                          );
+                        }
+                      }
+                    }}
+                  >
+
+                    <Tooltip direction="top">
+                      <div>
+                        <strong>
+                          🔴 TerraGuard AI Mining Hotspot
+                        </strong>
+                        <br/>
+                        {confidencePct > 0
+                          ? `Confidence: ${confidencePct.toFixed(1)}%`
+                          : "Mining detected"}
+                      </div>
+                    </Tooltip>
+
+                    <Popup>
+                      <div style={{
+                        minWidth:"220px",
+                        fontFamily:"Arial,sans-serif"
+                      }}>
+
+                        <div style={{
+                          fontWeight:700,
+                          fontSize:"15px",
+                          color:"#DC2626",
+                          marginBottom:"8px"
+                        }}>
+                          🔴 MINING HOTSPOT
+                        </div>
+
+                        <div>
+                          <b>Status:</b> {prediction}
+                        </div>
+
+                        {confidencePct > 0 && (
+                          <div>
+                            <b>Confidence:</b>{" "}
+                            {confidencePct.toFixed(1)}%
+                          </div>
+                        )}
+
+                        <div>
+                          <b>Latitude:</b> {lat.toFixed(6)}
+                        </div>
+
+                        <div>
+                          <b>Longitude:</b> {lng.toFixed(6)}
+                        </div>
+
+                        <div>
+                          <b>Satellite:</b> Sentinel-2
+                        </div>
+
+                        <div>
+                          <b>Satellite date:</b>{" "}
+                          {satelliteDate || "N/A"}
+                        </div>
+
+                        {d?.region && (
+                          <div>
+                            <b>Region:</b> {d.region}
+                          </div>
+                        )}
+
+                        <div style={{
+                          marginTop:"8px",
+                          padding:"6px",
+                          background:"#fee2e2",
+                          borderRadius:"4px",
+                          color:"#991b1b",
+                          fontWeight:600
+                        }}>
+                          TerraGuard AI automatic mining alert
+                        </div>
+
+                      </div>
+                    </Popup>
+
+                  </CircleMarker>
+
+                </React.Fragment>
+              );
+            })}
+          <ClickHandler onMapClick={(lat,lng)=>{
+            if(mapRef.current){
+              mapRef.current.flyTo(
+                [lat,lng],
+                16,
+                {duration:1.2}
+              );
+            }
+
+            setMapCenter([lat,lng]);
+            onCoordClick(lat,lng,null);
+          }}/>
           <FlyToHandler center={mapCenter}/>
           {false&&Object.entries(REGION_COORDS).map(([name,data])=>(
             <Marker key={name} position={[data.lat,data.lng]} icon={makeRegionIcon(data.risk,data.sites,activeRegion===name)} eventHandlers={{click:()=>onRegionClick(name)}}>
@@ -4813,6 +5055,18 @@ const label=name||`${lat.toFixed(4)} N, ${Math.abs(lng).toFixed(4)} W`;
       console.log('TerraGuard AI detect-live response:', JSON.stringify(d.ml_prediction));
       localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
+      // TERRAGUARD AUTOMATIC PIT INSTABILITY SCREENING
+      // A pit-risk assessment is triggered only when the live model consensus
+      // identifies the clicked satellite location as MINING.
+      if(d?.final_research_models?.consensus?.prediction==="MINING"){
+        await runDam({
+          pitName: label,
+          lat: Number(lat),
+          lng: Number(lng),
+          radius: 1.5
+        });
+      }
+
       // Save newly detected mining locations
       if(d?.final_research_models?.consensus?.prediction==="MINING"){
         const regionCoords =
@@ -4890,7 +5144,7 @@ degradation_signal:d.mining_detection.score>50?'YES - land degradation detected'
     const regionDists=Object.entries(REGION_COORDS).map(([rname,rd])=>({rname,dist:Math.sqrt(Math.pow(rd.lat-lat,2)+Math.pow(rd.lng-lng,2))}));
     const nearest=regionDists.sort((a,b)=>a.dist-b.dist)[0];
     if(nearest){setRegion(nearest.rname);runPrediction(nearest.rname,layer,role);}
-  },[layer,role,runPrediction]);
+  },[layer,role,runPrediction,runDam]);
   const handleTabChange=useCallback((tab)=>{setActiveTab(tab);if(tab==="Monitoring"&&!dashData&&!dashLoading){loadDash();}},[dashData,dashLoading,loadDash]);
 
   return(
@@ -6093,3 +6347,4 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
 }
 
 export default App;
+
