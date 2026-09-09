@@ -895,11 +895,168 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
           {/* Town labels supplied by basemap - no hardcoded duplicate labels */}
           {false&&showHotspots&&MINING_HOTSPOTS.map((h,i)=>(<Marker key={i} position={[h.lat,h.lng]} icon={makeHotspotIcon(h.severity)} eventHandlers={{click:()=>onCoordClick(h.lat,h.lng,h.name)}}><Tooltip direction="top" className="qgif-hotspot"><b style={{color:RED}}>{h.name}</b><br/>Severity: {h.severity}/10<br/>{h.desc}</Tooltip></Marker>))}
 
-                    {/* GHANA AUTOMATIC MINING HOTSPOTS */}
+          
+          {/* =====================================================
+              TERRAGUARD AI - SUSPECTED MINING SIGNALS
+              Orange = partial model agreement, needs verification
+          ====================================================== */}
+          {showHotspots &&
+           (Array.isArray(ghanaMonitorCells) ? ghanaMonitorCells : [])
+            .filter(cell => {
+
+              const vote = Number(
+                cell?.observed_mining_vote_pct ??
+                cell?.research_models?.consensus?.mining_vote_pct ??
+                cell?.mining_vote_pct ??
+                0
+              );
+
+              const operational =
+                String(cell?.prediction || "").toUpperCase();
+
+              const observed =
+                String(
+                  cell?.observed_prediction ||
+                  cell?.research_models?.consensus?.prediction ||
+                  ""
+                ).toUpperCase();
+
+              return (
+                operational !== "MINING" &&
+                observed !== "MINING" &&
+                vote >= 25 &&
+                vote < 50
+              );
+            })
+            .map((cell,i) => {
+
+              const lat = Number(cell?.lat);
+              const lng = Number(cell?.lng);
+
+              if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                return null;
+              }
+
+              const vote = Number(
+                cell?.observed_mining_vote_pct ??
+                cell?.research_models?.consensus?.mining_vote_pct ??
+                cell?.mining_vote_pct ??
+                0
+              );
+
+              const models =
+                Number(
+                  cell?.research_models?.consensus?.models_available ??
+                  0
+                );
+
+              return (
+                <CircleMarker
+                  key={`suspected-mining-${cell?.site_id || cell?.id || i}`}
+                  center={[lat,lng]}
+                  radius={10 + Math.min(8,vote/5)}
+                  pathOptions={{
+                    color:"#B45309",
+                    weight:3,
+                    fillColor:"#F59E0B",
+                    fillOpacity:0.72,
+                    opacity:1
+                  }}
+                  eventHandlers={{
+                    click:()=>{
+                      setMapCenter([lat,lng]);
+                    }
+                  }}
+                >
+
+                  <Tooltip direction="top">
+                    <div>
+                      <strong>
+                        🟠 Suspected Mining Signal
+                      </strong>
+                      <br/>
+                      Mining vote: {vote.toFixed(0)}%
+                      <br/>
+                      Field verification recommended
+                    </div>
+                  </Tooltip>
+
+                  <Popup>
+                    <div style={{
+                      minWidth:"230px",
+                      fontFamily:"Arial,sans-serif"
+                    }}>
+
+                      <div style={{
+                        fontWeight:700,
+                        fontSize:"15px",
+                        color:"#B45309",
+                        marginBottom:"8px"
+                      }}>
+                        🟠 SUSPECTED MINING SIGNAL
+                      </div>
+
+                      <div>
+                        <b>Region:</b>{" "}
+                        {cell?.region || "Unknown"}
+                      </div>
+
+                      <div>
+                        <b>GPS:</b>{" "}
+                        {lat.toFixed(6)}, {lng.toFixed(6)}
+                      </div>
+
+                      <div>
+                        <b>Mining model vote:</b>{" "}
+                        {vote.toFixed(1)}%
+                      </div>
+
+                      {models > 0 && (
+                        <div>
+                          <b>Models evaluated:</b> {models}
+                        </div>
+                      )}
+
+                      <div>
+                        <b>Satellite:</b> Sentinel-2
+                      </div>
+
+                      <div>
+                        <b>Satellite date:</b>{" "}
+                        {cell?.satellite_date || "N/A"}
+                      </div>
+
+                      <div>
+                        <b>Freshness:</b>{" "}
+                        {cell?.freshness_status || "N/A"}
+                      </div>
+
+                      <div style={{
+                        marginTop:"9px",
+                        padding:"7px",
+                        background:"#FEF3C7",
+                        borderRadius:"5px",
+                        color:"#92400E",
+                        fontWeight:600
+                      }}>
+                        Partial AI model agreement.
+                        This is not yet a confirmed mining detection.
+                        Field or higher-resolution verification recommended.
+                      </div>
+
+                    </div>
+                  </Popup>
+
+                </CircleMarker>
+              );
+            })}
+
+          {/* GHANA AUTOMATIC MINING HOTSPOTS */}
           {ghanaMonitorCells
             .filter(cell =>
               String(cell?.prediction || "").toUpperCase() === "MINING" ||
-              String(cell?.observed_prediction || "").toUpperCase() === "MINING"
+              String(cell?.observed_prediction || "").toUpperCase() === "MINING" ||
+              String(cell?.research_models?.consensus?.prediction || "").toUpperCase() === "MINING"
             )
             .map((cell,i)=>{
 
@@ -6350,5 +6507,6 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
 }
 
 export default App;
+
 
 
