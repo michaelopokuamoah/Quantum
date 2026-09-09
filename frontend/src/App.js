@@ -897,7 +897,10 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
 
                     {/* GHANA AUTOMATIC MINING HOTSPOTS */}
           {ghanaMonitorCells
-            .filter(cell=>cell.prediction==="MINING")
+            .filter(cell =>
+              String(cell?.prediction || "").toUpperCase() === "MINING" ||
+              String(cell?.observed_prediction || "").toUpperCase() === "MINING"
+            )
             .map((cell,i)=>{
 
               const vote=Number(cell.mining_vote_pct||0);
@@ -6347,4 +6350,5 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
 }
 
 export default App;
+
 

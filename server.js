@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const cors = require('cors');
 const math = require('mathjs');
 const ee = require('@google/earthengine');
@@ -5682,6 +5682,30 @@ app.get("/monitoring/ghana-state", (req, res) => {
         historic?.prediction ||
         "UNCERTAIN",
 
+      observed_prediction:
+        value?.observed_prediction ||
+        historic?.observed_prediction ||
+        researchModels?.consensus?.prediction ||
+        null,
+
+      observed_mining_vote_pct:
+        Number(
+          value?.observed_mining_vote_pct ??
+          historic?.observed_mining_vote_pct ??
+          researchModels?.consensus?.mining_vote_pct ??
+          0
+        ),
+
+      freshness_status:
+        value?.freshness_status ||
+        historic?.freshness_status ||
+        null,
+
+      alert_eligible:
+        value?.alert_eligible ??
+        historic?.alert_eligible ??
+        false,
+
       mining_vote_pct:
         Number(
           value?.mining_vote_pct ??
@@ -5902,4 +5926,5 @@ app.listen(PORT, () => {
 setTimeout(() => {
   startTerraGuardProductionMonitor();
 }, 15000);
+
 
