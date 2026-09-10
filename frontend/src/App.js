@@ -732,13 +732,7 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
                   : rawConfidence;
 
               const hotspotRadius =
-                Math.max(
-                  10,
-                  Math.min(
-                    24,
-                    10 + ((confidencePct || 0) / 10)
-                  )
-                );
+                Math.max(6, Math.min(14, 6 + ((confidencePct || 0) / 18)));
 
               const prediction =
                 d?.consensus?.prediction ||
@@ -758,11 +752,11 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
                   {/* Outer red glow */}
                   <CircleMarker
                     center={[lat,lng]}
-                    radius={hotspotRadius + 10}
+                    radius={hotspotRadius + 4}
                     pathOptions={{
                       color:"#ff0000",
                       fillColor:"#ff0000",
-                      fillOpacity:0.12,
+                      fillOpacity:0.08,
                       opacity:0.30,
                       weight:1
                     }}
@@ -954,10 +948,10 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
                 <CircleMarker
                   key={`suspected-mining-${cell?.site_id || cell?.id || i}`}
                   center={[lat,lng]}
-                  radius={10 + Math.min(8,vote/5)}
+                  radius={4 + Math.min(5, vote / 12)}
                   pathOptions={{
                     color:"#B45309",
-                    weight:3,
+                    weight:2,
                     fillColor:"#F59E0B",
                     fillOpacity:0.72,
                     opacity:1
@@ -6507,6 +6501,7 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
 }
 
 export default App;
+
 
 
 
