@@ -1,4 +1,4 @@
-const fs = require("fs");
+﻿const fs = require("fs");
 const path = require("path");
 const topojson = require("topojson-client");
 const countriesTopo = require("world-atlas/countries-110m.json");
@@ -66,6 +66,67 @@ const INTERVAL_MS =
   10 * 60 * 1000; // default 10 minutes
 
 const ROOT = __dirname;
+
+// ==========================================================
+// TERRAGUARD PERSISTENT MONITOR STORAGE
+// On Render:
+// TERRAGUARD_MONITOR_DATA_DIR=/var/data
+// ==========================================================
+
+const MONITOR_DATA_DIR =
+  process.env.TERRAGUARD_MONITOR_DATA_DIR || ROOT;
+
+if (!fs.existsSync(MONITOR_DATA_DIR)) {
+  fs.mkdirSync(MONITOR_DATA_DIR, { recursive: true });
+}
+
+const PERSISTED_MONITOR_FILES = [
+  "qgif_monitor_state.json",
+  "qgif_monitor_history.json",
+  "qgif_monitor_alerts.json",
+  "qgif_monitor_cursor.json",
+  "qgif_location_cache.json"
+];
+
+function restorePersistentMonitorFiles() {
+
+  if (MONITOR_DATA_DIR === ROOT) {
+    return;
+  }
+
+  for (const name of PERSISTED_MONITOR_FILES) {
+
+    const persistentFile =
+      path.join(MONITOR_DATA_DIR, name);
+
+    const runtimeFile =
+      path.join(ROOT, name);
+
+    try {
+
+      if (fs.existsSync(persistentFile)) {
+
+        fs.copyFileSync(
+          persistentFile,
+          runtimeFile
+        );
+
+        console.log(
+          `[TERRAGUARD] Restored persistent monitor file: ${name}`
+        );
+      }
+
+    } catch (error) {
+
+      console.error(
+        `[TERRAGUARD] Could not restore ${name}:`,
+        error.message
+      );
+    }
+  }
+}
+
+restorePersistentMonitorFiles();
 const CSV_FILE = path.join(ROOT, "qgif_verified_sites.csv");
 const STATE_FILE = path.join(ROOT, "qgif_monitor_state.json");
 const HISTORY_FILE = path.join(ROOT, "qgif_monitor_history.json");
@@ -84,7 +145,27 @@ function readJSON(file, fallback) {
 }
 
 function saveJSON(file, data) {
-  fs.writeFileSync(file, JSON.stringify(data, null, 2));
+
+  const payload =
+    JSON.stringify(data, null, 2);
+
+  // Runtime copy used by the API
+  fs.writeFileSync(file, payload);
+
+  // Persistent Render disk copy
+  if (MONITOR_DATA_DIR !== ROOT) {
+
+    const persistentFile =
+      path.join(
+        MONITOR_DATA_DIR,
+        path.basename(file)
+      );
+
+    fs.writeFileSync(
+      persistentFile,
+      payload
+    );
+  }
 }
 
 function parseCSVLine(line) {
@@ -578,6 +659,7 @@ setInterval(
   runMonitoringCycle,
   INTERVAL_MS
 );
+
 
 
 
