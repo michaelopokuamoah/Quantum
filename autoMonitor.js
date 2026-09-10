@@ -1,4 +1,5 @@
-﻿const fs = require("fs");
+const { restoreTerraGuardMonitorFromFirestore, scheduleTerraGuardMonitorPersistence } = require("./terraguardFirestoreStore");
+const fs = require("fs");
 const path = require("path");
 const topojson = require("topojson-client");
 const countriesTopo = require("world-atlas/countries-110m.json");
@@ -165,6 +166,15 @@ function saveJSON(file, data) {
       persistentFile,
       payload
     );
+  }
+  if (
+    file === STATE_FILE ||
+    file === HISTORY_FILE ||
+    file === ALERT_FILE ||
+    file === CURSOR_FILE
+  ) {
+    scheduleTerraGuardMonitorPersistence();
+    // TERRAGUARD_FIRESTORE_SAVE_HOOK
   }
 }
 
@@ -592,6 +602,9 @@ async function runMonitoringCycle() {
   );
 
   try {
+    await restoreTerraGuardMonitorFromFirestore();
+    // TERRAGUARD_FIRESTORE_RESTORE_HOOK
+
     const sites = loadSites();
 
     const state = readJSON(STATE_FILE, {});
