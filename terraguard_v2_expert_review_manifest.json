@@ -1,0 +1,21 @@
+{
+  "stage": "TERRAGUARD_GROUND_TRUTH_V2_BLINDED_EXPERT_REVIEW",
+  "created_at_utc": "2026-10-03T21:52:54.972273+00:00",
+  "records": 28,
+  "batch_1_to_3_visual_pass": 21,
+  "batch_4_visual_pass": 7,
+  "reviewers": 2,
+  "allowed_labels": [
+    "mining",
+    "not_mining",
+    "uncertain"
+  ],
+  "allowed_confidence": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "training_eligibility_before_expert_agreement": "NO_FOR_ALL",
+  "ground_truth_v1_modified": false,
+  "locked_test_loaded": false
+}

@@ -1,0 +1,18 @@
+TERRAGUARD GROUND TRUTH V2 - BLINDED EXPERT REVIEW
+==========================================================
+
+Give each expert only their BLINDED CSV file.
+Never give reviewers the INTERNAL key.
+Reviewers must work independently.
+
+Allowed interpreted_label values:
+mining | not_mining | uncertain
+
+Allowed confidence values:
+high | medium | low
+
+Each completed row must include imagery source, acquisition date,
+visible land cover, visual evidence, notes and review date.
+
+Visual screening alone does not make any record training-eligible.
+Ground Truth v1 and its locked test set are not used or modified.
