@@ -1,0 +1,5 @@
+fold,training_rows,test_rows,training_sites,test_sites,test_mining,test_not_mining
+1,28,9,bogoso;kakum;kumasi_settlement;lawra_clean;mole;obuasi;tarkwa,accra_settlement;prestea,5,4
+2,28,9,accra_settlement;bogoso;kumasi_settlement;lawra_clean;mole;obuasi;prestea,kakum;tarkwa,5,4
+3,29,8,accra_settlement;bogoso;kakum;kumasi_settlement;mole;prestea;tarkwa,lawra_clean;obuasi,3,5
+4,26,11,accra_settlement;kakum;lawra_clean;obuasi;prestea;tarkwa,bogoso;kumasi_settlement;mole,4,7

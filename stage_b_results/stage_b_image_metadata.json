@@ -1,0 +1,31 @@
+{
+  "experiment": "QGIF Stage-B final image evaluation",
+  "observations": 37,
+  "mining": 17,
+  "not_mining": 20,
+  "unique_sites": 9,
+  "image_source": "Real Sentinel-2 SR Harmonized imagery through Google Earth Engine",
+  "image_representation": "64x64 rendered false-colour chips",
+  "channels": [
+    "B11 SWIR1",
+    "B8 NIR",
+    "B4 Red"
+  ],
+  "exact_image_matches": 37,
+  "image_hashes": 37,
+  "split": "Exact same site-disjoint folds used by classical and spectral quantum experiments",
+  "cnn_architecture": "Conv3-8 -> Conv8-16 -> Conv16-32 -> Global Average Pool -> sigmoid classifier",
+  "training_augmentation": "Training-only deterministic horizontal and vertical flips",
+  "hqcnn": "CNN 32-dimensional latent representation -> train-only PCA to 4 dimensions -> 4-qubit VQC",
+  "quantum_hardware": false,
+  "quantum_simulation": "Classical state-vector simulation",
+  "quantum_speedup_claim": false,
+  "site_leakage": "PASSED",
+  "limitations": [
+    "Only nine spatial sites are represented.",
+    "Temporal observations from one site are not independent sites.",
+    "The chips are rendered Sentinel-2 false-colour imagery rather than raw multispectral tensors.",
+    "Known-location negative controls still require stronger external provenance documentation.",
+    "No physical quantum computer was used."
+  ]
+}

@@ -19,9 +19,9 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// ── FIRESTORE COLLECTIONS ──────────────────────────────────
-// cnn_tiles — stores labeled image tile data for CNN training
-// annotations — stores spectral index annotations (existing)
+// â”€â”€ FIRESTORE COLLECTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// cnn_tiles â€” stores labeled image tile data for CNN training
+// annotations â€” stores spectral index annotations (existing)
 
 // Save a new CNN tile annotation
 export async function saveCNNTile(tileData) {
@@ -68,8 +68,9 @@ export async function getTileStats() {
     return stats;
   } catch (e) {
     console.error("Firebase stats error:", e);
-    return { total: 0, mining: 0, not_mining: 0, uncertain: 0 };
+    return { total: 0, mining: 0, not_mining: 0, uncertain: 0, firebase_error: e.message };
   }
 }
 
 export { db };
+

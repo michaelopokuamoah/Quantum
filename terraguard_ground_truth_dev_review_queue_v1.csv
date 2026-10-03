@@ -1,0 +1,6 @@
+ground_truth_id,site_group,split,ground_truth_label,issue_type,feature,value,explanation,recommended_action
+chirano_mine_complex,chirano_mine_complex,train,mining,TRAIN_ROBUST_OUTLIER_REVIEW,ndvi,0.6178823196276944,"Flagged using training-set IQR only. This is a review flag, not grounds for automatic removal.",REVIEW_ONLY_DO_NOT_DELETE_OR_RELABEL
+kakum_forest_verified,kakum_national_park,train,not_mining,TRAIN_ROBUST_OUTLIER_REVIEW,ndvi,0.6571491563659576,"Flagged using training-set IQR only. This is a review flag, not grounds for automatic removal.",REVIEW_ONLY_DO_NOT_DELETE_OR_RELABEL
+bosomtwe_water_control,lake_bosomtwe,train,not_mining,TRAIN_EXTREME_ROBUST_OUTLIER,mndwi,0.4013577179102198,"Flagged using training-set IQR only. This is a review flag, not grounds for automatic removal.",REVIEW_ONLY_DO_NOT_DELETE_OR_RELABEL
+obuasi_plant_2025,obuasi_mine_complex,train,mining,TRAIN_ROBUST_OUTLIER_REVIEW,deg_gap,0.2578173920013665,"Flagged using training-set IQR only. This is a review flag, not grounds for automatic removal.",REVIEW_ONLY_DO_NOT_DELETE_OR_RELABEL
+chirano_mine_complex,chirano_mine_complex,train,mining,TRAIN_ROBUST_OUTLIER_REVIEW,deg_gap,0.2903110145282994,"Flagged using training-set IQR only. This is a review flag, not grounds for automatic removal.",REVIEW_ONLY_DO_NOT_DELETE_OR_RELABEL

@@ -1,0 +1,75 @@
+==============================
+DOWNLOAD_TILES.PY
+==============================
+
+"""
+QGIF Firebase Tile Downloader
+==============================
+Downloads all CNN tiles from Firebase Firestore
+and saves them as a CSV file for CNN training.
+
+Run: python download_tiles.py
+"""
+
+import firebase_admin
+from firebase_admin import credentials, firestore
+import pandas as pd
+import json
+
+print("=" * 50)
+print("QGIF Firebase Tile Downloader")
+print("=" * 50)
+
+# Connect to Firebase
+try:
+    cred = credentials.Certificate('firebase-service-key.json')
+    firebase_admin.initialize_app(cred)
+    db = firestore.client()
+    print("✓ Firebase connected")
+except Exception as e:
+    print(f"✗ Firebase error: {e}")
+    print("  Make sure firebase-service-key.json is in this folder")
+    exit()
+
+# Download all tiles
+print("Downloading tiles from Firebase...")
+try:
+    docs = db.collection('cnn_tiles').get()
+    tiles = []
+    for doc in docs:
+        tile = doc.to_dict()
+        tile['id'] = doc.id
+        tiles.append(tile)
+    print(f"✓ Downloaded {len(tiles)} tiles")
+except Exception as e:
+    print(f"✗ Download error: {e}")
+    exit()
+
+# Convert to DataFrame
+df = pd.DataFrame(tiles)
+print(f"\nColumns found: {list(df.columns)}")
+print(f"\nLabel distribution:")
+print(df['label'].value_counts())
+
+# Save to CSV
+output_file = 'cnn_tiles_dataset.csv'
+df.to_csv(output_file, index=False)
+print(f"\n✓ Saved to {output_file}")
+print(f"  Total tiles: {len(df)}")
+print(f"  Mining: {(df['label']=='mining').sum()}")
+print(f"  Not Mining: {(df['label']=='not_mining').sum()}")
+print("\nNEXT STEP: Upload cnn_tiles_dataset.csv to Google Colab")
+print("=" * 50)
+
+
+==============================
+SERVER.JS RAW SENTINEL ENDPOINT
+==============================
+
+3735: // ── RAW BAND VALUES ENDPOINT (for CNN training — no spectral formulas) ── 3736: app.post('/raw-bands', async (req, res) => { 3737:   const { lat, lng, name, radius = 1 } = req.body; 3738:   if (!lat || !lng) return res.json({ error: 'lat and lng required' }); 3739:  3740:   if (!EE_READY) { 3741:     return res.json({ error: 'Earth Engine not connected' }); 3742:   } 3743:  3744:   const cacheKey = `raw_${parseFloat(lat).toFixed(4)}_${parseFloat(lng).toFixed(4)}`; 3745:   const cached = getFromCache(cacheKey); 3746:   if (cached) return res.json(cached); 3747:  3748:   try { 3749:     const result = await new Promise((resolve, reject) => { 3750:       const pt = ee.Geometry.Point([parseFloat(lng), parseFloat(lat)]); 3751:       const area = pt.buffer(parseFloat(radius) * 1000); 3752:  3753:       const s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED') 3754:         .filterBounds(area) 3755:         .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20)) 3756:         .sort('system:time_start', false) 3757:         .first(); 3758:  3759:       // Raw band values divided by 10000 to get 0-1 reflectance 3760:       const bands = s2.select(['B2','B3','B4','B8','B11','B12']).divide(10000); 3761:  3762:       const bandMeans = bands.reduceRegion({ 3763:         reducer: ee.Reducer.mean(), 3764:         geometry: area, 3765:         scale: 10, 3766:         maxPixels: 1e9 3767:       }); 3768:  3769:       const imgDate = ee.Date(s2.get('system:time_start')).format('YYYY-MM-dd'); 3770:  3771:       ee.List([ 3772:         bandMeans.get('B2'), 3773:         bandMeans.get('B3'), 3774:         bandMeans.get('B4'), 3775:         bandMeans.get('B8'), 3776:         bandMeans.get('B11'), 3777:         bandMeans.get('B12'), 3778:         imgDate 3779:       ]).evaluate((vals, err) => { 3780:         if (err) return reject(err); 3781:         if (!vals) return reject(new Error('No data returned from Earth Engine')); 3782:  3783:         const b2 = vals[0] || 0; 3784:         const b3 = vals[1] || 0; 3785:         const b4 = vals[2] || 0; 3786:         const b8 = vals[3] || 0; 3787:         const b11 = vals[4] || 0; 3788:         const b12 = vals[5] || 0; 3789:  3790:         const raw_bands = { 3791:           B2_blue:   Math.round(b2 * 10000) / 10000, 3792:           B3_green:  Math.round(b3 * 10000) / 10000, 3793:           B4_red:    Math.round(b4 * 10000) / 10000, 3794:           B8_nir:    Math.round(b8 * 10000) / 10000, 3795:           B11_swir1: Math.round(b11 * 10000) / 10000, 3796:           B12_swir2: Math.round(b12 * 10000) / 10000, 3797:         }; 3798:  3799:         // Get exact spectral indices from Earth Engine for accurate MLP prediction 3800:         // This ensures MLP receives exactly what it was trained on 3801:         getLiveDetection(parseFloat(lat), parseFloat(lng), parseFloat(radius) * 1000) 3802:           .then(rawDetection => { 3803:             // getLiveDetection returns raw Earth Engine statistics; interpret them first. 3804:             const interpreted = interpretDetection(rawDetection, parseFloat(radius)); 3805:             const si = interpreted.satellite_indices || {}; 3806:             const mlPred = interpreted.ml_prediction || predictMining(si); 3807:             const comparison = interpreted.model_comparison || runSupervisorModelComparison(si); 3808:             const legacyInput = { 3809:               ndvi_mean: si.ndvi_mean || 0, 3810:               ndvi_p10: si.ndvi_p10 || 0, 3811:               bsi_mean: si.bsi_mean || 0, 3812:               bsi_change_from_baseline: si.bsi_change_from_baseline || 0, 3813:               mndwi_mean: si.mndwi_mean || 0, 3814:               iron_oxide_ratio: si.iron_oxide_ratio || 0, 3815:               clay_mineral_ratio: si.clay_mineral_ratio || 0, 3816:               ndvi_change_from_baseline: si.ndvi_change_from_baseline || 0, 3817:               water_coverage_pct: si.water_coverage_pct || 0, 3818:             }; 3819:             const output = { 3820:               location: name || 'Unknown', 3821:               lat: parseFloat(lat), 3822:               lng: parseFloat(lng), 3823:               satellite_date: vals[6], 3824:               raw_bands, 3825:               ml_prediction: mlPred, 3826:               model_comparison: comparison, 3827:               note: 'Raw Sentinel-2 band reflectance plus interpreted spectral-model comparison' 3828:             }; 3829:             if (DETECTION_CACHE) DETECTION_CACHE.set(cacheKey, { data: output, cached_at: Date.now() }); 3830:             resolve(output); 3831:           }) 3832:           .catch(() => { 3833:             // Fallback if getLiveDetection fails 3834:             const ndvi = (b8 - b4) / (b8 + b4 + 0.0001); 3835:             const bsi = ((b4 + b11) - (b8 + b2)) / ((b4 + b11) + (b8 + b2) + 0.0001); 3836:             const mndwi = (b3 - b11) / (b3 + b11 + 0.0001); 3837:             const mlPred = predictMining({ 3838:               ndvi_mean: ndvi, ndvi_p10: ndvi * 0.75, 3839:               bsi_mean: bsi, bsi_change_from_baseline: 0, 3840:               mndwi_mean: mndwi, iron_oxide_ratio: b4 / (b2 + 0.0001), 3841:               clay_mineral_ratio: b11 / (b12 + 0.0001), 3842:               ndvi_change_from_baseline: 0, water_coverage_pct: 0, 3843:             }); 3844:             resolve({ location: name || 'Unknown', lat: parseFloat(lat), lng: parseFloat(lng), satellite_date: vals[6], raw_bands, ml_prediction: mlPred, note: 'Raw Sentinel-2 band reflectance' }); 3845:           }); 3846:       }); 3847:     }); 3848:  3849:     res.json(result); 3850:   } catch (e) { 3851:     console.error('Raw bands error:', e.message); 3852:     res.json({ error: e.message }); 3853:   } 3854: }); 3855: 
+
+==============================
+GET LIVE DETECTION FUNCTION
+==============================
+
+    if(!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng))) return res.status(400).json({error:'lat and lng are required'});     res.json(await getSentinel2Thumbnail(Number(lat),Number(lng),Number(radius)));   }catch(e){res.status(503).json({error:e.message,is_real_satellite_tile:false});} });  function getLiveDetection(lat, lng, radiusMeters = 5000) {   return new Promise((resolve, reject) => {     if (!EE_READY) return reject(new Error('Earth Engine not initialized'));      const point = ee.Geometry.Point([lng, lat]);     const area = point.buffer(radiusMeters);      // Rolling 12-month window for current image     const now = new Date();     const startDate = new Date(now);     startDate.setMonth(startDate.getMonth() - 12);     const fmt = (dt) => dt.toISOString().split('T')[0];      // Baseline window — 4-5 years ago for change detection     const baselineEnd = new Date(now);     baselineEnd.setFullYear(baselineEnd.getFullYear() - 4);     const baselineStart = new Date(baselineEnd);     baselineStart.setMonth(baselineStart.getMonth() - 12);      const s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED');      // Current best image     const current = s2.filterBounds(area)       .filterDate(fmt(startDate), fmt(now))       .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20))       .sort('system:time_start', false)       .first();      // Baseline image (4-5 years ago) for change detection     const baseline = s2.filterBounds(area)       .filterDate(fmt(baselineStart), fmt(baselineEnd))       .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20))       .sort('CLOUDY_PIXEL_PERCENTAGE')       .first();      // ── CURRENT IMAGE INDICES ──      // NDVI — vegetation health     const ndvi_cur = current.normalizedDifference(['B8', 'B4']);      // BSI — Bare Soil Index. Detects exposed/disturbed earth     // BSI = ((Red + SWIR1) - (NIR + Blue)) / ((Red + SWIR1) + (NIR + Blue))     const bsi_cur = current.expression(       '((Red + SWIR1) - (NIR + Blue)) / ((Red + SWIR1) + (NIR + Blue))',       {Red: current.select('B4'), SWIR1: current.select('B11'), NIR: current.select('B8'), Blue: current.select('B2')}     ).rename('bsi');      // MNDWI — Modified Normalized Difference Water Index     // Better for turbidity and sediment-laden water     // MNDWI = (Green - SWIR1) / (Green + SWIR1)     const mndwi_cur = current.normalizedDifference(['B3', 'B11']);      // Iron Oxide Ratio — detects iron-rich mining waste/tailings     // IOR = Red / Blue     const ior_cur = current.select('B4').divide(current.select('B2')).rename('ior');      // Clay Mineral Ratio — detects disturbed geology/overburden     // CMR = SWIR1 / SWIR2     const cmr_cur = current.select('B11').divide(current.select('B12')).rename('cmr');      // Water mask for land-only stats     const waterMask = mndwi_cur.lte(0.0);     const ndvi_land = ndvi_cur.updateMask(waterMask);     const bsi_land = bsi_cur.updateMask(waterMask);      // ── BASELINE IMAGE INDICES ──     const ndvi_base = baseline.normalizedDifference(['B8', 'B4']);     const bsi_base = baseline.expression(       '((Red + SWIR1) - (NIR + Blue)) / ((Red + SWIR1) + (NIR + Blue))',       {Red: baseline.select('B4'), SWIR1: baseline.select('B11'), NIR: baseline.select('B8'), Blue: baseline.select('B2')}     ).rename('bsi');     const bsi_base_land = bsi_base.updateMask(waterMask);     const ndvi_base_land = ndvi_base.updateMask(waterMask);      // ── CHANGE DETECTION ──     // Positive BSI change = more bare earth = possible new mining     const bsi_change = bsi_land.subtract(bsi_base_land).rename('bsi_change');     // Negative NDVI change = vegetation loss     const ndvi_change = ndvi_land.subtract(ndvi_base_land).rename('ndvi_change');      // ── REDUCE TO STATISTICS ──     const scale = 30;     const opts = {geometry: area, scale, maxPixels: 1e9};      const stats = ee.Dictionary({       // Current state       ndvi_mean:    ndvi_land.reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('nd'),       ndvi_p10:     ndvi_land.reduceRegion({reducer: ee.Reducer.percentile([10]), ...opts}).get('nd'),       bsi_mean:     bsi_land.reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('bsi'),       bsi_p90:      bsi_land.reduceRegion({reducer: ee.Reducer.percentile([90]), ...opts}).get('bsi'),       mndwi_mean:   mndwi_cur.reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('nd'),       ior_mean:     ior_cur.updateMask(waterMask).reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('ior'),       cmr_mean:     cmr_cur.updateMask(waterMask).reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('cmr'),       water_pct:    mndwi_cur.gt(0.0).reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('nd'),       // Change since baseline       bsi_change_mean: bsi_change.reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('bsi_change'),       bsi_change_p90:  bsi_change.reduceRegion({reducer: ee.Reducer.percentile([90]), ...opts}).get('bsi_change'),       ndvi_change_mean: ndvi_change.reduceRegion({reducer: ee.Reducer.mean(), ...opts}).get('ndvi_change'),       // Metadata       current_date:  current.get('system:time_start'),       baseline_date: baseline.get('system:time_start'),

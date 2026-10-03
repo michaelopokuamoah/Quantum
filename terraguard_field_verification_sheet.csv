@@ -1,0 +1,53 @@
+ground_truth_id,site_id,site_group,location_name,lat,lng,ground_truth_label,split,field_check_priority,field_verification_status,field_team_or_verifier,field_visit_date,gps_latitude_observed,gps_longitude_observed,gps_accuracy_m,observed_land_use,field_label,photograph_reference,administrative_record_source,administrative_record_reference,administrative_record_date,local_or_official_confirmation,field_notes,ground_verification_confidence,ground_verified
+mole_2024-01-01,mole,mole,Mole National Park,9.27,-1.85,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+mole_2024-07-01,mole,mole,Mole National Park,9.27,-1.85,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+mole_2025-01-01,mole,mole,Mole National Park,9.27,-1.85,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+mole_2025-07-01,mole,mole,Mole National Park,9.27,-1.85,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+mole_2026-01-01,mole,mole,Mole National Park,9.27,-1.85,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_2024-01-01,kakum,kakum,Kakum National Park,5.35,-1.38,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_2024-07-01,kakum,kakum,Kakum National Park,5.35,-1.38,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_2025-01-01,kakum,kakum,Kakum National Park,5.35,-1.38,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_2025-07-01,kakum,kakum,Kakum National Park,5.35,-1.38,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_2026-01-01,kakum,kakum,Kakum National Park,5.35,-1.38,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+lawra_clean_2024-01-01,lawra_clean,lawra_clean,Lawra (Clean - Upper West),10.63,-2.91,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+lawra_clean_2024-07-01,lawra_clean,lawra_clean,Lawra (Clean - Upper West),10.63,-2.91,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+lawra_clean_2025-01-01,lawra_clean,lawra_clean,Lawra (Clean - Upper West),10.63,-2.91,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+lawra_clean_2025-07-01,lawra_clean,lawra_clean,Lawra (Clean - Upper West),10.63,-2.91,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+lawra_clean_2026-01-01,lawra_clean,lawra_clean,Lawra (Clean - Upper West),10.63,-2.91,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+accra_settlement_2024-01-01,accra_settlement,accra_settlement,Accra (Settlement),5.56,-0.21,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+accra_settlement_2024-07-01,accra_settlement,accra_settlement,Accra (Settlement),5.56,-0.21,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+accra_settlement_2025-01-01,accra_settlement,accra_settlement,Accra (Settlement),5.56,-0.21,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+accra_settlement_2025-07-01,accra_settlement,accra_settlement,Accra (Settlement),5.56,-0.21,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+accra_settlement_2026-01-01,accra_settlement,accra_settlement,Accra (Settlement),5.56,-0.21,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kumasi_settlement_2024-01-01,kumasi_settlement,kumasi_settlement,Kumasi (Settlement),6.69,-1.62,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kumasi_settlement_2024-07-01,kumasi_settlement,kumasi_settlement,Kumasi (Settlement),6.69,-1.62,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kumasi_settlement_2025-01-01,kumasi_settlement,kumasi_settlement,Kumasi (Settlement),6.69,-1.62,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kumasi_settlement_2025-07-01,kumasi_settlement,kumasi_settlement,Kumasi (Settlement),6.69,-1.62,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kumasi_settlement_2026-01-01,kumasi_settlement,kumasi_settlement,Kumasi (Settlement),6.69,-1.62,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+obuasi_biox_2025,obuasi_biox,obuasi_mine_complex,Obuasi BIOX Tailings Storage Facility,6.2066884,-1.7140484,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+obuasi_kokoteasua_2024,obuasi_kokoteasua,obuasi_mine_complex,Obuasi Kokoteasua Tailings Storage Facility,6.219122,-1.665141,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+obuasi_plant_2025,obuasi_processing_plant,obuasi_mine_complex,Obuasi South Processing Plant,6.169722,-1.687778,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+iduapriem_beposo_2025,iduapriem_beposo,iduapriem_mine_complex,Iduapriem Beposo Tailings Storage Facility,5.274254,-2.060022,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+iduapriem_greenfields_2023,iduapriem_greenfields,iduapriem_mine_complex,Iduapriem Greenfields Tailings Storage Facility,5.233688,-2.066815,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+tarkwa_tsf1_2019,tarkwa_tsf1,tarkwa_mine_complex,Tarkwa TSF1,5.339325,-2.025481,mining,validation,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_control,kakum_control,kakum_national_park,Kakum National Park Central Control,5.4333,-1.3167,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+ankasa_control,ankasa_control,ankasa_protected_area,Ankasa Resource Reserve Control,5.25,-2.6,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+bia_control,bia_control,bia_national_park,Bia National Park Control,6.55,-3.0833,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kyabobo_control,kyabobo_control,kyabobo_national_park,Kyabobo National Park Control,8.4167,0.5833,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+nsuensa_control,nsuensa_control,nsuensa_forest_reserve,Nsuensa Forest Reserve Control,6.15,-0.9833,uncertain,excluded,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kotoka_airport_control,kotoka_airport_control,kotoka_airport,Kotoka International Airport Control,5.605186,-0.166786,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kumasi_airport_control,kumasi_airport_control,kumasi_airport,Prempeh I International Airport Control,6.7145,-1.590833,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+tamale_airport_control,tamale_airport_control,tamale_airport,Yakubu Tali International Airport Control,9.554167,-0.866333,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+takoradi_airport_control,takoradi_airport_control,takoradi_airport,Takoradi Airport Control,4.895167,-1.775167,not_mining,validation,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+sunyani_airport_control,sunyani_airport_control,sunyani_airport,Sunyani Airport Control,7.361833,-2.328667,not_mining,test,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+wa_airport_control,wa_airport_control,wa_airport,Wa Airport Control,10.0825,-2.507833,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+akyem_mine_complex,akyem_mine,akyem_mine_complex,Akyem Open Pit Gold Mine,6.356001,-1.016091,mining,test,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+ahafo_mine_complex,ahafo_mine,ahafo_mine_complex,Ahafo Gold Mine,7.003371,-2.36454,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+tarkwa_mine_complex,tarkwa_mine,tarkwa_mine_complex,Tarkwa Gold Mine,5.25,-2.0,mining,validation,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+damang_mine_complex,damang_mine,damang_mine_complex,Damang Gold Mine,5.5226083,-1.850475,mining,test,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+chirano_mine_complex,chirano_mine,chirano_mine_complex,Chirano Gold Mine,6.30536,-2.385218,mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+kakum_forest_verified,kakum_forest_verified,kakum_national_park,Kakum Moist Evergreen Forest Control,5.4333,-1.3167,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+bosomtwe_water_control,bosomtwe_water_control,lake_bosomtwe,Lake Bosomtwe Water Control,6.5,-1.41,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+volta_lake_water_control,volta_lake_water_control,volta_lake,Volta Lake Water Control,7.40057,0.19472,not_mining,validation,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO
+bontanga_rice_plot_control,bontanga_rice_plot,bontanga_irrigation,Bontanga Agricultural Plot Control,9.588825,-1.025422,not_mining,train,MEDIUM,NOT_CHECKED,,,,,,,,,,,,,,,NO
+tono_agriculture_control,tono_agriculture_control,tono_irrigation,Tono Irrigation Agricultural Control,10.8956,-1.0983,not_mining,test,HIGH,NOT_CHECKED,,,,,,,,,,,,,,,NO

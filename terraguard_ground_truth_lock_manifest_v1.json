@@ -1,0 +1,15 @@
+{
+  "dataset_name": "TerraGuard Ground Truth Reference v1",
+  "created_at": "2026-09-19T19:44:34.534247",
+  "reference_records": 22,
+  "train_records": 14,
+  "validation_records": 4,
+  "locked_test_records": 4,
+  "mining_records": 11,
+  "not_mining_records": 11,
+  "expert_validation_status": "PENDING",
+  "field_verification_status": "PENDING",
+  "reference_sha256": "19dfc7dcb9129f124935671a9dea830af5c6284302764fe704181bf0a5403eae",
+  "locked_test_sha256": "41246df64e2e73b306a347566a0c9c8937f49b8d70ae9e6bf8949dda37326407",
+  "rule": "Locked test records must not be used for training, feature selection, threshold tuning, model selection or hyperparameter tuning."
+}

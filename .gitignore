@@ -24,3 +24,9 @@ qgif_monitor_history.json
 qgif_monitor_alerts.json
 qgif_monitor_cursor.json
 qgif_location_cache.json
+# Large TerraGuard generated datasets
+qgif_image_dataset.csv
+cnn_tiles_dataset_before_*.csv
+
+# Generated backend logs
+*.log

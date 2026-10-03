@@ -1,0 +1,33 @@
+TERRAGUARD AI - SCIENTIFIC GROUND-TRUTH QA V1
+====================================================
+
+Development records: 18
+Training records: 14
+Validation records: 4
+Locked test records analyzed: 0
+
+Class balance: PASS
+Site-group leakage: PASS
+Numeric feature integrity: PASS
+Satellite/reference-date integrity: already passed during collection
+
+Valid-pixel provenance: VALID_PIXEL_COUNT_PRESENT
+
+Development review flags: 5
+
+IMPORTANT:
+Review flags do NOT automatically justify deleting or relabelling any reference record.
+Ground-truth labels must remain based on independent evidence, not TerraGuard features.
+
+TRAIN-ONLY CORRELATION WARNINGS:
+None at |r| >= 0.95
+
+CURRENT DATASET STATUS:
+SOURCE-CORROBORATED REFERENCE DATASET
+Human expert validation: PENDING
+Representative field/GPS verification: PENDING
+
+The dataset must not yet be described as fully expert-validated or field-ground-verified.
+
+NEXT:
+Review any QA flags and restore valid-pixel provenance before model retraining.

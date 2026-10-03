@@ -1,0 +1,13 @@
+model,ground_truth_id,site_group,actual_label,predicted_label,mining_probability
+MLP,tarkwa_tsf1_2019,tarkwa_mine_complex,mining,mining,0.9964340579327797
+MLP,takoradi_airport_control,takoradi_airport,not_mining,mining,0.9999654642041168
+MLP,tarkwa_mine_complex,tarkwa_mine_complex,mining,mining,0.9999972497877219
+MLP,volta_lake_water_control,volta_lake,not_mining,mining,0.9999988330697837
+Random_Forest,tarkwa_tsf1_2019,tarkwa_mine_complex,mining,mining,0.5488888888888889
+Random_Forest,takoradi_airport_control,takoradi_airport,not_mining,mining,0.555
+Random_Forest,tarkwa_mine_complex,tarkwa_mine_complex,mining,not_mining,0.4530555555555556
+Random_Forest,volta_lake_water_control,volta_lake,not_mining,not_mining,0.4002777777777778
+XGBoost,tarkwa_tsf1_2019,tarkwa_mine_complex,mining,mining,0.6338953971862793
+XGBoost,takoradi_airport_control,takoradi_airport,not_mining,not_mining,0.37527865171432495
+XGBoost,tarkwa_mine_complex,tarkwa_mine_complex,mining,not_mining,0.3560982048511505
+XGBoost,volta_lake_water_control,volta_lake,not_mining,mining,0.6338953971862793

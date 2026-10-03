@@ -1,0 +1,53 @@
+
+TERRAGUARD GROUND-TRUTH FEATURE INTEGRITY V1
+============================================
+
+Total records: 22
+
+Development set:
+18
+  Train: 14
+  Validation: 4
+
+Locked test:
+4
+
+Five production features:
+{'ndvi': 'ndvi', 'bsi': 'bsi', 'mndwi': 'mndwi', 'iron_oxide': 'iron_oxide', 'deg_gap': 'deg_gap'}
+
+Identifier integrity:
+PASS
+
+Duplicate check:
+PASS
+
+Numeric feature integrity:
+PASS
+
+Split integrity:
+PASS
+
+Locked-test feature SHA256:
+3b7feaa362f16d5aa5655d720bbe6207a34db137d1a91ce7334560e89d88ec7d
+
+IMPORTANT
+---------
+The test set remains locked.
+
+Technical integrity checks are permitted.
+
+Do not use test labels or test feature distributions
+for:
+
+- feature engineering
+- feature selection
+- outlier removal decisions
+- threshold selection
+- model selection
+- hyperparameter tuning
+- scaler fitting
+- PCA fitting
+
+Model-development decisions must use only
+TRAIN and VALIDATION.
+

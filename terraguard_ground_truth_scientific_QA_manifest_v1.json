@@ -1,0 +1,23 @@
+{
+  "dataset": "TerraGuard Ground Truth Scientific QA v1",
+  "created_at": "2026-09-21T21:10:08.057372",
+  "development_records": 18,
+  "train_records": 14,
+  "validation_records": 4,
+  "locked_test_records": 4,
+  "locked_test_loaded_for_analysis": false,
+  "features": [
+    "ndvi",
+    "bsi",
+    "mndwi",
+    "iron_oxide",
+    "deg_gap"
+  ],
+  "development_sha256": "954b09f412f28316cb65fc04f6fc3b5e663c0085c142d0ca622020eee75cbc75",
+  "locked_test_sha256": "d56160d78a2b017b7e444db225b5040eecd35fbbc8cd94476b32134e28c59ca3",
+  "valid_pixel_provenance": "VALID_PIXEL_COUNT_PRESENT",
+  "review_flags": 5,
+  "high_train_correlation_pairs": [],
+  "automatic_row_removal": false,
+  "automatic_relabelling": false
+}

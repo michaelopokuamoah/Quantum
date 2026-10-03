@@ -1,0 +1,163 @@
+﻿              child_exposure_ratio > 2 ? 'HIGH  Significant cognitive impairment risk' :
+              child_exposure_ratio > 1 ? 'MODERATE  Subclinical neurological effects' : 'LOW  Within tolerable range',
+    clinical_presentations: [
+      child_exposure_ratio > 3 ? 'Severe cognitive impairment and learning disabilities' : 'Mild cognitive effects',
+      adult_exposure_ratio > 2 ? 'Peripheral neuropathy  numbness in hands and feet' : 'Subclinical neurological changes',
+      child_exposure_ratio > 4 ? 'Cerebral palsy risk in foetal exposure cases' : 'Developmental delay risk',
+      'Visual field constriction in high-exposure adults',
+    ],
+  };
+}
+
+function predictPandemicEmergence(d) {
+  const forest_loss_factor = Math.max(0, (60 - d.forest_cover_pct) / 60);
+  const deforestation_acceleration = d.deforestation_rate / 2.0;
+  const wildlife_interface = forest_loss_factor * deforestation_acceleration;
+  const forest_pressure = Math.min(d.pop_density / 200, 1) * (1 - d.forest_cover_pct / 100);
+  const annual_spillover_rate = wildlife_interface * forest_pressure * 0.15;
+  const spillover_prob_12m = (1 - Math.exp(-annual_spillover_rate)) * 100;
+  const sanitation_amplifier = 1 + (1 - d.sanitation_pct / 100) * 2;
+  const density_amplifier = 1 + (d.pop_density / 1000);
+  const epidemic_prob = Math.min(spillover_prob_12m * 0.08 * sanitation_amplifier * density_amplifier, 45);
+  const pathogen_type = d.forest_cover_pct > 40 ? 'Viral haemorrhagic fever (Ebola-type)' :
+                        d.forest_cover_pct > 25 ? 'Respiratory zoonosis (influenza-type)' : 'Arboviral disease (dengue/yellow fever-type)';
+  const warning_indicators = [];
+  if (d.deforestation_rate > 2.5) warning_indicators.push('Deforestation rate exceeding critical threshold');
+  if (d.forest_cover_pct < 30)    warning_indicators.push('Forest cover below minimum viable wildlife corridor');
+  if (d.pop_density > 100)        warning_indicators.push('Population density amplifying transmission risk');
+  return {
+    spillover_probability_12m: Math.round(spillover_prob_12m * 10) / 10,
+    epidemic_amplification_prob: Math.round(epidemic_prob * 10) / 10,
+    annual_spillover_rate: Math.round(annual_spillover_rate * 1000) / 1000,
+    wildlife_interface_index: Math.round(wildlife_interface * 100) / 100,
+    pathogen_type, lead_time_advantage: '6 to 18 months before first human case detected by standard surveillance',
+    warning_indicators: warning_indicators.length > 0 ? warning_indicators : ['No critical thresholds exceeded'],
+    deforestation_threshold: d.deforestation_rate > 3.0 ? 'EXCEEDED  immediate reforestation needed' : `${(3.0 - d.deforestation_rate).toFixed(1)}% below critical threshold`,
+    recommended_surveillance: [
+      'Monthly wildlife mortality surveys in forest edge zones',
+      'Quarterly serological surveys in forest-adjacent communities',
+      'Real-time deforestation monitoring with acoustic sensors',
+    ],
+  };
+}
+
+function predictFoodSecurity(d) {
+  const optimal_rainfall_mm = 1400;
+  const rainfall_adequacy = Math.min(d.rainfall_mm / optimal_rainfall_mm, 1);
+  const contamination_crop_stress = Math.min(d.arsenic_mgl / 0.02, 1);
+  const crop_stress_index = (1 - rainfall_adequacy) * 0.5 + contamination_crop_stress * 0.5;
+  const yield_reduction_pct = Math.min(Math.round(crop_stress_index * crop_stress_index * 85), 85);
+  const base_food_security = 1 - (d.sanitation_pct / 100) * 0.3;
+  const food_insecurity_prob = Math.min(crop_stress_index * base_food_security * 100, 95);
+  const warning_months = Math.round(6 + (1 - crop_stress_index) * 6);
+  const agricultural_population = d.population * 0.42;
+  const food_insecure_people = Math.round(agricultural_population * (food_insecurity_prob / 100));
+  const price_spike_pct = Math.round(yield_reduction_pct * 1.8);
+  return {
+    crop_stress_index: Math.round(crop_stress_index * 100) / 100,
+    yield_reduction_pct, food_insecurity_probability: Math.round(food_insecurity_prob * 10) / 10,
+    warning_months_ahead: warning_months, people_at_risk: food_insecure_people,
+    price_spike_prediction_pct: price_spike_pct,
+    rainfall_adequacy_pct: Math.round(rainfall_adequacy * 100),
+    cocoa_risk: d.arsenic_mgl > 0.015 ? 'HIGH  arsenic contamination reduces bean quality and export certification' :
+                rainfall_adequacy < 0.7  ? 'MEDIUM  rainfall deficit stressing cocoa trees' : 'LOW',
+    maize_risk: crop_stress_index > 0.5  ? 'HIGH  dual stress from contamination and rainfall' : 'MEDIUM',
+    ipc_phase: food_insecurity_prob > 70 ? 'IPC Phase 4  Emergency' :
+               food_insecurity_prob > 50 ? 'IPC Phase 3  Crisis' :
+               food_insecurity_prob > 30 ? 'IPC Phase 2  Stressed' : 'IPC Phase 1  Minimal',
+    interventions_needed: [
+      yield_reduction_pct > 40 ? 'Emergency food import procurement  6 months ahead of crisis' : 'Monitor crop development',
+      price_spike_pct > 50 ? 'Strategic grain reserve release to stabilise prices' : 'Maintain price monitoring',
+    ],
+  };
+}
+
+function predictEcosystemTippingPoint(d) {
+  const forest_state = d.forest_cover_pct / 100;
+  const degradation_velocity = d.deforestation_rate / 100;
+  const resilience_index = Math.max(0, (forest_state - 0.3) / 0.7);
+  const collapse_threshold = 0.15;
+  const years_to_collapse = forest_state > collapse_threshold ?
+    Math.round((forest_state - collapse_threshold) / degradation_velocity) : 0;
+  const recovery_probability = resilience_index > 0.5 ? 'HIGH  ecosystem can self-recover with intervention' :
+                                resilience_index > 0.2 ? 'MEDIUM  recovery possible but requires major investment' :
+                                resilience_index > 0   ? 'LOW  recovery requires sustained 20+ year programme' :
+                                                          'CRITICAL  past tipping point';
+  const ecosystem_value_annual = Math.round(d.forest_cover_pct * d.population * 0.0008 + d.forest_cover_pct * 1200 + d.fishing_communities * 450000);
+  const warning_signals = [];
+  if (resilience_index < 0.4)     warning_signals.push('Critical slowing down detected  ecosystem losing resilience');
+  if (d.deforestation_rate > 2.5) warning_signals.push('Deforestation rate accelerating beyond recovery capacity');
+  if (d.mercury_mgl > 0.05)       warning_signals.push('Chemical contamination suppressing ecological recovery');
+  if (d.forest_cover_pct < 25)    warning_signals.push('Forest cover below minimum viable threshold');
+  return {
+    resilience_index: Math.round(resilience_index * 100) / 100,
+    years_to_tipping_point: years_to_collapse,
+    current_forest_cover_pct: d.forest_cover_pct,
+    collapse_threshold_pct: 15,
+    recovery_probability,
+    ecosystem_services_value: `USD ${ecosystem_value_annual.toLocaleString()} per year`,
+    annual_services_being_lost: `USD ${Math.round(ecosystem_value_annual * degradation_velocity * 0.8).toLocaleString()} per year`,
+    warning_signals: warning_signals.length > 0 ? warning_signals : ['System stable  no critical thresholds exceeded'],
+    intervention_window: years_to_collapse > 10 ? `${years_to_collapse} years  sufficient time for planned intervention` :
+                         years_to_collapse > 5  ? `${years_to_collapse} years  urgent intervention needed` :
+                         years_to_collapse > 0  ? `${years_to_collapse} years  EMERGENCY intervention required now` : 'Tipping point reached',
+    carbon_at_stake: `${Math.round(d.forest_cover_pct * 0.8)} million tonnes CO2 equivalent`,
+  };
+}
+
+function predictConflict(d) {
+  const water_quality_stress = Math.min(d.turbidity_ntu / 100 + d.mercury_mgl / 0.01, 10) / 10;
+  const water_access_stress = 1 - (d.sanitation_pct / 100);
+  const mining_pressure = Math.min(d.illegal_sites / 20, 1);
+  const population_pressure = Math.min(d.pop_density / 300, 1);
+  const conflict_index = (water_quality_stress * 0.35 + water_access_stress * 0.25 + mining_pressure * 0.25 + population_pressure * 0.15);
+  const conflict_probability = (1 / (1 + Math.exp(-6 * (conflict_index - 0.5)))) * 100;
+  const months_to_escalation = Math.max(2, Math.round(18 * (1 - conflict_index)));
+  const conflict_type = mining_pressure > 0.6 ? 'Community vs. mining operators' :
+                        water_quality_stress > 0.7 ? 'Inter-community water access disputes' : 'Land use and livelihood competition';
+  return {
+    conflict_probability_pct: Math.round(conflict_probability * 10) / 10,
+    conflict_index: Math.round(conflict_index * 100) / 100,
+    months_to_escalation, conflict_type,
+    water_stress_contribution: Math.round(water_quality_stress * 100),
+    mining_pressure_contribution: Math.round(mining_pressure * 100),
+    flashpoint_communities: Math.round(conflict_index * d.fishing_communities * 0.4),
+    de_escalation_interventions: [
+      water_quality_stress > 0.6 ? 'Emergency clean water provision to highest-risk communities' : 'Water quality monitoring',
+      mining_pressure > 0.5 ? 'Rapid enforcement action against illegal operators' : 'Regular compliance monitoring',
+      'Community dialogue facilitation in flashpoint zones',
+    ],
+  };
+}
+
+// ============================================================
+// DETECT-LIVE  Full satellite-based environmental detection
+// No hardcoded baselines  everything from satellite indices
+// ============================================================
+
+// ============================================================
+// DETECTION RESULT CACHE
+// Stores detect-live results to avoid re-querying Earth Engine
+// Cache expires after 7 days (Sentinel-2 revisit cycle is 5 days)
+// ============================================================
+const DETECTION_CACHE = new Map();
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+function makeCacheKey(lat, lng, radius) {
+  return `${parseFloat(lat).toFixed(3)},${parseFloat(lng).toFixed(3)},${radius || 5}`;
+}
+
+function getFromCache(key) {
+  const entry = DETECTION_CACHE.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.cached_at > CACHE_TTL_MS) {
+    DETECTION_CACHE.delete(key);
+    return null;
+  }
+  return entry.data;
+}
+
+function setInCache(key, data) {
+  DETECTION_CACHE.set(key, { cached_at: Date.now(), data });
+  // Prevent memory bloat  max 200 cached locations
+  if (DETECTION_CACHE.size > 200) {

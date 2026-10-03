@@ -1,0 +1,58 @@
+﻿==================================================
+QGIF RESEARCH DATASET SUMMARY
+==================================================
+
+ORIGINAL DATASET
+----------------
+Total rows: 1023
+Mining: 194
+Not mining: 829
+
+MASTER DATASET
+--------------
+Rows: 1023
+
+TABULAR ALL-WEIGHTED
+--------------------
+Rows: 920
+
+TABULAR UNIQUE SPECTRAL DATASET
+--------------------------------
+Rows: 678
+Unique mining observations: 29
+Unique not-mining observations: 649
+
+CONFIRMED-MINING UNIQUE TABULAR OBSERVATIONS
+---------------------------------------------
+4
+
+IMAGE DATASET
+-------------
+Rows with usable image tiles: 1023
+
+FILES CREATED
+-------------
+qgif_master_dataset.csv
+qgif_tabular_dataset.csv
+qgif_tabular_all_weighted.csv
+qgif_image_dataset.csv
+qgif_new_samples_template.csv
+qgif_dataset_summary.txt
+
+IMPORTANT
+---------
+qgif_master_dataset.csv
+    Preserves the full labelled dataset.
+
+qgif_tabular_dataset.csv
+    Removes repeated identical spectral signatures for
+    tabular ML / quantum experiments.
+
+qgif_tabular_all_weighted.csv
+    Preserves all tabular records but assigns duplicate
+    observations smaller statistical weight.
+
+qgif_image_dataset.csv
+    Preserves usable image tiles for CNN / HQ-CNN.
+
+==================================================

@@ -1,0 +1,37 @@
+{
+  "experiment": "QGIF Stage-B spectral site-disjoint evaluation",
+  "dataset": "qgif_research_expansion_candidates.csv",
+  "dataset_sha256": "b19c6c90b28b4dff4bf3e73f9cd20d13f07132bd7564985a8a1766111b91e1b4",
+  "samples": 37,
+  "mining_observations": 17,
+  "not_mining_observations": 20,
+  "unique_sites": 9,
+  "positive_sites": [
+    "bogoso",
+    "obuasi",
+    "prestea",
+    "tarkwa"
+  ],
+  "negative_sites": [
+    "accra_settlement",
+    "kakum",
+    "kumasi_settlement",
+    "lawra_clean",
+    "mole"
+  ],
+  "features": [
+    "ndvi",
+    "bsi",
+    "mndwi",
+    "iron_oxide",
+    "deg_gap"
+  ],
+  "split_strategy": "4-fold StratifiedGroupKFold; site_id is the group; no site may appear in both training and testing within a fold",
+  "seed": 42,
+  "important_limitations": [
+    "Temporal observations from the same site are not independent spatial sites.",
+    "Known-location negative labels remain candidate provenance until external verification is documented.",
+    "CNN and Hybrid Quantum CNN are not evaluated on Stage-B because this spectral collector does not contain real tile_image inputs.",
+    "Illegal status cannot be inferred from spectral imagery alone; detected mining activity must later be compared with concession/licence data."
+  ]
+}

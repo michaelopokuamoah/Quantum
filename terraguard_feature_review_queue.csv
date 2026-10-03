@@ -1,0 +1,4 @@
+ground_truth_id,site_group,location_name,label,split,satellite_date,sentinel_image_id,cloud_percentage,ndvi,bsi,mndwi,iron_oxide,deg_gap,quality_status,review_reasons
+tarkwa_mine_complex,tarkwa_mine_complex,Tarkwa Gold Mine,mining,validation,2018-12-28,20181228T102431_20181228T103650_T30NXL,0.634135,0.4511326416332594,0.1146441658851039,-0.5613996114550357,12.228157026321243,0.2146820958529768,REVIEW,extreme_iron_oxide_ratio
+damang_mine_complex,damang_mine_complex,Damang Gold Mine,mining,test,2018-12-28,20181228T102431_20181228T103650_T30NXL,0.634135,0.6888655413048093,-0.0218465810966799,-0.6863749571743344,0.0,0.0571896096851834,REVIEW,zero_or_negative_iron_oxide
+volta_lake_water_control,volta_lake,Volta Lake Water Control,not_mining,validation,2024-01-31,20240131T102251_20240131T102625_T30NYN,0.00084,0.0211313242105224,0.2595899059743664,-0.1540446038450813,8.663414090151457,0.0172553552182744,REVIEW,extreme_iron_oxide_ratio;water_control_nonpositive_mndwi

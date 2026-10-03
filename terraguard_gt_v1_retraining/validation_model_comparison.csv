@@ -1,0 +1,4 @@
+model,accuracy,balanced_accuracy,precision_mining,recall_mining,f1_mining,roc_auc,log_loss,tn,fp,fn,tp,train_records,validation_records,locked_test_records_loaded
+MLP,0.5,0.5,0.5,1.0,0.6666666666666666,0.25,5.984555819831115,0,2,0,2,14,4,0
+Random_Forest,0.5,0.5,0.5,0.5,0.5,0.5,0.6781423646762167,1,1,1,1,14,4,0
+XGBoost,0.5,0.5,0.5,0.5,0.5,0.375,0.7409265041351318,1,1,1,1,14,4,0

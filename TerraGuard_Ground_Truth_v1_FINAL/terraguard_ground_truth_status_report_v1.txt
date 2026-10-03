@@ -1,0 +1,63 @@
+
+TERRAGUARD AI GROUND-TRUTH STATUS
+=================================
+
+Dataset:
+TerraGuard Ground Truth Reference v1
+
+Reference records:
+22
+
+Mining:
+11
+
+Not mining:
+11
+
+TRAIN:
+14
+
+VALIDATION:
+4
+
+LOCKED TEST:
+4
+
+Excluded / unverified candidates:
+30
+
+Independent public-source corroboration:
+COMPLETE for 22 reference records
+
+Human expert validation:
+PENDING
+
+Representative field/GPS verification:
+PENDING
+
+Site-group leakage:
+PASS
+
+Damang corrected coordinate:
+5.5226083, -1.850475
+
+Lake Volta corrected coordinate:
+7.40057, 0.19472
+
+Locked test SHA256:
+41246df64e2e73b306a347566a0c9c8937f49b8d70ae9e6bf8949dda37326407
+
+IMPORTANT:
+This dataset may currently be described as a
+SOURCE-CORROBORATED REFERENCE DATASET.
+
+Do NOT yet describe the complete dataset as
+HUMAN EXPERT-VALIDATED or FIELD/GPS GROUND-VERIFIED.
+
+The locked test set must never be used for:
+- training
+- feature selection
+- model selection
+- hyperparameter tuning
+- threshold selection
+

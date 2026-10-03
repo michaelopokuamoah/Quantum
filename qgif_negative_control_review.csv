@@ -1,0 +1,6 @@
+﻿"site_id","location_name","lat","lng","proposed_label","original_rows","verification_status","verification_method","verification_reference","label_confidence","include_final_training","notes"
+"mole_national_park_9_27_1_85","Mole National Park","9.27","-1.85","not_mining","16","REVIEW_REQUIRED","","","","NO","Existing QGIF known_location negative candidate"
+"kakum_national_park_5_35_1_38","Kakum National Park","5.35","-1.38","not_mining","17","REVIEW_REQUIRED","","","","NO","Existing QGIF known_location negative candidate"
+"lawra_clean_upper_west_10_63_2_91","Lawra (Clean - Upper West)","10.63","-2.91","not_mining","15","REVIEW_REQUIRED","","","","NO","Existing QGIF known_location negative candidate"
+"accra_settlement_5_56_0_21","Accra (Settlement)","5.56","-0.21","not_mining","15","REVIEW_REQUIRED","","","","NO","Existing QGIF known_location negative candidate"
+"kumasi_settlement_6_69_1_62","Kumasi (Settlement)","6.69","-1.62","not_mining","15","REVIEW_REQUIRED","","","","NO","Existing QGIF known_location negative candidate"

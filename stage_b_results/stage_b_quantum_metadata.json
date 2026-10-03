@@ -1,0 +1,32 @@
+{
+  "experiment": "QGIF Stage-B quantum spectral evaluation",
+  "observations": 37,
+  "mining_observations": 17,
+  "not_mining_observations": 20,
+  "unique_sites": 9,
+  "classical_fold_file": "stage_b_grouped_folds.csv",
+  "fold_reuse": true,
+  "site_leakage_check": "PASSED",
+  "quantum_execution": "Classical CPU state-vector simulation",
+  "physical_quantum_hardware": false,
+  "quantum_speedup_claimed": false,
+  "qubits": 4,
+  "vqc_depth": 2,
+  "quantum_kernel": "Squared state fidelity from 4-qubit feature map",
+  "quantum_kernel_classifier": "SVC using precomputed quantum fidelity kernel",
+  "hybrid_quantum_mlp": "Classical MLP hidden representation -> train-only PCA to 4 dimensions -> VQC",
+  "features": [
+    "ndvi",
+    "bsi",
+    "mndwi",
+    "iron_oxide",
+    "deg_gap"
+  ],
+  "limitations": [
+    "Only nine spatial sites are present in Stage-B.",
+    "The 37 observations include temporal repeats and are not 37 independent sites.",
+    "Known-location negative controls remain candidate provenance until externally documented.",
+    "No physical quantum computer was used.",
+    "CNN and Hybrid Quantum CNN are excluded because Stage-B currently lacks date-specific real image chips."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "dataset": "TerraGuard Ground Truth Features v1",
+  "records": 22,
+  "development_records": 18,
+  "locked_test_records": 4,
+  "production_features": {
+    "ndvi": "ndvi",
+    "bsi": "bsi",
+    "mndwi": "mndwi",
+    "iron_oxide": "iron_oxide",
+    "deg_gap": "deg_gap"
+  },
+  "all_features_sha256": "f5f30a9e0ce1a47cd3b73ef1ee8a6eb4bb539e6da7ea712927980379d15cc92b",
+  "locked_test_features_sha256": "3b7feaa362f16d5aa5655d720bbe6207a34db137d1a91ce7334560e89d88ec7d",
+  "locked_test_policy": "Test feature values may undergo technical integrity checks only. Do not inspect class separation, tune thresholds, remove outliers, select features, select models or adjust hyperparameters using locked-test data."
+}

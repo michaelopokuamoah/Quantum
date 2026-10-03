@@ -1,0 +1,23 @@
+TERRAGUARD GT V1 - STAGE A1 GROUP-AWARE CV
+=======================================================
+
+Development rows: 18
+Independent site groups: 14
+Locked test rows loaded: 0
+
+MODEL RESULTS
+        model  development_rows  site_groups  logo_folds  accuracy  balanced_accuracy  precision_mining  recall_mining  f1_mining  roc_auc  log_loss  tn  fp  fn  tp  locked_test_rows_loaded
+Random_Forest                18           14          14  0.611111           0.611111          0.600000       0.666667   0.631579 0.691358  0.638483   5   4   3   6                        0
+          MLP                18           14          14  0.500000           0.500000          0.500000       0.555556   0.526316 0.530864  3.596972   4   5   4   5                        0
+      XGBoost                18           14          14  0.444444           0.444444          0.444444       0.444444   0.444444 0.629630  0.718969   4   5   5   4                        0
+
+Pre-test selection rule:
+1. Highest balanced accuracy
+2. Highest ROC-AUC
+3. Lowest log-loss
+
+Provisional group-CV leader: Random_Forest
+
+IMPORTANT:
+The locked test set was not loaded.
+These results remain pilot-scale because the number of independent sites is small.

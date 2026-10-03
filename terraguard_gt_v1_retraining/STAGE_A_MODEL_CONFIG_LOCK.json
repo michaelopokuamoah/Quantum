@@ -1,0 +1,26 @@
+{
+  "stage": "GT_V1_RETRAINING_STAGE_A",
+  "created_at_utc": "2026-09-21T23:58:39.513834+00:00",
+  "ground_truth_release": "TerraGuard_Ground_Truth_v1_FINAL",
+  "development_file_sha256": "954b09f412f28316cb65fc04f6fc3b5e663c0085c142d0ca622020eee75cbc75",
+  "production_features": [
+    "ndvi",
+    "bsi",
+    "mndwi",
+    "iron_oxide",
+    "deg_gap"
+  ],
+  "records": {
+    "train": 14,
+    "validation": 4,
+    "locked_test_loaded": 0
+  },
+  "preprocessing": {
+    "MLP": "StandardScaler fit on training records only",
+    "Random_Forest": "No scaling",
+    "XGBoost": "No scaling"
+  },
+  "validation_selection_status": "BALANCED_ACCURACY_TIE",
+  "provisional_validation_leader": null,
+  "test_policy": "Locked test data was not loaded during training or validation. Final test evaluation must occur only after Stage A review."
+}

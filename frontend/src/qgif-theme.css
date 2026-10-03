@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    QGIF PROFESSIONAL RESEARCH UI
    Global Theme + Responsive Layout
    ========================================================= */
@@ -647,3 +647,21 @@ p {
     height: 330px;
   }
 }
+/* QGIF AUTOMATIC MINING HOTSPOT */
+@keyframes qgifMiningPulse{
+  0%{
+    transform:scale(.7);
+    opacity:.85;
+  }
+
+  50%{
+    transform:scale(1.45);
+    opacity:.18;
+  }
+
+  100%{
+    transform:scale(.7);
+    opacity:.85;
+  }
+}
+

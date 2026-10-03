@@ -1,0 +1,210 @@
+﻿===== /research/image-chip =====
+4189: // QGIF STAGE-B REAL SENTINEL IMAGE CHIP ENDPOINT
+4190: // Generates a real 64x64 Sentinel-2 false-colour chip.
+4191: // Channels: SWIR1 / NIR / Red = B11 / B8 / B4.
+4192: // The requested image is selected from the supplied temporal window.
+4193: 
+4194: app.post('/research/image-chip', async (req, res) => {
+4195:   try {
+4196: 
+4197:     const body = req.body || {};
+4198: 
+4199:     const lat = Number(body.lat);
+4200:     const lng = Number(body.lng);
+4201: 
+4202:     const radiusKm =
+4203:       Number(body.radius || 1);
+4204: 
+4205:     const dateStart =
+4206:       body.date_start;
+4207: 
+4208:     const dateEnd =
+4209:       body.date_end;
+4210: 
+4211:     if (
+4212:       !Number.isFinite(lat) ||
+4213:       !Number.isFinite(lng)
+4214:     ) {
+4215:       return res.status(400).json({
+4216:         ok: false,
+4217:         error: 'lat and lng are required'
+4218:       });
+4219:     }
+4220: 
+4221:     if (!dateStart || !dateEnd) {
+4222:       return res.status(400).json({
+4223:         ok: false,
+4224:         error: 'date_start and date_end are required'
+4225:       });
+4226:     }
+4227: 
+4228:     if (!EE_READY) {
+4229:       return res.status(503).json({
+4230:         ok: false,
+4231:         error: 'Earth Engine is not initialized'
+4232:       });
+4233:     }
+4234: 
+4235:     const point =
+4236:       ee.Geometry.Point([lng, lat]);
+4237: 
+4238:     const area =
+4239:       point.buffer(radiusKm * 1000);
+4240: 
+4241:     const collection =
+4242:       ee.ImageCollection(
+4243:         'COPERNICUS/S2_SR_HARMONIZED'
+4244:       )
+4245:       .filterBounds(area)
+4246:       .filterDate(
+4247:         dateStart,
+4248:         dateEnd
+4249:       )
+4250:       .filter(
+4251:         ee.Filter.lt(
+4252:           'CLOUDY_PIXEL_PERCENTAGE',
+4253:           20
+4254:         )
+4255:       );
+4256: 
+4257:     const count =
+4258:       await new Promise(
+4259:         (resolve, reject) => {
+4260: 
+4261:           collection
+4262:             .size()
+4263:             .evaluate(
+4264:               (value, error) => {
+4265: 
+4266:                 if (error) {
+4267:                   reject(error);
+4268:                 }
+4269:                 else {
+4270:                   resolve(value);
+4271:                 }
+4272: 
+4273:               }
+4274:             );
+4275:         }
+4276:       );
+4277: 
+4278:     if (!count) {
+4279:       return res.status(404).json({
+4280:         ok: false,
+4281:         error:
+4282:           'No cloud-filtered Sentinel-2 observation found'
+4283:       });
+4284:     }
+4285: 
+4286:     // Match spectral collector:
+4287:     // choose least-cloudy image in window.
+4288:     const image =
+4289:       collection
+4290:         .sort(
+4291:           'CLOUDY_PIXEL_PERCENTAGE'
+4292:         )
+4293:         .first();
+4294: 
+4295:     const imageDate =
+4296:       ee.Date(
+4297:         image.get(
+4298:           'system:time_start'
+4299:         )
+4300:       ).format('YYYY-MM-dd');
+4301: 
+4302:     const imageId =
+4303:       image.get('system:index');
+4304: 
+4305:     const cloud =
+4306:       image.get(
+4307:         'CLOUDY_PIXEL_PERCENTAGE'
+4308:       );
+4309: 
+4310:     // Actual satellite image.
+4311:     // False-colour channels help expose disturbed soil:
+4312:     // SWIR1, NIR, RED.
+4313:     const visual =
+4314:       image.visualize({
+
+===== /research/spectral-sample COLLECTOR CALL =====
+152: ):
+153: 
+154:     print()
+155:     print(
+156:         f"[{number}/{len(eligible)}] "
+157:         f"{row['location_name']}"
+158:     )
+159: 
+160:     print(
+161:         f"  label={row['ground_truth_label']} "
+162:         f"split={row['split']} "
+163:         f"group={row['site_group']}"
+164:     )
+165: 
+166:     print(
+167:         f"  requested window: "
+168:         f"{row['date_start']} -> {row['date_end']}"
+169:     )
+170: 
+171:     payload = {
+172:         "lat": float(row["lat"]),
+173:         "lng": float(row["lng"]),
+174:         "name": str(row["location_name"]),
+175:         "radius": float(
+176:             row["radius_km"]
+177:             if pd.notna(row["radius_km"])
+178:             else 0.25
+179:         ),
+180:         "date_start": str(row["date_start"]),
+181:         "date_end": str(row["date_end"]),
+182:     }
+183: 
+184:     try:
+185: 
+186:         response = requests.post(
+187:             BACKEND + "/research/spectral-sample",
+188:             json=payload,
+189:             timeout=180,
+190:         )
+191: 
+192:         if response.status_code != 200:
+193:             print(
+194:                 "  HTTP ERROR:",
+195:                 response.status_code,
+196:                 response.text[:300]
+197:             )
+198:             continue
+199: 
+200:         result = response.json()
+201: 
+202:         if not result.get("ok"):
+203:             print(
+204:                 "  BACKEND ERROR:",
+205:                 result.get(
+206:                     "error",
+207:                     "unknown error"
+208:                 )
+209:             )
+210:             continue
+211: 
+212: 
+213:         # -----------------------------------------
+214:         # Validate all five required model features
+215:         # -----------------------------------------
+216: 
+217:         bad_features = [
+218:             f for f in FEATURES
+219:             if not valid_number(
+220:                 result.get(f)
+221:             )
+222:         ]
+223: 
+224:         if bad_features:
+225:             print(
+226:                 "  SKIP: missing/invalid features:",
+227:                 ", ".join(bad_features)
+228:             )
+229:             continue
+230: 
+231: 
+232:         # -----------------------------------------

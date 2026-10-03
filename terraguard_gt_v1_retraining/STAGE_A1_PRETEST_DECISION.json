@@ -1,0 +1,22 @@
+{
+  "stage": "GT_V1_STAGE_A1_GROUP_AWARE_CV",
+  "created_at_utc": "2026-09-25T11:41:02.533788+00:00",
+  "development_rows": 18,
+  "development_site_groups": 14,
+  "locked_test_rows_loaded": 0,
+  "method": "LeaveOneGroupOut grouped by site_group",
+  "features": [
+    "ndvi",
+    "bsi",
+    "mndwi",
+    "iron_oxide",
+    "deg_gap"
+  ],
+  "model_selection_rule": [
+    "highest out-of-fold balanced accuracy",
+    "highest out-of-fold ROC-AUC",
+    "lowest out-of-fold log-loss"
+  ],
+  "provisional_group_cv_leader": "Random_Forest",
+  "note": "This is a pilot-scale development dataset. The locked test set remains unopened."
+}

@@ -1,0 +1,75 @@
+{
+  "release_name": "TerraGuard_Ground_Truth_v1_FINAL",
+  "created_at_utc": "2026-09-21T21:12:27.400159+00:00",
+  "status": "FROZEN_SOURCE_CORROBORATED_REFERENCE_DATASET",
+  "records": {
+    "total_reference_records": 22,
+    "train": 14,
+    "validation": 4,
+    "locked_test": 4,
+    "mining": 11,
+    "not_mining": 11
+  },
+  "production_features": [
+    "ndvi",
+    "bsi",
+    "mndwi",
+    "iron_oxide",
+    "deg_gap"
+  ],
+  "satellite_provenance": {
+    "valid_pixel_count": true,
+    "scene_count": true,
+    "sentinel2_scl_cloud_mask": true,
+    "satellite_date_window_checked": true
+  },
+  "split_policy": {
+    "site_group_leakage": false,
+    "train_for_fitting": true,
+    "validation_for_model_selection": true,
+    "test_for_final_evaluation_only": true,
+    "test_used_in_scientific_feature_qa": false
+  },
+  "qa": {
+    "feature_integrity": "PASS",
+    "split_integrity": "PASS",
+    "development_scientific_qa": "PASS",
+    "development_review_flags": 5,
+    "automatic_row_removal": false,
+    "automatic_relabelling": false
+  },
+  "validation_status": {
+    "public_source_corroboration": "COMPLETED_FOR_22_REFERENCE_RECORDS",
+    "human_expert_validation": "PENDING",
+    "representative_field_gps_verification": "PENDING"
+  },
+  "scientific_label_scope": "mining-related surface land use/disturbance versus not_mining",
+  "important_limitations": [
+    "The dataset must not be described as fully expert-validated.",
+    "The dataset must not be described as fully field-ground-verified.",
+    "Satellite predictors were not used to assign or change reference labels.",
+    "The four locked test records must not be used for training, preprocessing fitting, feature selection, threshold selection, hyperparameter tuning, or model selection.",
+    "The current dataset contains only 22 independent reference records and therefore supports pilot-scale evaluation with substantial uncertainty."
+  ],
+  "files": {
+    "terraguard_ground_truth_dev_quality_report_v1.csv": "79f2dd5174a63375eb5299a3da274107923d424b77fb6fad82b1d3fdb2ed2b4c",
+    "terraguard_ground_truth_dev_review_queue_v1.csv": "dd878fc7e23993ae3741549cb0f978ca0cb4bd7634d02d4f7f7b3cf375151ebf",
+    "terraguard_ground_truth_feature_integrity_v1.txt": "3125289aaa679765dc54a1fdaffaa14a49f3bab61656e8c4dd7e0dc7e077b383",
+    "terraguard_ground_truth_feature_lock_v1.json": "a48e3e5db726bc6b6835fe872a638aa5dbffca589405375280188af53a6e5aca",
+    "terraguard_ground_truth_features_test_LOCKED_v1.csv": "d56160d78a2b017b7e444db225b5040eecd35fbbc8cd94476b32134e28c59ca3",
+    "terraguard_ground_truth_features_trainval_v1.csv": "954b09f412f28316cb65fc04f6fc3b5e663c0085c142d0ca622020eee75cbc75",
+    "terraguard_ground_truth_features_v1.csv": "f983dee9c9b299e05e5a76ff9d5c30e4fa87851f9927620aed098a2820f0ccd0",
+    "terraguard_ground_truth_lock_manifest_v1.json": "9b5244057c73b667e50771e30c98301d115cffa0e7b8732e579b3f2cf4811325",
+    "terraguard_ground_truth_reference_v1.csv": "19dfc7dcb9129f124935671a9dea830af5c6284302764fe704181bf0a5403eae",
+    "terraguard_ground_truth_scientific_QA_manifest_v1.json": "2168d2fd2624a35174139fe0b7966beda36cb77a1358e8c80519defbf069e4fb",
+    "terraguard_ground_truth_scientific_QA_v1.txt": "d274659f0bb89811f02556663c83b6dff0bccbd3a229040329fc0ca1ef8600c6",
+    "terraguard_ground_truth_status_report_v1.txt": "b89c7bd95d88b61177dbeb6e6b102dc1305fc97a2bf50951b5b0492a93c8a36e",
+    "terraguard_ground_truth_test_LOCKED_v1.csv": "41246df64e2e73b306a347566a0c9c8937f49b8d70ae9e6bf8949dda37326407",
+    "terraguard_ground_truth_train_feature_correlations_v1.csv": "9a9ac4783c77df06e7731b90b414d8ace46135cf20f4a7323c20732b39932324",
+    "terraguard_ground_truth_train_feature_summary_v1.csv": "da48db1e38f68b801dd441a45a4fb113ca041c0d7529137bc69d7e58c385f1d9",
+    "terraguard_ground_truth_train_v1.csv": "59526145ccbe9614d7ba7ae7c6b114d0f9f94fa616aa50367adaffaa7fd86db1",
+    "terraguard_ground_truth_unverified_candidates.csv": "095a5e7ff1dd40226245fabdc86b45c00dc62483a8d7ec30c0ce0ac528754c03",
+    "terraguard_ground_truth_validation_integrity_v1.csv": "f4eb82bb85fe45aca152ea6455d4a892236c07d2617556b11807a0bfc80b4f2e",
+    "terraguard_ground_truth_validation_v1.csv": "4595c0e11a750a9f4ff44b41c38cb3420eecbb2a26acdb559674356be34e6a43"
+  }
+}

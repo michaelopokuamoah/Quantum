@@ -1,0 +1,20 @@
+TERRAGUARD GT V1 - RETRAINING STAGE A
+================================================
+
+Train records: 14
+Validation records: 4
+Locked test records loaded: 0
+Site-group leakage: NO
+
+VALIDATION RESULTS
+        model  accuracy  balanced_accuracy  precision_mining  recall_mining  f1_mining  roc_auc  log_loss  tn  fp  fn  tp  train_records  validation_records  locked_test_records_loaded
+          MLP       0.5                0.5               0.5            1.0   0.666667    0.250  5.984556   0   2   0   2             14                   4                           0
+Random_Forest       0.5                0.5               0.5            0.5   0.500000    0.500  0.678142   1   1   1   1             14                   4                           0
+      XGBoost       0.5                0.5               0.5            0.5   0.500000    0.375  0.740927   1   1   1   1             14                   4                           0
+
+Validation status: BALANCED_ACCURACY_TIE
+Provisional validation leader: None
+
+IMPORTANT: only four independent validation records are available, so validation metrics have very high uncertainty.
+
+LOCKED TEST SET HAS NOT BEEN OPENED.
