@@ -1,5 +1,5 @@
 ﻿/* eslint-disable */
-import { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { MapContainer, TileLayer, Marker, CircleMarker, Tooltip, Popup, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { saveCNNTile, getCNNTiles, getTileStats } from "./firebase";
@@ -700,7 +700,8 @@ function MapTab({layer,activeRegion,onRegionClick,onCoordClick,searchQuery,setSe
       <div style={{position:"absolute",top:42,left:0,right:0,bottom:36}}>
         <MapContainer center={[7.9465,-1.0232]} zoom={7} minZoom={6} maxZoom={19} style={{width:"100%",height:"100%"}} zoomControl={true} ref={mapRef}>
           <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Ãƒâ€šÃ‚Â© Esri, Maxar" maxZoom={19}/>
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" attribution="" maxZoom={19} opacity={0.8}/>
+          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" attribution="" maxZoom={19} opacity={0.8}/>
+
 
           {/* =====================================================
               TERRAGUARD AI - AUTOMATIC MINING HOTSPOTS
