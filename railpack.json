@@ -1,4 +1,16 @@
+
 {
   "$schema": "https://schema.railpack.com",
-  "provider": "node"
+  "provider": "node",
+  "packages": {
+    "python": "3.11"
+  },
+  "steps": {
+    "build": {
+      "commands": [
+        "...",
+        "python -m pip install --no-cache-dir --target ./python_packages -r requirements.txt"
+      ]
+    }
+  }
 }
