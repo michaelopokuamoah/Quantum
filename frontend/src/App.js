@@ -6310,6 +6310,35 @@ LIVE SATELLITE - SENTINEL-2
                 {liveDetectLoading&&<div style={{fontFamily:FB,fontSize:11,color:MUTED}}>Running ML analysis... (20-30 seconds)</div>}
                 {!liveDetectLoading&&liveDetect&&!liveDetect._error&&(
                   <div>
+
+                    {liveSatelliteImage && (
+  <div style={{marginBottom:12}}>
+    <div style={{
+      fontFamily:FM,
+      fontSize:9,
+      color:MUTED,
+      marginBottom:6
+    }}>
+      REAL SATELLITE IMAGE — GOOGLE EARTH ENGINE
+    </div>
+
+    <img
+      src={liveSatelliteImage}
+      alt="Real satellite image of selected location"
+      onLoad={() => console.log("Satellite image displayed successfully")}
+      onError={() => console.error("Satellite image failed to display")}
+      style={{
+        display:"block",
+        width:"100%",
+        maxHeight:280,
+        objectFit:"contain",
+        borderRadius:8,
+        border:`1px solid ${BORDER}`,
+        background:"#111"
+      }}
+    />
+  </div>
+)}
                     {/* Supervisor comparison: GEE baseline + RF + XGBoost + MLP */}
                     <ModelComparisonPanel comparison={liveDetect.model_comparison}/>
 
