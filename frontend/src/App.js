@@ -2189,7 +2189,7 @@ function QuantumHubTab({
   criminalData,criminalLoading,runCriminal,
 }){
   const [simData,setSimData]=useState(null); const [simLoading,setSimLoading]=useState(false);
-  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
   const runSimulation=async(reg)=>{setSimLoading(true);try{const r=await fetch(BACKEND+"/quantum/risk-scorer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({region:reg||activeRegion})});setSimData(await r.json());}catch(e){setSimData({_error:e.message});}finally{setSimLoading(false);}};
   const [activeSection,setActiveSection]=useState("simulation");
   const ss={fontFamily:FB};
@@ -2256,7 +2256,7 @@ function AnnotateTab(){
   // Use local backend when running on localhost, Render when deployed
   const API=typeof window!=="undefined"&&window.location.hostname==="localhost"
     ?"http://localhost:5000"
-    :"https://qgif-backen.onrender.com";
+    :"https://quantum-production-03388b2b.up.railway.app";
 
   const LABELS=[
     {key:"mining",label:"Mining",color:"#EF4444",desc:"Illegal mining pit, excavation, or tailings"},
@@ -2767,7 +2767,7 @@ function AnnotateTab(){
 function CNNTilesTab(){
   const ss={fontFamily:FB};
   const sm={fontFamily:FB};
-  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
 
   const LABELS=[
     {key:"mining",label:"Mining",color:"#EF4444",desc:"Illegal mining pit or excavation"},
@@ -3939,7 +3939,7 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
   const [regLoading,setRegLoading]=useState(false);
   const [testEmailStatus,setTestEmailStatus]=useState(null);
   const [testEmailLoading,setTestEmailLoading]=useState(false);
-  const API="https://qgif-backen.onrender.com";
+  const API="https://quantum-production-03388b2b.up.railway.app";
 
   const sendTestEmail=async()=>{
     if(!email){alert("Enter your email first");return;}
@@ -4934,7 +4934,6 @@ function App(){
   const [satData,setSatData]=useState(null);
   const [satLoading,setSatLoading]=useState(false);
   const [liveDetect,setLiveDetect]=useState(null);
-  const [liveSatelliteImage, setLiveSatelliteImage] = useState(null);
   const [liveDetectLoading,setLiveDetectLoading]=useState(false);
   const [newMiningDetections,setNewMiningDetections]=useState([]);
 
@@ -4948,7 +4947,7 @@ function App(){
   useEffect(()=>{const t=setInterval(()=>setTime(new Date().toLocaleTimeString("en-GB")+" GMT"),1000);return()=>clearInterval(t);},[]);
 
   const post=useCallback(async(url,body)=>{
-    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
     const r=await fetch(BACKEND+url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     return r.json();
   },[]);
@@ -4961,7 +4960,7 @@ function App(){
       const BACKEND =
         window.location.hostname==="localhost"
           ?"http://localhost:5000"
-          :"https://qgif-backen.onrender.com";
+          :"https://quantum-production-03388b2b.up.railway.app";
 
       const [stateResponse,alertResponse] =
         await Promise.all([
@@ -5105,9 +5104,9 @@ function App(){
   const runAir=useCallback(async(reg)=>{setAirLoading(true);setAirData(null);try{const d=await post("/air-quality",{region:reg});setAirData(d);}catch(e){setAirData({_error:e.message});}finally{setAirLoading(false);}},[post]);
   const runCriminal=useCallback(async(reg)=>{setCriminalLoading(true);setCriminalData(null);try{const d=await post("/criminal-network",{region:reg});setCriminalData(d);}catch(e){setCriminalData({_error:e.message});}finally{setCriminalLoading(false);}},[post]);
   const runSatelliteCheck=useCallback(async(reg)=>{setSatLoading(true);setSatData(null);try{const d=await post("/satellite-check",{region:reg});setSatData(d);}catch(e){setSatData({_error:e.message});}finally{setSatLoading(false);}},[post]);
-  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
-  const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
-  const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
+  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
+  const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
+  const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
 
   const handleRegionClick=useCallback((name)=>{
     setRegion(name);setActiveRegion(name);setClickedCoord(null);
@@ -5118,39 +5117,11 @@ function App(){
       const label=name;
       setClickedCoord(label);
       setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
-      setLiveSatelliteImage(null);
-      const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+      const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
       fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat:rd.lat,lng:rd.lng,name:label,radius:5})})
         .then(r=>r.json())
         .then(d=>{
-  // Fetch real satellite image from Google Earth Engine
-  fetch(BACKEND+"/gee-thumbnail",{
-    method:"POST",
-    headers:{
-      "Content-Type":"application/json",
-      "Accept":"application/json"
-    },
-    body:JSON.stringify({
-      lat:Number(rd.lat),
-      lng:Number(rd.lng),
-      radius:1200
-    })
-  })
-  .then(async imageResponse=>{
-    const imageData=await imageResponse.json();
-    const imageSource=imageData.data_url||imageData.thumbnail_url;
-
-    if(!imageResponse.ok||!imageSource){
-      throw new Error(imageData.error||"Satellite image unavailable");
-    }
-
-    setLiveSatelliteImage(imageSource);
-  })
-  .catch(imageError=>{
-    console.error("Satellite image error:",imageError);
-  });
-
-  console.log('TerraGuard AI detect-live response:',JSON.stringify(d.ml_prediction));
+          console.log('TerraGuard AI detect-live response:',JSON.stringify(d.ml_prediction));
           localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
       // Save newly detected mining locations
@@ -5231,38 +5202,11 @@ degradation_signal:d.mining_detection.score>50?'YES - land degradation detected'
   const handleCoordClick=useCallback(async(lat,lng,name)=>{
 const label=name||`${lat.toFixed(4)} N, ${Math.abs(lng).toFixed(4)} W`;
     setClickedCoord(label);setActiveRegion(null);
-    setLiveSatelliteImage(null);
     setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
-    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
     try{
       const r=await fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name:label,radius:5})});
       const d=await r.json();
-      // Fetch real satellite image from Google Earth Engine
-(async () => { try {
-  const imageResponse = await fetch(BACKEND + "/gee-thumbnail", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    },
-    body: JSON.stringify({
-      lat: Number(lat),
-      lng: Number(lng),
-      radius: 1200
-    })
-  });
-
-  const imageData = await imageResponse.json();
-  const imageSource = imageData.data_url || imageData.thumbnail_url;
-
-  if (!imageResponse.ok || !imageSource) {
-    throw new Error(imageData.error || "Satellite image unavailable");
-  }
-
-  setLiveSatelliteImage(imageSource);
-} catch (imageError) {
-  console.error("Satellite image error:", imageError);
-} })();
       console.log('TerraGuard AI detect-live response:', JSON.stringify(d.ml_prediction));
       localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
@@ -6328,7 +6272,7 @@ LIVE SATELLITE - SENTINEL-2
 
                     {/* Change period */}
                     <div style={{fontFamily:FM,fontSize:9,color:MUTED,lineHeight:1.6}}>
-Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image_date}</span> {"->"} <span style={{color:CYAN}}>{liveDetect.imagery?.current_image_date}</span><br/>
+Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image_date}</span> -> <span style={{color:CYAN}}>{liveDetect.imagery?.current_image_date}</span><br/>
                       Indices used: BSI, MNDWI, Iron Oxide Ratio, Clay Mineral Ratio, NDVI Change<br/>
                       <span style={{color:GREEN}}>All calculated live from Sentinel-2 satellite pixels</span>
                     </div>
@@ -6478,31 +6422,6 @@ Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image
         {!liveDetectLoading&&liveDetect&&!liveDetect._error&&(
           <div style={{padding:"10px 12px",borderBottom:`1px solid ${BORDER}`}}>
 <div style={{fontFamily:FM,fontSize:9,color:PURPLE,marginBottom:8,letterSpacing:".06em"}}>LIVE DETECTION - {liveDetect.imagery?.current_image_date} - {liveDetect.location}</div>
-{liveSatelliteImage && (
-  <div style={{marginBottom:12}}>
-    <div style={{
-      fontFamily:FM,
-      fontSize:9,
-      color:MUTED,
-      marginBottom:6
-    }}>
-      REAL SATELLITE IMAGE — GOOGLE EARTH ENGINE
-    </div>
-
-    <img
-      src={liveSatelliteImage}
-      alt="Real satellite image of selected location"
-      style={{
-        width:"100%",
-        maxHeight:320,
-        objectFit:"contain",
-        borderRadius:8,
-        border:`1px solid ${BORDER}`,
-        background:"#111"
-      }}
-    />
-  </div>
-)}
             <LiveResearchModelPanel liveDetect={liveDetect}/>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:8}}>
               {[["Mining Score",liveDetect.mining_detection?.score,"/100",liveDetect.mining_detection?.score>70?RED:liveDetect.mining_detection?.score>40?AMBER:GREEN],["Mercury Proxy",liveDetect.water_contamination?.mercury_proxy_mgl,"mg/L",liveDetect.water_contamination?.mercury_proxy_mgl>0.01?RED:GREEN],["Outbreak Risk",liveDetect.health_risk?.outbreak_probability_30days_pct,"%",liveDetect.health_risk?.outbreak_probability_30days_pct>50?RED:AMBER]].map(([label,val,unit,col])=>(
