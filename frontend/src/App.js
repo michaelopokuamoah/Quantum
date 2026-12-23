@@ -5150,7 +5150,7 @@ fetch(BACKEND+"/gee-thumbnail",{
   console.error("Satellite image error:",imageError);
 });
           console.log('TerraGuard AI detect-live response:',JSON.stringify(d.ml_prediction));
-          localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); 
+          localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
       // Save newly detected mining locations
       if(d?.final_research_models?.consensus?.prediction==="MINING"){
@@ -5257,36 +5257,13 @@ try {
   if (!imageResponse.ok || !imageSource) {
     throw new Error(imageData.error || "Satellite image unavailable");
   }
-if (!imageData.data_url) {
-  throw new Error("Base64 image unavailable. Image was not saved.");
-}
-  setLiveSatelliteImage(imageSource);
-  console.log("IMAGE SOURCE:", imageSource?.substring(0, 50));
-  console.log("IMAGE SOURCE LENGTH:", imageSource?.length);
-  // Save real satellite image to the existing cnn_tiles collection
-const saveResult = await saveCNNTile({
-  tile_image: imageData.data_url,
-  lat: Number(lat),
-  lng: Number(lng),
-  location_name: label,
-  satellite_date: imageData.date || d.satellite_date || "",
-  source: "live_map_click",
-  label: "unlabelled",
-  annotator: "system",
-  image_source: imageData.source || "Google Earth Engine",
-  is_real_satellite_tile: true
-});
 
-if (saveResult.success) {
-  console.log("Real satellite image saved:", saveResult.id);
-} else {
-  console.error("Failed to save satellite image:", saveResult.error);
-}
+  setLiveSatelliteImage(imageSource);
 } catch (imageError) {
   console.error("Satellite image error:", imageError);
 }
       console.log('TerraGuard AI detect-live response:', JSON.stringify(d.ml_prediction));
-      localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); 
+      localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
       // TERRAGUARD AUTOMATIC PIT INSTABILITY SCREENING
       // A pit-risk assessment is triggered only when the live model consensus
@@ -5374,9 +5351,9 @@ degradation_signal:d.mining_detection.score>50?'YES - land degradation detected'
     }catch(e){setLiveDetect({_error:e.message});}
     finally{setLiveDetectLoading(false);}
     // Also run prediction for nearest region
-   // const regionDists=Object.entries(REGION_COORDS).map(([rname,rd])=>({rname,dist:Math.sqrt(Math.pow(rd.lat-lat,2)+Math.pow(rd.lng-lng,2))}));
-  //  const nearest=regionDists.sort((a,b)=>a.dist-b.dist)[0];
-  //  if(nearest){setRegion(nearest.rname);runPrediction(nearest.rname,layer,role);}
+    const regionDists=Object.entries(REGION_COORDS).map(([rname,rd])=>({rname,dist:Math.sqrt(Math.pow(rd.lat-lat,2)+Math.pow(rd.lng-lng,2))}));
+    const nearest=regionDists.sort((a,b)=>a.dist-b.dist)[0];
+    if(nearest){setRegion(nearest.rname);runPrediction(nearest.rname,layer,role);}
   },[layer,role,runPrediction,runDam]);
   const handleTabChange=useCallback((tab)=>{setActiveTab(tab);if(tab==="Monitoring"&&!dashData&&!dashLoading){loadDash();}},[dashData,dashLoading,loadDash]);
 
@@ -6310,37 +6287,6 @@ LIVE SATELLITE - SENTINEL-2
                 {liveDetectLoading&&<div style={{fontFamily:FB,fontSize:11,color:MUTED}}>Running ML analysis... (20-30 seconds)</div>}
                 {!liveDetectLoading&&liveDetect&&!liveDetect._error&&(
                   <div>
-
-                  {console.log("DESKTOP IMAGE STATE:", !!liveSatelliteImage, liveSatelliteImage?.length)}
-
-                    {liveSatelliteImage && (
-  <div style={{marginBottom:12}}>
-    <div style={{
-      fontFamily:FM,
-      fontSize:9,
-      color:MUTED,
-      marginBottom:6
-    }}>
-      REAL SATELLITE IMAGE — GOOGLE EARTH ENGINE
-    </div>
-
-    <img
-      src={liveSatelliteImage}
-      alt="Real satellite image of selected location"
-      onLoad={() => console.log("Satellite image displayed successfully")}
-      onError={() => console.error("Satellite image failed to display")}
-      style={{
-        display:"block",
-        width:"100%",
-        maxHeight:280,
-        objectFit:"contain",
-        borderRadius:8,
-        border:`1px solid ${BORDER}`,
-        background:"#111"
-      }}
-    />
-  </div>
-)}
                     {/* Supervisor comparison: GEE baseline + RF + XGBoost + MLP */}
                     <ModelComparisonPanel comparison={liveDetect.model_comparison}/>
 
