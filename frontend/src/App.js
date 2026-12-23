@@ -6311,6 +6311,8 @@ LIVE SATELLITE - SENTINEL-2
                 {!liveDetectLoading&&liveDetect&&!liveDetect._error&&(
                   <div>
 
+                    console.log("DESKTOP IMAGE STATE:", !!liveSatelliteImage, liveSatelliteImage?.length);
+
                     {liveSatelliteImage && (
   <div style={{marginBottom:12}}>
     <div style={{
