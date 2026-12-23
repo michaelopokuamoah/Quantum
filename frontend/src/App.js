@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { MapContainer, TileLayer, Marker, CircleMarker, Tooltip, Popup, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { saveCNNTile, getCNNTiles, getTileStats } from "./firebase";
@@ -2189,7 +2189,7 @@ function QuantumHubTab({
   criminalData,criminalLoading,runCriminal,
 }){
   const [simData,setSimData]=useState(null); const [simLoading,setSimLoading]=useState(false);
-  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
+  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
   const runSimulation=async(reg)=>{setSimLoading(true);try{const r=await fetch(BACKEND+"/quantum/risk-scorer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({region:reg||activeRegion})});setSimData(await r.json());}catch(e){setSimData({_error:e.message});}finally{setSimLoading(false);}};
   const [activeSection,setActiveSection]=useState("simulation");
   const ss={fontFamily:FB};
@@ -5151,7 +5151,6 @@ function App(){
   });
 
   console.log('TerraGuard AI detect-live response:',JSON.stringify(d.ml_prediction));
-          console.log('TerraGuard AI detect-live response:',JSON.stringify(d.ml_prediction));
           localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
       // Save newly detected mining locations
@@ -5234,12 +5233,12 @@ const label=name||`${lat.toFixed(4)} N, ${Math.abs(lng).toFixed(4)} W`;
     setClickedCoord(label);setActiveRegion(null);
     setLiveSatelliteImage(null);
     setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
-    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
+    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
     try{
       const r=await fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name:label,radius:5})});
       const d=await r.json();
       // Fetch real satellite image from Google Earth Engine
-try {
+(async () => { try {
   const imageResponse = await fetch(BACKEND + "/gee-thumbnail", {
     method: "POST",
     headers: {
@@ -5263,7 +5262,7 @@ try {
   setLiveSatelliteImage(imageSource);
 } catch (imageError) {
   console.error("Satellite image error:", imageError);
-}
+} })();
       console.log('TerraGuard AI detect-live response:', JSON.stringify(d.ml_prediction));
       localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
 
@@ -6329,7 +6328,7 @@ LIVE SATELLITE - SENTINEL-2
 
                     {/* Change period */}
                     <div style={{fontFamily:FM,fontSize:9,color:MUTED,lineHeight:1.6}}>
-Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image_date}</span> -> <span style={{color:CYAN}}>{liveDetect.imagery?.current_image_date}</span><br/>
+Change detection: <span style={{color:CYAN}}>{liveDetect.imagery?.baseline_image_date}</span> {"->"} <span style={{color:CYAN}}>{liveDetect.imagery?.current_image_date}</span><br/>
                       Indices used: BSI, MNDWI, Iron Oxide Ratio, Clay Mineral Ratio, NDVI Change<br/>
                       <span style={{color:GREEN}}>All calculated live from Sentinel-2 satellite pixels</span>
                     </div>
