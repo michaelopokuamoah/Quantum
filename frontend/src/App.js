@@ -5150,7 +5150,7 @@ fetch(BACKEND+"/gee-thumbnail",{
   console.error("Satellite image error:",imageError);
 });
           console.log('TerraGuard AI detect-live response:',JSON.stringify(d.ml_prediction));
-          localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
+          localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); 
 
       // Save newly detected mining locations
       if(d?.final_research_models?.consensus?.prediction==="MINING"){
@@ -5257,13 +5257,34 @@ try {
   if (!imageResponse.ok || !imageSource) {
     throw new Error(imageData.error || "Satellite image unavailable");
   }
-
+if (!imageData.data_url) {
+  throw new Error("Base64 image unavailable. Image was not saved.");
+}
   setLiveSatelliteImage(imageSource);
+  // Save real satellite image to the existing cnn_tiles collection
+const saveResult = await saveCNNTile({
+  tile_image: imageData.data_url,
+  lat: Number(lat),
+  lng: Number(lng),
+  location_name: label,
+  satellite_date: imageData.date || d.satellite_date || "",
+  source: "live_map_click",
+  label: "unlabelled",
+  annotator: "system",
+  image_source: imageData.source || "Google Earth Engine",
+  is_real_satellite_tile: true
+});
+
+if (saveResult.success) {
+  console.log("Real satellite image saved:", saveResult.id);
+} else {
+  console.error("Failed to save satellite image:", saveResult.error);
+}
 } catch (imageError) {
   console.error("Satellite image error:", imageError);
 }
       console.log('TerraGuard AI detect-live response:', JSON.stringify(d.ml_prediction));
-      localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); setLiveDetect(d);
+      localStorage.setItem("qgif_last_live_detect",JSON.stringify(d)); 
 
       // TERRAGUARD AUTOMATIC PIT INSTABILITY SCREENING
       // A pit-risk assessment is triggered only when the live model consensus
