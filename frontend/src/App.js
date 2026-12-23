@@ -2256,7 +2256,7 @@ function AnnotateTab(){
   // Use local backend when running on localhost, Render when deployed
   const API=typeof window!=="undefined"&&window.location.hostname==="localhost"
     ?"http://localhost:5000"
-    :"https://qgif-backen.onrender.com";
+    :"https://quantum-production-03388b2b.up.railway.app";
 
   const LABELS=[
     {key:"mining",label:"Mining",color:"#EF4444",desc:"Illegal mining pit, excavation, or tailings"},
@@ -2767,7 +2767,7 @@ function AnnotateTab(){
 function CNNTilesTab(){
   const ss={fontFamily:FB};
   const sm={fontFamily:FB};
-  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+  const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
 
   const LABELS=[
     {key:"mining",label:"Mining",color:"#EF4444",desc:"Illegal mining pit or excavation"},
@@ -3939,7 +3939,7 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
   const [regLoading,setRegLoading]=useState(false);
   const [testEmailStatus,setTestEmailStatus]=useState(null);
   const [testEmailLoading,setTestEmailLoading]=useState(false);
-  const API="https://qgif-backen.onrender.com";
+  const API="https://quantum-production-03388b2b.up.railway.app";
 
   const sendTestEmail=async()=>{
     if(!email){alert("Enter your email first");return;}
@@ -4948,7 +4948,7 @@ function App(){
   useEffect(()=>{const t=setInterval(()=>setTime(new Date().toLocaleTimeString("en-GB")+" GMT"),1000);return()=>clearInterval(t);},[]);
 
   const post=useCallback(async(url,body)=>{
-    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+    const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
     const r=await fetch(BACKEND+url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
     return r.json();
   },[]);
@@ -4961,7 +4961,7 @@ function App(){
       const BACKEND =
         window.location.hostname==="localhost"
           ?"http://localhost:5000"
-          :"https://qgif-backen.onrender.com";
+          :"https://quantum-production-03388b2b.up.railway.app";
 
       const [stateResponse,alertResponse] =
         await Promise.all([
@@ -5105,9 +5105,9 @@ function App(){
   const runAir=useCallback(async(reg)=>{setAirLoading(true);setAirData(null);try{const d=await post("/air-quality",{region:reg});setAirData(d);}catch(e){setAirData({_error:e.message});}finally{setAirLoading(false);}},[post]);
   const runCriminal=useCallback(async(reg)=>{setCriminalLoading(true);setCriminalData(null);try{const d=await post("/criminal-network",{region:reg});setCriminalData(d);}catch(e){setCriminalData({_error:e.message});}finally{setCriminalLoading(false);}},[post]);
   const runSatelliteCheck=useCallback(async(reg)=>{setSatLoading(true);setSatData(null);try{const d=await post("/satellite-check",{region:reg});setSatData(d);}catch(e){setSatData({_error:e.message});}finally{setSatLoading(false);}},[post]);
-  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
-  const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
-  const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
+  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
+  const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
+  const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
 
   const handleRegionClick=useCallback((name)=>{
     setRegion(name);setActiveRegion(name);setClickedCoord(null);
@@ -5119,7 +5119,7 @@ function App(){
       setClickedCoord(label);
       setLiveDetectLoading(true);setLiveDetect(null);setSatData(null);
       setLiveSatelliteImage(null);
-      const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://qgif-backen.onrender.com";
+      const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";
       fetch(BACKEND+"/detect-live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat:rd.lat,lng:rd.lng,name:label,radius:5})})
         .then(r=>r.json())
         .then(d=>{
