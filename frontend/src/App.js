@@ -5261,6 +5261,8 @@ if (!imageData.data_url) {
   throw new Error("Base64 image unavailable. Image was not saved.");
 }
   setLiveSatelliteImage(imageSource);
+  console.log("IMAGE SOURCE:", imageSource?.substring(0, 50));
+  console.log("IMAGE SOURCE LENGTH:", imageSource?.length);
   // Save real satellite image to the existing cnn_tiles collection
 const saveResult = await saveCNNTile({
   tile_image: imageData.data_url,
