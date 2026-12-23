@@ -5374,9 +5374,9 @@ degradation_signal:d.mining_detection.score>50?'YES - land degradation detected'
     }catch(e){setLiveDetect({_error:e.message});}
     finally{setLiveDetectLoading(false);}
     // Also run prediction for nearest region
-    const regionDists=Object.entries(REGION_COORDS).map(([rname,rd])=>({rname,dist:Math.sqrt(Math.pow(rd.lat-lat,2)+Math.pow(rd.lng-lng,2))}));
-    const nearest=regionDists.sort((a,b)=>a.dist-b.dist)[0];
-    if(nearest){setRegion(nearest.rname);runPrediction(nearest.rname,layer,role);}
+   // const regionDists=Object.entries(REGION_COORDS).map(([rname,rd])=>({rname,dist:Math.sqrt(Math.pow(rd.lat-lat,2)+Math.pow(rd.lng-lng,2))}));
+  //  const nearest=regionDists.sort((a,b)=>a.dist-b.dist)[0];
+  //  if(nearest){setRegion(nearest.rname);runPrediction(nearest.rname,layer,role);}
   },[layer,role,runPrediction,runDam]);
   const handleTabChange=useCallback((tab)=>{setActiveTab(tab);if(tab==="Monitoring"&&!dashData&&!dashLoading){loadDash();}},[dashData,dashLoading,loadDash]);
 
