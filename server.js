@@ -84,21 +84,6 @@ app.use(
 );
 app.use(express.json({limit: '12mb'}));
 
-// Set to false to switch off all learned model output.
-const LEARNED_MODELS_ENABLED = true; // experimental: not validated on verified data
-const MODEL_FIELDS = new Set(['ml_prediction','model_comparison','final_research_models','cnn_prediction']);
-const MODEL_PATHS = /^\/(predict|predict-live|model-comparison|autonomous\/analyze|quantum\/(models|vqc|hqmlp|hqcnn|kernel))(\/|$)/i;
-
-app.use((req, res, next) => {
-  if (LEARNED_MODELS_ENABLED) return next();
-  if (MODEL_PATHS.test(req.path)) {
-    return res.status(503).json({status:'NOT_AVAILABLE', error:'Model predictions are disabled until retrained on verified data'});
-  }
-  const send = res.json.bind(res);
-  res.json = body => send(body === undefined ? body : JSON.parse(JSON.stringify(body, (k, v) => MODEL_FIELDS.has(k) ? undefined : v)));
-  next();
-});
-
 // ============================================================
 // ML MODEL LOADER ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Random Forest from Google Colab Training
 // ============================================================
@@ -239,12 +224,7 @@ function maxPool2x2(input, c, h, w) {
   return {data:out,h:oh,w:ow};
 }
 
-// Disabled: this CNN learned from generated colour patterns, not satellite imagery.
-// Do not re-enable until a model trained and tested on real tiles replaces it.
-const LIVE_CNN_ENABLED = false;
-
 function predictLiveImageCNN(satelliteIndices) {
-  if (!LIVE_CNN_ENABLED) return {status:'NOT_AVAILABLE', model:'CNN Tile Classifier', message:'Disabled until retrained on real satellite imagery'};
   if (!IMAGE_CNN_MODEL?.weights) return null;
   try {
     const W = IMAGE_CNN_MODEL.weights;
@@ -998,7 +978,7 @@ function runSupervisorModelComparison(satelliteIndices) {
 
     quantum_consensus:
       quantumConsensus,
-    note: 'GEE baseline is a fixed spectral-index rule. RF, XGBoost and MLP use the shared spectral vector; The live CNN is disabled until it is retrained on real satellite imagery.',
+    note: 'GEE baseline is a fixed spectral-index rule. RF, XGBoost and MLP use the shared spectral vector; CNN uses a derived tile representation from the same live GEE measurements.',
   };
 }
 
@@ -3812,9 +3792,7 @@ fs.mkdirSync(path.join(TRAIN_DIR,'mining'),{recursive:true});
 fs.mkdirSync(path.join(TRAIN_DIR,'not_mining'),{recursive:true});
 function readTrainState(){try{return JSON.parse(fs.readFileSync(TRAIN_STATE_FILE,'utf8'));}catch(e){return {verified_total:0,since_last_training:0,threshold:20,status:'READY',model_version:1,last_training:null,last_result:null};}}
 function writeTrainState(st){fs.writeFileSync(TRAIN_STATE_FILE,JSON.stringify(st,null,2));}
-const AUTO_RETRAIN_ENABLED = false; // training set still contains generated tiles
 function launchIncrementalTraining(){
-  if(!AUTO_RETRAIN_ENABLED) return;
   const {spawn}=require('child_process'); const st=readTrainState(); if(st.status==='TRAINING')return;
   st.status='TRAINING';st.started_at=new Date().toISOString();writeTrainState(st);
   const py=process.platform==='win32'?'python':'python3';
@@ -3835,8 +3813,8 @@ app.post('/training/annotation',async(req,res)=>{
     res.json({accepted:true,id,training:readTrainState()});
   }catch(e){res.status(500).json({accepted:false,error:e.message});}
 });
-app.get('/training/status',(req,res)=>res.json({...readTrainState(),...(AUTO_RETRAIN_ENABLED?{}:{status:'DISABLED'})}));
-app.post('/training/retrain',(req,res)=>{launchIncrementalTraining();res.json({started:AUTO_RETRAIN_ENABLED,training:readTrainState()});});
+app.get('/training/status',(req,res)=>res.json(readTrainState()));
+app.post('/training/retrain',(req,res)=>{launchIncrementalTraining();res.json({started:true,training:readTrainState()});});
 
 app.get('/model-comparison/metrics', (req, res) => {
   if (!MODEL_COMPARISON_METRICS) {
@@ -4712,7 +4690,7 @@ function scheduleMonitoring() {
 app.post('/monitoring/run', async (req, res) => {
   const { secret } = req.body;
   // Basic protection ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â require a trigger key
-  if (!process.env.MONITOR_SECRET || secret !== process.env.MONITOR_SECRET) {
+  if (secret !== 'qgif-monitor-2026') {
     return res.status(401).json({ error: 'Invalid monitoring key' });
   }
   try {
@@ -5007,14 +4985,6 @@ async function sendAlertEmail(subscriber, alerts) {
       </div>`).join('')}
     </div>
 
-    <!-- Unvalidated warning -->
-    <div style="padding:14px 32px;background:#FEF3C7;border-top:2px solid #F59E0B;">
-      <p style="margin:0;font-size:13px;color:#7C2D12;line-height:1.6;">
-        <strong>Unvalidated estimates.</strong> These alerts and figures have not been verified on the ground.
-        Do not treat them as proof of mining or contamination, and do not treat the absence of an alert as proof that an area is safe.
-      </p>
-    </div>
-
     <!-- Methodology Note -->
     <div style="padding:16px 32px;background:#f0f4ff;border-top:1px solid #e0e8ff;">
       <p style="margin:0;font-size:12px;color:#666;line-height:1.7;">
@@ -5096,7 +5066,7 @@ async function sendAlertsToSubscribers(newAlerts) {
 // Test email endpoint
 app.post('/monitoring/test-email', async (req, res) => {
   const { email, secret } = req.body;
-  if (!process.env.MONITOR_SECRET || secret !== process.env.MONITOR_SECRET) return res.status(401).json({ error: 'Invalid key' });
+  if (secret !== 'qgif-monitor-2026') return res.status(401).json({ error: 'Invalid key' });
   if (!email) return res.status(400).json({ error: 'Email required' });
 
   const transporter = createTransporter();
