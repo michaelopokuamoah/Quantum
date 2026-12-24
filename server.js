@@ -84,6 +84,22 @@ app.use(
 );
 app.use(express.json({limit: '12mb'}));
 
+// Learned models are switched off: they were trained on data that cannot support their results.
+// Re-enable only after a model trained and tested on verified data replaces them.
+const LEARNED_MODELS_ENABLED = false;
+const MODEL_FIELDS = new Set(['ml_prediction','model_comparison','final_research_models','cnn_prediction']);
+const MODEL_PATHS = /^\/(predict|predict-live|model-comparison|autonomous\/analyze|quantum\/(models|vqc|hqmlp|hqcnn|kernel))(\/|$)/i;
+
+app.use((req, res, next) => {
+  if (LEARNED_MODELS_ENABLED) return next();
+  if (MODEL_PATHS.test(req.path)) {
+    return res.status(503).json({status:'NOT_AVAILABLE', error:'Model predictions are disabled until retrained on verified data'});
+  }
+  const send = res.json.bind(res);
+  res.json = body => send(body === undefined ? body : JSON.parse(JSON.stringify(body, (k, v) => MODEL_FIELDS.has(k) ? undefined : v)));
+  next();
+});
+
 // ============================================================
 // ML MODEL LOADER ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Random Forest from Google Colab Training
 // ============================================================
