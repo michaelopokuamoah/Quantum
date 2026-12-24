@@ -60,9 +60,8 @@ export async function getTileStats() {
     const stats = { total: 0, mining: 0, not_mining: 0, uncertain: 0 };
     snapshot.docs.forEach(doc => {
       const data = doc.data();
-      stats.total++;
-      if (data.label === "mining") stats.mining++;
-      else if (data.label === "not_mining") stats.not_mining++;
+      if (data.label === "mining") { stats.mining++; stats.total++; }
+      else if (data.label === "not_mining") { stats.not_mining++; stats.total++; }
       else if (data.label === "uncertain") stats.uncertain++;
     });
     return stats;
