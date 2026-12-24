@@ -247,7 +247,7 @@ function ModelComparisonPanel({comparison}){
     ["random_forest","Random Forest",GREEN,"400-tree ensemble"],
     ["xgboost","XGBoost",AMBER,"Gradient-boosted trees"],
   ["mlp","MLP Neural Network",PURPLE,"64 -> 32 -> 16 neurons"],
-  ["cnn","CNN Tile Classifier","#14B8A6","Convolutional classifier on derived 64x64 tiles"],
+  ["cnn","CNN Tile Classifier","#14B8A6","Disabled until retrained on real satellite imagery"],
   ];
   const models=comparison.models;
     return(
@@ -2904,7 +2904,7 @@ function CNNTilesTab(){
       <div className="tab-inner" style={{margin:"0 auto"}}>
         <div style={{marginBottom:20}}>
           <div style={{...ss,fontSize:18,fontWeight:700,color:TEXT,marginBottom:4}}>Training & Annotation</div>
-          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Human-verified Sentinel-2 tiles Ãƒâ€šÃ‚Â· uncertain cases are held for review Ãƒâ€šÃ‚Â· automatic retraining after verified batches</div>
+          <div style={{...sm,fontSize:9,color:MUTED,letterSpacing:".1em",textTransform:"uppercase"}}>Human-verified Sentinel-2 tiles Ãƒâ€šÃ‚Â· uncertain cases are held for review Ãƒâ€šÃ‚Â· automatic retraining is currently disabled</div>
         </div>
 
         <div className="card" style={{marginBottom:16}}>
