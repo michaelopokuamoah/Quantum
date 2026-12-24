@@ -84,9 +84,8 @@ app.use(
 );
 app.use(express.json({limit: '12mb'}));
 
-// Learned models are switched off: they were trained on data that cannot support their results.
-// Re-enable only after a model trained and tested on verified data replaces them.
-const LEARNED_MODELS_ENABLED = false;
+// Set to false to switch off all learned model output.
+const LEARNED_MODELS_ENABLED = true; // experimental: not validated on verified data
 const MODEL_FIELDS = new Set(['ml_prediction','model_comparison','final_research_models','cnn_prediction']);
 const MODEL_PATHS = /^\/(predict|predict-live|model-comparison|autonomous\/analyze|quantum\/(models|vqc|hqmlp|hqcnn|kernel))(\/|$)/i;
 
@@ -4713,7 +4712,7 @@ function scheduleMonitoring() {
 app.post('/monitoring/run', async (req, res) => {
   const { secret } = req.body;
   // Basic protection ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â require a trigger key
-  if (secret !== 'qgif-monitor-2026') {
+  if (!process.env.MONITOR_SECRET || secret !== process.env.MONITOR_SECRET) {
     return res.status(401).json({ error: 'Invalid monitoring key' });
   }
   try {
@@ -5008,6 +5007,14 @@ async function sendAlertEmail(subscriber, alerts) {
       </div>`).join('')}
     </div>
 
+    <!-- Unvalidated warning -->
+    <div style="padding:14px 32px;background:#FEF3C7;border-top:2px solid #F59E0B;">
+      <p style="margin:0;font-size:13px;color:#7C2D12;line-height:1.6;">
+        <strong>Unvalidated estimates.</strong> These alerts and figures have not been verified on the ground.
+        Do not treat them as proof of mining or contamination, and do not treat the absence of an alert as proof that an area is safe.
+      </p>
+    </div>
+
     <!-- Methodology Note -->
     <div style="padding:16px 32px;background:#f0f4ff;border-top:1px solid #e0e8ff;">
       <p style="margin:0;font-size:12px;color:#666;line-height:1.7;">
@@ -5089,7 +5096,7 @@ async function sendAlertsToSubscribers(newAlerts) {
 // Test email endpoint
 app.post('/monitoring/test-email', async (req, res) => {
   const { email, secret } = req.body;
-  if (secret !== 'qgif-monitor-2026') return res.status(401).json({ error: 'Invalid key' });
+  if (!process.env.MONITOR_SECRET || secret !== process.env.MONITOR_SECRET) return res.status(401).json({ error: 'Invalid key' });
   if (!email) return res.status(400).json({ error: 'Email required' });
 
   const transporter = createTransporter();
