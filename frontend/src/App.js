@@ -5857,10 +5857,7 @@ Desktop - Laptop - Tablet - Mobile
         @media(min-width:769px){.mobile-fullscreen-tab{display:none!important;}}
       `}</style>
 
-      {/* Fixed, so it does not take a row in the root grid */}
-      <div role="note" style={{position:"fixed",top:66,left:"50%",transform:"translateX(-50%)",width:"min(94vw,640px)",zIndex:5000,pointerEvents:"none",background:"#3B2A06",border:"1px solid #F59E0B",borderRadius:6,padding:"5px 10px",fontSize:11,lineHeight:1.35,textAlign:"center",color:"#FDE68A"}}>
-        Model predictions are disabled. Mining, mercury and health figures are unvalidated estimates. A low value or no alert does not mean an area is safe.
-      </div>
+      
       {/* TOPBAR */}
       <div className="qgif-topbar" style={{
         display:"flex",
