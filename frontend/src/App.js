@@ -2910,8 +2910,8 @@ function CNNTilesTab(){
         <div className="card" style={{marginBottom:16}}>
           <div className="section-label">Verified Tile Dataset (Target: 1,000)</div>
           <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
-            <div style={{...sm,fontSize:13,color:CYAN,fontWeight:600}}>{stats.firebase_error ? `Firebase error: ${stats.firebase_error}` : `Firebase connected Ã¢â‚¬â€ ${stats.total} tiles`}</div>
-            <div style={{...sm,fontSize:11,color:MUTED}}>{target-stats.total} remaining</div>
+            <div style={{...sm,fontSize:13,color:CYAN,fontWeight:600}}>{stats.firebase_error ? `Firebase error: ${stats.firebase_error}` : `Firebase connected Ã¢â‚¬â€ ${stats.total} labelled tiles`}</div>
+            <div style={{...sm,fontSize:11,color:MUTED}}>{Math.max(0,target-stats.total)} remaining</div>
           </div>
           <div style={{height:8,background:`rgba(59,130,246,.1)`,borderRadius:4,marginBottom:12,overflow:"hidden"}}>
             <div style={{height:"100%",width:`${progress}%`,background:`linear-gradient(90deg,${CYAN},${GREEN})`,borderRadius:4,transition:"width .5s"}}/>
@@ -3033,7 +3033,7 @@ function CNNTilesTab(){
           <div className="section-label">CNN Tile Workflow</div>
           {[
             ["1","Load","Select a location. System pulls live Sentinel-2 data and generates a false-colour image."],
-            ["2","View","Red tones = bare soil/mining. Green = forest. Blue = water. MLP gives instant prediction."],
+            ["2","View","False colour: red usually = healthy vegetation. Cyan, grey or tan = bare soil or possible mining. Dark blue/black = clear water; lighter blue can be muddy water. Colour alone does not confirm mining. MLP gives instant prediction."],
             ["3","Label","Click Mining or Not Mining. Label saved directly to Firebase Firestore."],
             ["4","Train","At 1,000 tiles, download from Firebase and train CNN on Google Colab with GPU."],
           ].map(([n,title,desc])=>(
