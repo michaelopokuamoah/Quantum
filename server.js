@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const cors = require('cors');
 const math = require('mathjs');
 const ee = require('@google/earthengine');
@@ -224,7 +224,12 @@ function maxPool2x2(input, c, h, w) {
   return {data:out,h:oh,w:ow};
 }
 
+// Disabled: this CNN learned from generated colour patterns, not satellite imagery.
+// Do not re-enable until a model trained and tested on real tiles replaces it.
+const LIVE_CNN_ENABLED = false;
+
 function predictLiveImageCNN(satelliteIndices) {
+  if (!LIVE_CNN_ENABLED) return {status:'NOT_AVAILABLE', model:'CNN Tile Classifier', message:'Disabled until retrained on real satellite imagery'};
   if (!IMAGE_CNN_MODEL?.weights) return null;
   try {
     const W = IMAGE_CNN_MODEL.weights;
@@ -978,7 +983,7 @@ function runSupervisorModelComparison(satelliteIndices) {
 
     quantum_consensus:
       quantumConsensus,
-    note: 'GEE baseline is a fixed spectral-index rule. RF, XGBoost and MLP use the shared spectral vector; CNN uses a derived tile representation from the same live GEE measurements.',
+    note: 'GEE baseline is a fixed spectral-index rule. RF, XGBoost and MLP use the shared spectral vector; The live CNN is disabled until it is retrained on real satellite imagery.',
   };
 }
 
@@ -3792,7 +3797,9 @@ fs.mkdirSync(path.join(TRAIN_DIR,'mining'),{recursive:true});
 fs.mkdirSync(path.join(TRAIN_DIR,'not_mining'),{recursive:true});
 function readTrainState(){try{return JSON.parse(fs.readFileSync(TRAIN_STATE_FILE,'utf8'));}catch(e){return {verified_total:0,since_last_training:0,threshold:20,status:'READY',model_version:1,last_training:null,last_result:null};}}
 function writeTrainState(st){fs.writeFileSync(TRAIN_STATE_FILE,JSON.stringify(st,null,2));}
+const AUTO_RETRAIN_ENABLED = false; // training set still contains generated tiles
 function launchIncrementalTraining(){
+  if(!AUTO_RETRAIN_ENABLED) return;
   const {spawn}=require('child_process'); const st=readTrainState(); if(st.status==='TRAINING')return;
   st.status='TRAINING';st.started_at=new Date().toISOString();writeTrainState(st);
   const py=process.platform==='win32'?'python':'python3';
@@ -3813,8 +3820,8 @@ app.post('/training/annotation',async(req,res)=>{
     res.json({accepted:true,id,training:readTrainState()});
   }catch(e){res.status(500).json({accepted:false,error:e.message});}
 });
-app.get('/training/status',(req,res)=>res.json(readTrainState()));
-app.post('/training/retrain',(req,res)=>{launchIncrementalTraining();res.json({started:true,training:readTrainState()});});
+app.get('/training/status',(req,res)=>res.json({...readTrainState(),...(AUTO_RETRAIN_ENABLED?{}:{status:'DISABLED'})}));
+app.post('/training/retrain',(req,res)=>{launchIncrementalTraining();res.json({started:AUTO_RETRAIN_ENABLED,training:readTrainState()});});
 
 app.get('/model-comparison/metrics', (req, res) => {
   if (!MODEL_COMPARISON_METRICS) {
