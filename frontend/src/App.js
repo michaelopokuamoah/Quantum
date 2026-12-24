@@ -5857,6 +5857,10 @@ Desktop - Laptop - Tablet - Mobile
         @media(min-width:769px){.mobile-fullscreen-tab{display:none!important;}}
       `}</style>
 
+      {/* Fixed, so it does not take a row in the root grid */}
+      <div role="note" style={{position:"fixed",top:66,left:"50%",transform:"translateX(-50%)",width:"min(94vw,640px)",zIndex:5000,pointerEvents:"none",background:"#3B2A06",border:"1px solid #F59E0B",borderRadius:6,padding:"5px 10px",fontSize:11,lineHeight:1.35,textAlign:"center",color:"#FDE68A"}}>
+        Model predictions are disabled. Mining, mercury and health figures are unvalidated estimates. A low value or no alert does not mean an area is safe.
+      </div>
       {/* TOPBAR */}
       <div className="qgif-topbar" style={{
         display:"flex",
@@ -6346,7 +6350,7 @@ LIVE SATELLITE - SENTINEL-2
 
                     {/* Water Contamination */}
                     <div style={{background:P2,borderRadius:7,padding:"8px 10px",marginBottom:8}}>
-                      <div style={{fontFamily:FM,fontSize:8,color:CYAN,marginBottom:4,letterSpacing:".06em"}}>WATER CONTAMINATION PROXY</div>
+                      <div style={{fontFamily:FM,fontSize:8,color:CYAN,marginBottom:4,letterSpacing:".06em"}}>WATER CONTAMINATION PROXY (UNVALIDATED)</div>
                       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:6}}>
                         <div>
                           <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Turbidity proxy</div>
@@ -6373,7 +6377,7 @@ LIVE SATELLITE - SENTINEL-2
                           <div style={{fontFamily:FB,fontSize:14,fontWeight:700,color:liveDetect.health_risk?.outbreak_probability_30days_pct>50?RED:AMBER}}>{liveDetect.health_risk?.outbreak_probability_30days_pct}%</div>
                         </div>
                         <div>
-                          <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Neurological risk</div>
+                          <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Neurological risk (unvalidated)</div>
                           <div style={{fontFamily:FB,fontSize:14,fontWeight:700,color:liveDetect.health_risk?.neurological_risk_pct>50?RED:GREEN}}>{liveDetect.health_risk?.neurological_risk_pct}%</div>
                         </div>
                       </div>
