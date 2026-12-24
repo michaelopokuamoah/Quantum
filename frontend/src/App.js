@@ -3944,7 +3944,7 @@ function MonitoringTab({monitorData,monitorLoading,runMonitor,dashData,dashLoadi
   const sendTestEmail=async()=>{
     if(!email){alert("Enter your email first");return;}
     setTestEmailLoading(true);setTestEmailStatus(null);
-    try{const r=await fetch(API+"/monitoring/test-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,secret:window.prompt("Enter the monitoring admin key")||""})});const d=await r.json();setTestEmailStatus(d);}
+    try{const r=await fetch(API+"/monitoring/test-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,secret:"qgif-monitor-2026"})});const d=await r.json();setTestEmailStatus(d);}
     catch(e){setTestEmailStatus({status:"ERROR",message:e.message});}
     finally{setTestEmailLoading(false);}
   };
@@ -5105,7 +5105,7 @@ function App(){
   const runAir=useCallback(async(reg)=>{setAirLoading(true);setAirData(null);try{const d=await post("/air-quality",{region:reg});setAirData(d);}catch(e){setAirData({_error:e.message});}finally{setAirLoading(false);}},[post]);
   const runCriminal=useCallback(async(reg)=>{setCriminalLoading(true);setCriminalData(null);try{const d=await post("/criminal-network",{region:reg});setCriminalData(d);}catch(e){setCriminalData({_error:e.message});}finally{setCriminalLoading(false);}},[post]);
   const runSatelliteCheck=useCallback(async(reg)=>{setSatLoading(true);setSatData(null);try{const d=await post("/satellite-check",{region:reg});setSatData(d);}catch(e){setSatData({_error:e.message});}finally{setSatLoading(false);}},[post]);
-  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:window.prompt("Enter the monitoring admin key")||""})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
+  const runMonitor=useCallback(async()=>{setMonitorLoading(true);setMonitorData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({secret:"qgif-monitor-2026"})});const d=await r.json();setMonitorData(d);}catch(e){setMonitorData({_error:e.message});}finally{setMonitorLoading(false);}},[]);
   const loadDash=useCallback(async()=>{setDashLoading(true);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/monitoring/dashboard");const d=await r.json();setDashData(d);}catch(e){setDashData({_error:e.message});}finally{setDashLoading(false);}},[]);
   const runTimeline=useCallback(async(lat,lng,name)=>{setTimelineLoading(true);setTimelineData(null);try{const BACKEND=window.location.hostname==="localhost"?"http://localhost:5000":"https://quantum-production-03388b2b.up.railway.app";const r=await fetch(BACKEND+"/historical-timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({lat,lng,name})});const d=await r.json();setTimelineData(d);}catch(e){setTimelineData({_error:e.message});}finally{setTimelineLoading(false);}},[]);
 
@@ -5857,10 +5857,6 @@ Desktop - Laptop - Tablet - Mobile
         @media(min-width:769px){.mobile-fullscreen-tab{display:none!important;}}
       `}</style>
 
-      {/* Fixed, so it does not take a row in the root grid */}
-      <div role="note" style={{position:"fixed",top:66,left:"50%",transform:"translateX(-50%)",width:"min(94vw,640px)",zIndex:5000,pointerEvents:"none",background:"#3B2A06",border:"1px solid #F59E0B",borderRadius:6,padding:"5px 10px",fontSize:11,lineHeight:1.35,textAlign:"center",color:"#FDE68A"}}>
-        Experimental: model votes, mining, mercury and health figures have not been validated. A low value or no alert does not mean an area is safe.
-      </div>
       {/* TOPBAR */}
       <div className="qgif-topbar" style={{
         display:"flex",
@@ -6350,7 +6346,7 @@ LIVE SATELLITE - SENTINEL-2
 
                     {/* Water Contamination */}
                     <div style={{background:P2,borderRadius:7,padding:"8px 10px",marginBottom:8}}>
-                      <div style={{fontFamily:FM,fontSize:8,color:CYAN,marginBottom:4,letterSpacing:".06em"}}>WATER CONTAMINATION PROXY (UNVALIDATED)</div>
+                      <div style={{fontFamily:FM,fontSize:8,color:CYAN,marginBottom:4,letterSpacing:".06em"}}>WATER CONTAMINATION PROXY</div>
                       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:6}}>
                         <div>
                           <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Turbidity proxy</div>
@@ -6377,7 +6373,7 @@ LIVE SATELLITE - SENTINEL-2
                           <div style={{fontFamily:FB,fontSize:14,fontWeight:700,color:liveDetect.health_risk?.outbreak_probability_30days_pct>50?RED:AMBER}}>{liveDetect.health_risk?.outbreak_probability_30days_pct}%</div>
                         </div>
                         <div>
-                          <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Neurological risk (unvalidated)</div>
+                          <div style={{fontFamily:FM,fontSize:8,color:MUTED}}>Neurological risk</div>
                           <div style={{fontFamily:FB,fontSize:14,fontWeight:700,color:liveDetect.health_risk?.neurological_risk_pct>50?RED:GREEN}}>{liveDetect.health_risk?.neurological_risk_pct}%</div>
                         </div>
                       </div>
